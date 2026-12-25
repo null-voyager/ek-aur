@@ -8,7 +8,7 @@ import { DayPicker, Facts, Icon, LangList, Page, Sheet, TrackPicker, Twice, useA
 
 /** Everything you can change, and what the app knows about you. */
 export function Settings() {
-  const { s, up, t, L, today, go } = useApp(), [langs, setLangs] = useState(false), offer = useSyncExternalStore(watchInstall, canInstall, () => false);
+  const { s, up, t, L, today, go, sample } = useApp(), [langs, setLangs] = useState(false), offer = useSyncExternalStore(watchInstall, canInstall, () => false);
   return <Page title={t("settings")} back="trail">
     <section><h2>{t("track")}</h2><TrackPicker value={s.place} onPick={place => up(o => (place === o.place ? o : setPlace(o, place, today)))} /></section>
     <section><h2>{t("train_days")}</h2><DayPicker value={s.days} onChange={days => up(o => setDays(o, days, today))} /><p className="sub fine">{t("days_sub")}</p></section>
@@ -20,7 +20,7 @@ export function Settings() {
     </div>{!L.voice && <p className="sub fine">{t("screen_only")}</p>}</section>
     {s.facts.length > 0 && <section><h2>{t("remembers")}</h2><Facts /></section>}
     <section className="end"><p className="sub fine">{t("kept_here")}</p>
-      <Twice label={t("erase")} sure={t("erase_sure")} onDo={() => { up(() => ({ ...fresh(), lang: s.lang })); go("trail"); }} /></section>
+      <Twice label={t("erase")} sure={t("erase_sure")} onDo={() => { if (sample?.leave) return sample.leave(); up(() => ({ ...fresh(), lang: s.lang })); go("trail"); }} />{/* the sample is not yours, so there it only takes you back to the start */}</section>
     {langs && <Sheet label={t("pick_language")} className="tall" onClose={() => setLangs(false)}>{close => <><h2>{t("pick_language")}</h2><LangList value={L.code} onPick={lang => { up(o => ({ ...o, lang })); close(); }} /></>}</Sheet>}
   </Page>;
 }

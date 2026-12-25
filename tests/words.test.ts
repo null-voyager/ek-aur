@@ -6,7 +6,7 @@ const all = { ...en, ...Object.fromEntries(MOVES.flatMap(m => [[`m_${m.id}`, m.n
 const others = LANGS.map(l => l.code.split("-")[0]).filter(x => x !== "en");
 
 test("the script check knows its letters", () => {
-  assert.ok(ownScript("hi", "सेट {a}/{b}")); assert.ok(ownScript("bn", "শেষ।")); assert.ok(ownScript("ur", "ایک اور!")); assert.ok(!ownScript("hi", "Gym में")); assert.ok(!ownScript("mni", "ꯊꯦꯡక్యూ")); assert.equal(holes("{b} of {a}"), "{a},{b}");
+  assert.ok(ownScript("hi", "सेट {a}/{b}")); assert.ok(ownScript("bn", "শেষ।")); assert.ok(ownScript("ur", "ایک اور!")); assert.ok(!ownScript("hi", "Gym में")); assert.ok(!ownScript("mni", "ꯊꯦꯡక్యూ")); assert.equal(holes("{b} of {a}"), "{a},{b}"); assert.equal(holes("{तपाईं} आराम"), "{तपाईं}", "a brace round an ordinary word is a mistake"); assert.notEqual(holes("a} b"), ""); assert.notEqual(holes("{a b"), "");
 });
 test("numbers always look the same", () => assert.equal(digits("টানা ২৩টা, २० स्क्वाट, ۵ منٹ, ᱕ ᱢᱤᱱᱤᱴ, 7"), "টানা 23টা, 20 स्क्वाट, 5 منٹ, 5 ᱢᱤᱱᱤᱴ, 7"));
 test("every language has its file, and only words we use", () => { assert.deepEqual(readdirSync(dir).sort(), ["en", ...others].map(x => `${x}.json`).sort()); for (const l of others) for (const k of Object.keys(read(l))) assert.ok(k in all, `${l} ${k}`); });

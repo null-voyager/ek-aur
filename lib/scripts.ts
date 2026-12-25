@@ -1,8 +1,8 @@
 /** The writing system of every language, by the first part of its code. */
 export const SCRIPT: Record<string, string> = { hi: "Devanagari", mr: "Devanagari", ne: "Devanagari", mai: "Devanagari", kok: "Devanagari", doi: "Devanagari", sa: "Devanagari", brx: "Devanagari", bn: "Bengali", as: "Bengali", ta: "Tamil", te: "Telugu", gu: "Gujarati", kn: "Kannada", ml: "Malayalam", pa: "Gurmukhi", od: "Oriya", ur: "Arabic", sd: "Devanagari", ks: "Arabic", sat: "Ol_Chiki", mni: "Meetei_Mayek", en: "Latin" };
 
-/** What is inside curly brackets, in order, like "{a},{b}". */
-export const holes = (s: string) => (s.match(/\{\w+\}/g) ?? []).sort().join();
+/** The gaps for names and numbers, in order, like "{a},{b}". Any other bracket shows up here too, so a stray one never gets through. */
+export const holes = (s: string) => (s.match(/\{[^{}]*\}?|\}/g) ?? []).sort().join();
 /** Is every letter written in the script of this language? */
 export function ownScript(two: string, s: string): boolean {
   const own = new RegExp(`\\p{Script_Extensions=${SCRIPT[two]}}|\\p{Script=Inherited}|\\p{Script=Common}`, "u");

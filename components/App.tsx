@@ -77,7 +77,7 @@ export default function App() {
   const show = useCallback(() => { setDemo(openDay(samplePerson(L.code, clock, { rain: t("old_rain"), veg: t("fact_veg") }, line(L, "old_rain")), clock)); setView("trail"); }, [L, clock, t]);
   const ctx = useMemo<Context | null>(() => gear && s && { ...gear, s, up, today, t, L, go, say, talking, talk: () => setTalking(true), ...(demo ? { sample: {
     miss: () => { gear.scene.start = 0; setSkip(dayDiff(clock, nextPlanned(demo.days, today))); setDemo({ ...demo, day: null }); setView("trail"); },
-    leave: () => { gear.scene.start = 0; if (PREVIEW) setMine({ ...fresh(), lang: demo.lang }); setDemo(null); setSkip(0); setView("trail"); } } } : PREVIEW && started ? { sample: { show: () => { gear.scene.start = 0; show(); } } } : {}) }, [gear, s, up, today, t, L, go, say, talking, demo, clock, show, started]);
+    leave: () => { gear.scene.start = 0; setMine(o => o && { ...(PREVIEW ? fresh() : o), lang: demo.lang }); setDemo(null); setSkip(0); setView("trail"); } } } : PREVIEW && started ? { sample: { show: () => { gear.scene.start = 0; show(); } } } : {}) }, [gear, s, up, today, t, L, go, say, talking, demo, clock, show, started]);
   return <div className="app">
     <canvas ref={woods} className="woods" aria-hidden="true" />
     {ctx && s && <AppContext.Provider value={ctx}>

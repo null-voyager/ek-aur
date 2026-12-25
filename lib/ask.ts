@@ -1,7 +1,7 @@
 import type { T } from "./i18n.ts";
-import type { Case } from "./state.ts";
+import type { Case, Where } from "./state.ts";
 import { oldExcuses, type Verdict } from "./court.ts";
-import { clean, type Reply } from "./talk.ts";
+import { clean, isOff, type Reply } from "./talk.ts";
 import type { Day } from "./plan.ts";
 
 export type Fail = { error: "unheard" | "limit" | "offline" };
@@ -20,15 +20,15 @@ async function post<R>(path: string, said: Said, body: unknown): Promise<R | Fai
 const wait = (ms: number) => new Promise(r => setTimeout(r, ms));
 
 /** Sample answers understand a few words, enough to try the app without a key. */
-export async function talk(said: Said, o: { day: Day; at: number; facts: string[]; streak: number; lang: string; past: { me: boolean; text: string }[] }, t: T): Promise<Talked | Fail> {
+export async function talk(said: Said, o: { day: Day; at: number; facts: string[]; streak: number; lang: string; past: { me: boolean; text: string }[]; where?: Where; today?: string; days?: number[] }, t: T): Promise<Talked | Fail> {
   const live = await post<Talked>("/api/talk", said, o), plain = !!said.text && [t("ex_shoulder"), t("ex_time")].includes(said.text); // these two are clear enough to do without internet
   if (live && !(plain && "error" in live)) return live;
-  await wait(900); const x = (said.text ?? "").toLowerCase(), is = (k: "ex_shoulder" | "ex_food" | "ex_time", re: RegExp) => said.text === t(k) || re.test(x);
-  const mins = Number(x.match(/\b(\d{1,2})\b/)?.[1]) || 20, a = (say: string, act: object = {}, voice?: string): Talked => ({ heard: said.text ?? t("ex_food"), reply: clean({ say, ...act }, o.day), voice });
-  if (is("ex_shoulder", /shoulder|kandh|कंध/)) return a(t("re_shoulder"), { act: "skip", muscle: "shoulders" }, "re_shoulder");
+  await wait(900); const off = isOff(o.where), x = (said.text ?? "").toLowerCase(), is = (k: "ex_shoulder" | "ex_food" | "ex_time", re: RegExp) => said.text === t(k) || re.test(x);
+  const mins = Number(x.match(/\b(\d{1,2})\b/)?.[1]) || 20, a = (say: string, act: object = {}, voice?: string): Talked => ({ heard: said.text ?? t("ex_food"), reply: clean({ say, ...act }, o.day, [], "", off), voice });
+  if (!off && is("ex_shoulder", /shoulder|kandh|कंध/)) return a(t("re_shoulder"), { act: "skip", muscle: "shoulders" }, "re_shoulder");
   if (is("ex_time", /minute|मिनट|\bmin\b/)) return a(mins === 20 ? t("re_time") : t("re_else"), { act: "minutes", minutes: mins }, mins === 20 ? "re_time" : "re_else");
   if (!said.text || is("ex_food", /eat|food|khan|खा|diet|protein/)) return a(t("re_food"), { food: ["curd", "roasted_chana", "dal_roti"] }, "re_food");
-  return a(t("re_else"), {}, "re_else");
+  return off ? a(t("re_rest"), {}, "re_rest") : a(t("re_else"), {}, "re_else");
 }
 
 /** A case. When the server can't be reached, our own rules judge what was typed or tapped. A recording they can't hear. */

@@ -4,7 +4,7 @@ import { talk, type Said } from "@/lib/ask";
 import type { Key } from "@/lib/i18n";
 import { getFood } from "@/lib/foods";
 import { currentStop } from "@/lib/plan";
-import { needed, newTrail, worked, type Today } from "@/lib/state";
+import { needed, newTrail, whereAmI, worked, type Today } from "@/lib/state";
 import { applyDo, remember, type Reply } from "@/lib/talk";
 import { hush, play, speaking, wake } from "@/lib/voice";
 import { reshape } from "./Trail";
@@ -19,7 +19,7 @@ export function Talk({ onClose, onCourt }: { onClose: () => void; onCourt: () =>
 
   const ask = async (said: Said) => {
     wake(); setBusy(true); setNote(null); setReply(null); setHeard(said.text ?? ""); setBefore(null); fly.mood = "think";
-    const day = s.day ?? newTrail(s, today), a = await talk(said, { day, at: currentStop(day), facts: s.facts.map(f => f.en), streak: s.streak, lang: L.code, past: past.current.slice(-6) }, t);
+    const day = s.day ?? newTrail(s, today), a = await talk(said, { day, at: currentStop(day), facts: s.facts.map(f => f.en), streak: s.streak, lang: L.code, past: past.current.slice(-6), where: whereAmI(s, today), today, days: s.days }, t);
     if (!alive.current) return; setBusy(false); fly.mood = "rest";
     if ("error" in a) { setNote(a.error); return; } if (!s.met) up(o => ({ ...o, met: true }));
     const { reply: r } = a, next = applyDo(day, r.do, s.log, today); past.current.push({ me: true, text: a.heard }, { me: false, text: r.say }); setHeard(a.heard); setReply(r);
@@ -37,7 +37,7 @@ export function Talk({ onClose, onCourt }: { onClose: () => void; onCourt: () =>
       {busy ? <p className="reply sub">{t("thinking")}</p> : <p className={`reply ${(reply?.say.length ?? 0) > 90 ? "long" : ""}`} key={reply?.say ?? note}>{note ? t(note) : reply?.say ?? t("hello")}</p>}
       {!busy && !!reply?.food.length && <div className="chips">{reply.food.map(id => <span className="fact" key={id} style={{ paddingInlineEnd: 14 }}>{t.food(id)}, {t("protein", { n: getFood(id)!.protein })}</span>)}</div>}
       {!busy && before && <div className="changed"><Icon n="check" size={20} />{t("changed")}<button onClick={() => { up(o => ({ ...o, day: before.day })); setBefore(null); }}><Icon n="undo" size={20} />{t("undo")}</button></div>}
-      {!busy && !reply && <div className="chips">{(["ex_shoulder", "ex_food", "ex_time"] as const).map(k => <button className="chip" key={k} onClick={() => void ask({ text: t(k) })}>{t(k)}</button>)}</div>}
+      {!busy && !reply && <div className="chips">{(s.day ? ["ex_shoulder", "ex_food", "ex_time"] as const : ["ex_food"] as const).map(k => <button className="chip" key={k} onClick={() => void ask({ text: t(k) })}>{t(k)}</button>)}</div>}
     </div>
     <Speak onSaid={x => void ask(x)} busy={busy} hint={t("tap_talk")} />
     {s.facts.length > 0 && (!reply || reply.remember) && <div className="facts"><span>{t("remembers")}</span><Facts /></div>}

@@ -112,7 +112,8 @@ export function swapStop(day: Day, i: number, log: Log[], _today: string): Day {
   const ring = MOVES.filter(x => x.muscle === m.muscle && good(x));
   let next = ring[(ring.findIndex(x => x.id === m.id) + 1) % ring.length] ?? m;
   if (next.id === m.id) next = MOVES.find(x => x.id !== m.id && good(x)) ?? m;
-  const stop = tidy({ ...(now.warm ? { move: next.id, target: next.from } : target(next, log, !!now.oneMore, free)), sets: now.warm ? 1 : setsFor(next, day.minutes), did: [], ...(now.warm ? { warm: true } : {}), ...(now.oneMore ? { oneMore: true } : {}) });
+  // never the harder version of it, because Jugnu has already said this name out loud
+  const stop = tidy({ ...(now.warm ? { move: next.id, target: next.from } : target(next, log, !!now.oneMore, () => false)), sets: now.warm ? 1 : setsFor(next, day.minutes), did: [], ...(now.warm ? { warm: true } : {}), ...(now.oneMore ? { oneMore: true } : {}) });
   return { ...day, stops: day.stops.map((s, k) => (k === i ? stop : s)) };
 }
 

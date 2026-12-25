@@ -51,7 +51,7 @@ export const Icon = ({ n, size = 24 }: { n: IconName; size?: number }) => <svg v
 /** A place for Jugnu to sit while this is on screen. */
 export function Seat({ size = 1, className = "" }: { size?: number; className?: string }) {
   const { fly } = useApp(), el = useRef<HTMLSpanElement>(null);
-  useEffect(() => fly.sit(() => { const r = el.current?.getBoundingClientRect(); return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; }, { size }), [fly, size]);
+  useEffect(() => fly.sit(() => { const r = el.current?.getBoundingClientRect(); return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; }, { size, top: true }), [fly, size]);
   return <span ref={el} className={`seat ${className}`} aria-hidden="true" />;
 }
 
@@ -71,11 +71,13 @@ export function Twice({ label, sure, onDo }: { label: string; sure: string; onDo
 /** One tap is one tap. A quick second one doesn't press the button that has just appeared under your finger. And when the button you pressed is gone, the focus moves to the page, not to nowhere. */
 export function useOneTap(page: RefObject<HTMLElement | null>) {
   useEffect(() => {
-    let last = -1e4, x = 0, y = 0, there = new Set<Element>();
+    let last = -1e4, x = 0, y = 0, pressed: Element | null = null, there = new Set<Element>();
     const tap = (e: MouseEvent) => {
       const b = (e.target as Element).closest("button"), gap = performance.now() - last; if (!e.detail || b?.closest(".stepper")) return after(b); // from the keyboard, or plus and minus, where every tap counts
-      const again = b && Math.hypot(e.clientX - x, e.clientY - y) < 40 && (gap < 400 || (gap < 700 && !there.has(b))); last = performance.now(); x = e.clientX; y = e.clientY; if (again) { e.preventDefault(); e.stopPropagation(); return; }
-      there = new Set(document.querySelectorAll("button")); after(b);
+      // another button that was there all along is always meant, however quickly you tap it
+      const again = b && Math.hypot(e.clientX - x, e.clientY - y) < 40 && (b === pressed ? gap < 400 : gap < 700 && !there.has(b));
+      last = performance.now(); x = e.clientX; y = e.clientY; if (again) { e.preventDefault(); e.stopPropagation(); return; }
+      pressed = b; there = new Set(((e.target as Element).closest(".veil") ?? document).querySelectorAll("button")); after(b); // under an open sheet nothing counts as being there
     };
     const after = (b: Element | null) => { if (b) setTimeout(() => { if (!b.isConnected && document.activeElement === document.body) (document.querySelector<HTMLElement>("[role=dialog]") ?? page.current)?.focus({ preventScroll: true }); }, 100); };
     addEventListener("click", tap, true); return () => removeEventListener("click", tap, true);

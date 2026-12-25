@@ -1,7 +1,7 @@
 import test from "node:test"; import assert from "node:assert/strict";
 import { makeDay } from "../lib/plan.ts";
 import { getMove } from "../lib/moves.ts";
-import { REPLY_SCHEMA, clean, applyDo, talkPrompt, remember } from "../lib/talk.ts";
+import { OFF_SCHEMA, REPLY_SCHEMA, clean, applyDo, talkPrompt, remember } from "../lib/talk.ts";
 import { LANGS, lang, numberWord } from "../lib/langs.ts"; import { lineFor } from "../lib/lines.ts";
 
 const T = "2026-12-25", day = () => makeDay({ place: "gym", minutes: 45, log: [], today: T });
@@ -34,6 +34,12 @@ test("Jugnu can change the time and the place", () => {
   const n = applyDo(day(), { type: "minutes", n: 20 }, [], T); assert.equal(n.minutes, 20); assert.ok(n.stops.length < day().stops.length);
   const h = applyDo(day(), { type: "place", to: "home" }, [], T); assert.equal(h.place, "home"); assert.equal(h.minutes, 15); for (const s of h.stops) assert.notEqual(getMove(s.move)!.place, "gym");
 });
+test("at home today, and only ten minutes: both are heard", () => {
+  const at = (raw: object) => clean({ say, act: "place", ...raw }, day()).do;
+  assert.deepEqual(at({ place: "home", minutes: 10 }), { type: "place", to: "home", n: 10 }); assert.deepEqual(at({ place: "home", minutes: 90 }), { type: "place", to: "home", n: 45 }, "a home day holds 45"); assert.deepEqual(at({ place: "home", minutes: 0 }), { type: "place", to: "home" });
+  assert.deepEqual(at({ act: "minutes", place: "home", minutes: 10 }), { type: "place", to: "home", n: 10 }, "whichever of the two words Jugnu picks"); assert.deepEqual(at({ place: "", minutes: 0 }), { type: "none" }); assert.deepEqual(at({ act: "minutes", place: "home", minutes: 0 }), { type: "none" });
+  assert.deepEqual(at({ place: "gym", minutes: 20 }), { type: "minutes", n: 20 }, "already at the gym, so only the time changes"); const n = applyDo(day(), { type: "place", to: "home", n: 10 }, [], T); assert.equal(n.place, "home"); assert.equal(n.minutes, 10);
+});
 test("what you've already done stays done", () => {
   const d = day(); d.stops[0].did = [10]; d.stops[1].did = [10, 10, 10];
   for (const act of [{ type: "minutes", n: 20 }, { type: "skip", muscle: getMove(d.stops[1].move)!.muscle }, { type: "swap", move: d.stops[1].move }] as const) {
@@ -51,6 +57,26 @@ test("nothing about health is ever kept", () => {
   for (const en of ["has knee pain", "had a fever last week", "is diabetic", "takes blood pressure medicine", "wants to lose weight", "is pregnant", "had surgery in May", "feels depressed"]) assert.equal(kept(en), null, en);
   for (const en of ["vegetarian", "eats hostel food", "trains before college", "doesn't eat peanuts", "has dumbbells at home"]) assert.equal(kept(en)?.en, en);
   assert.equal(clean({ say, remember: "बस एक बात", remember_en: "" }, day()).remember, null); // without the English we can't check it, so we don't keep it
+});
+type Ask = Parameters<typeof talkPrompt>[0]; const ask = (o: Partial<Ask> = {}) => talkPrompt({ day: day(), facts: [], streak: 3, language: "Hindi", at: 1, where: "trail", today: "2026-12-29", days: [1, 2, 4, 5], ...o });
+test("Jugnu knows which day it is and when you train next", () => {
+  assert.match(ask(), /Today is Tuesday/); assert.match(ask(), /next training day is Thursday, in 2 days/); assert.match(ask({ today: "2026-12-28" }), /next training day is Tuesday, tomorrow/); assert.match(ask(), /Monday, Tuesday, Thursday, Friday/);
+  assert.doesNotMatch(ask({ today: undefined, days: undefined }), /Today is|training day/, "an older app doesn't send it");
+});
+test("Jugnu knows what you did last time and what the one more is", () => {
+  const d = day(), with1 = (x: object) => ask({ day: { ...d, stops: d.stops.map((s, i) => (i === 1 ? { ...s, oneMore: true, ...x } : { ...s, oneMore: undefined })) } });
+  assert.match(with1({ last: 9 }), /last time 9/); assert.match(with1({ last: 9 }), /today's "one more", 1 rep past last time/); assert.match(with1({ up: true, last: undefined }), /today's "one more", a step up from last time/);
+  assert.match(with1({ move: "plank", last: 20 }), /5 seconds past last time/); assert.match(with1({ last: undefined }), /today's "one more"\)/, "nothing to compare with yet");
+});
+test("on a day without a trail Jugnu only talks, unless you ask to train", () => {
+  for (const [where, says] of [["rest", /rest day/], ["done", /already finished today's workout/], ["excused", /excused/]] as const) { const p = ask({ where });
+    assert.match(p, says); assert.doesNotMatch(p, /"skip"|"swap"|"court"|leg_press/, "nothing to change"); assert.match(p, /unless they ask to train today anyway/); }
+  assert.match(ask(), /"skip"/); assert.doesNotMatch(ask(), /rest day|already finished|excused/); for (const where of ["constructor", "__proto__", "undefined", "trail"]) assert.equal(ask({ where }), ask());
+  assert.deepEqual(OFF_SCHEMA.schema.properties.act.enum, ["none", "minutes", "place"]);
+  const off = (raw: object) => clean({ say, ...raw }, day(), [], "", true); // the last word: there is no trail today
+  for (const raw of [{ act: "skip", muscle: "shoulders" }, { act: "swap", move: day().stops[1].move }, { act: "court" }]) assert.deepEqual(off(raw).do, { type: "none" });
+  assert.deepEqual(off({ act: "minutes", minutes: 45 }).do, { type: "minutes", n: 45 }, "even the usual length makes a trail when there is none"); assert.deepEqual(off({ act: "place", place: "gym" }).do, { type: "place", to: "gym" });
+  assert.notEqual(applyDo(day(), { type: "place", to: "gym" }, [], T), day());
 });
 test("the prompt tells Jugnu about today and never lets words become orders", () => {
   const p = talkPrompt({ day: day(), facts: ["vegetarian"], streak: 23, language: "Tamil", at: 1 });

@@ -4,12 +4,12 @@ type Spot = { x: number; y: number };
 export class Firefly {
   mood: Mood = "rest"; level = 0; x = -40; y = 200;
   private c: CanvasRenderingContext2D; private raf = 0; private last = 0; private dpr = 1; private W = 1; private H = 1; private size = 1; private vx = 0; private vy = 0; private glow = 0; private tail: { x: number; y: number; a: number }[] = []; private calm = false; private busy = true;
-  private spots: { get: () => Spot | null; hard: boolean; size: number }[] = [];
-  constructor(private el: HTMLCanvasElement) { this.c = el.getContext("2d")!; this.calm = matchMedia("(prefers-reduced-motion: reduce)").matches; this.fit(); this.raf = requestAnimationFrame(this.tick); }
+  private spots: { get: () => Spot | null; hard: boolean; size: number; top: boolean }[] = [];
+  private el: HTMLCanvasElement; constructor(el: HTMLCanvasElement) { this.el = el; this.c = el.getContext("2d")!; this.calm = matchMedia("(prefers-reduced-motion: reduce)").matches; this.fit(); this.raf = requestAnimationFrame(this.tick); }
   end() { cancelAnimationFrame(this.raf); }
   fit = () => { this.dpr = Math.min(2, devicePixelRatio || 1); this.W = innerWidth; this.H = innerHeight; this.el.width = this.W * this.dpr; this.el.height = this.H * this.dpr; };
-  /** Jugnu goes to the newest spot. "hard" keeps it exactly there. Call the returned function to let go of it. */
-  sit(get: () => Spot | null, { hard = false, size = 1 } = {}) { const s = { get, hard, size }; this.spots.push(s); return () => { this.spots = this.spots.filter(x => x !== s); }; }
+  /** Jugnu goes to the newest spot, and a spot in an open sheet ("top") comes before all others. "hard" keeps it exactly there. Call the returned function to let go of it. */
+  sit(get: () => Spot | null, { hard = false, size = 1, top = false } = {}) { const s = { get, hard, size, top }; this.spots.splice(top ? this.spots.length : this.spots.filter(x => !x.top).length, 0, s); return () => { this.spots = this.spots.filter(x => x !== s); }; }
   sparkle(n = 14) { for (let i = 0; i < n; i++) this.tail.push({ x: this.x + (Math.random() - 0.5) * 46, y: this.y + (Math.random() - 0.5) * 46, a: 1 }); }
   private tick = (now: number) => {
     this.raf = requestAnimationFrame(this.tick); if (document.hidden || (!this.busy && now - this.last < 30)) return; // breathing softly needs fewer pictures than flying

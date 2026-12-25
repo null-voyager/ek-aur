@@ -173,3 +173,10 @@ test("the title never promises more minutes than there are", () => {
   assert.equal(lengthOf(makeDay({ place: "gym", minutes: 45, log: [], today: T })), 45);
   const d = makeDay({ place: "home", minutes: 30, avoid: ["legs", "back", "chest", "shoulders"], log: [], today: T }); assert.ok(lengthOf(d) <= minutesFor(d.stops) + 5, `${lengthOf(d)} for ${minutesFor(d.stops)}`); assert.ok(lengthOf(d) >= 5);
 });
+test("a swap brings the same exercise whatever you did before, so Jugnu can say its name", () => {
+  // every move done at the top of its range: this is when "one more" would jump to a harder version
+  const top: Log[] = MOVES.filter(m => !m.warm).map((m, k) => did(addDays(T, -20 - k), m.place === "gym" ? "gym" : "home", [m.id, m.to, m.kg]));
+  for (const place of ["gym", "home"] as const) for (const minutes of [15, 45]) { const d = makeDay({ place, minutes, log: top, today: T });
+    for (let i = 0; i < d.stops.length; i++) for (const oneMore of [true, false]) { const x = { ...d, stops: d.stops.map((s, k) => (k === i && !s.warm && oneMore ? { ...s, oneMore } : s)) };
+      assert.equal(swapStop(x, i, top, T).stops[i].move, swapStop(x, i, [], "").stops[i].move, `${place} ${minutes}: ${d.stops[i].move}`); } }
+});
