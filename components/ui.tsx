@@ -2,6 +2,7 @@
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import type { State } from "@/lib/state";
+import type { Fact } from "@/lib/talk";
 import type { Place } from "@/lib/moves";
 import { webCode, type Key, type T } from "@/lib/i18n";
 import { onBack } from "@/lib/back";
@@ -153,10 +154,13 @@ export function DayPicker({ value, onChange }: { value: number[]; onChange: (d: 
     onClick={() => { const next = value.includes(d) ? value.filter(x => x !== d) : [...value, d].sort(); if (next.length) onChange(next); }}>{short(d)}</button>)}</div>;
 }
 
+/** What someone said, whichever way their language runs. */
+export const Quote = ({ children }: { children: string }) => <>“<bdi>{children}</bdi>”</>;
+
 /** What Jugnu keeps in mind about you. A tap forgets it. */
-export function Facts() {
-  const { s, up, t } = useApp();
-  return <>{s.facts.map(f => <span className="fact" key={f.en}>{f.text}<button aria-label={`${t("forget")}: ${f.text}`} onClick={() => up(o => ({ ...o, facts: o.facts.filter(x => x.en !== f.en) }))}><Icon n="close" size={16} /></button></span>)}</>;
+export function Facts({ list }: { list: Fact[] }) {
+  const { up, t } = useApp();
+  return <>{list.map(f => <span className="fact" key={f.en}><bdi>{f.text}</bdi><button aria-label={`${t("forget")}: ${f.text}`} onClick={() => up(o => ({ ...o, facts: o.facts.filter(x => x.en !== f.en) }))}><Icon n="close" size={16} /></button></span>)}</>;
 }
 
 export function LangList({ value, onPick }: { value: string; onPick: (code: string) => void }) {

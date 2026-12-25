@@ -1,6 +1,7 @@
 import { dayDiff, weekday } from "./dates.ts";
 import { FOODS, canEat } from "./foods.ts";
 import { MUSCLES, getMove, type Muscle, type Place } from "./moves.ts";
+import { cut } from "./scripts.ts";
 import { LONGEST, USUAL, rebuild, swapStop, type Day, type Log, type Stop } from "./plan.ts";
 import { nextPlanned } from "./state.ts";
 
@@ -32,8 +33,8 @@ export function clean(raw: unknown, day: Day, facts: string[] = [], heard = "", 
   if (off ? act.type !== "minutes" && act.type !== "place" : (act.type === "minutes" && act.n === day.minutes) || (act.type === "place" && act.to === day.place)) { act = { type: "none" }; same = true; }
   const broken = act.type === "none" && !same && !!r.act && r.act !== "none"; // it says it changed something, but we can't do that
   const mine = FOODS.filter(canEat(facts)).map(f => f.id), food = Array.isArray(r.food) ? [...new Set(r.food.filter((x): x is string => mine.includes(x)))].slice(0, 3) : [];
-  const en = str(r.remember_en, 60), fact = en && !PRIVATE.test(en) ? { text: str(r.remember, 60) || en, en } : null;
-  return { say: broken ? "" : str(r.say, 400), do: act, food, remember: fact };
+  const en = str(r.remember_en, 60), fact = en && !PRIVATE.test(en) ? { text: cut(str(r.remember, 200), 60) || en, en } : null;
+  return { say: broken ? "" : cut(str(r.say, 2000), 400), do: act, food, remember: fact };
 }
 
 export function applyDo(day: Day, act: Do, log: Log[], today: string): Day {

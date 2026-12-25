@@ -9,7 +9,7 @@ import { applyDo, remember, type Reply } from "@/lib/talk";
 import { hush, play, speaking, wake } from "@/lib/voice";
 import { reshape } from "./Trail";
 import { Speak } from "./Speak";
-import { Facts, Icon, Seat, Sheet, useApp } from "./ui";
+import { Facts, Icon, Quote, Seat, Sheet, useApp } from "./ui";
 
 /** Talking to Jugnu. It answers, and today's trail changes when you want it to. */
 export function Talk({ onClose, onCourt }: { onClose: () => void; onCourt: () => void }) {
@@ -30,17 +30,19 @@ export function Talk({ onClose, onCourt }: { onClose: () => void; onCourt: () =>
     if (needed(s, today)) { if (s.streak > 0) onCourt(); } else { up(o => ({ ...o, day: null })); onClose(); } // an extra workout simply doesn't happen
   };
 
+  const learnt = reply?.remember ? s.facts.filter(f => f.en.toLowerCase() === reply.remember!.en.toLowerCase()) : []; // only what is new. Settings has the whole list
   return <Sheet label={t("talk")} onClose={onClose} className="talk">
     <div className="lamp"><Seat size={2.3} /></div>
     <div className="mid" aria-live="polite">
-      {heard && <p className="heard">“{heard}”</p>}
+      {heard && <p className="heard"><Quote>{heard}</Quote></p>}
       {busy ? <p className="reply sub">{t("thinking")}</p> : <p className={`reply ${(reply?.say.length ?? 0) > 90 ? "long" : ""}`} key={reply?.say ?? note}>{note ? t(note) : reply?.say ?? t("hello")}</p>}
       {!busy && !!reply?.food.length && <div className="chips">{reply.food.map(id => <span className="fact" key={id} style={{ paddingInlineEnd: 14 }}>{t.food(id)}, {t("protein", { n: getFood(id)!.protein })}</span>)}</div>}
       {!busy && before && <div className="changed"><span><Icon n="check" size={20} />{t("changed")}</span><button onClick={() => { up(o => ({ ...o, day: before.day })); setBefore(null); }}><Icon n="undo" size={20} />{t("undo")}</button></div>}
+      {!busy && learnt.length > 0 && <div className="facts"><span>{t("remembers")}</span><Facts list={learnt} /></div>}
       {!busy && !reply && <div className="chips">{(s.day ? ["ex_shoulder", "ex_food", "ex_time"] as const : ["ex_food"] as const).map(k => <button className="chip" key={k} onClick={() => void ask({ text: t(k) })}>{t(k)}</button>)}</div>}
     </div>
     <Speak onSaid={x => void ask(x)} busy={busy} hint={t("tap_talk")} />
-    {s.facts.length > 0 && (!reply || reply.remember) && <div className="facts"><span>{t("remembers")}</span><Facts /></div>}
+    {s.facts.length > 0 && !reply && <div className="facts"><span>{t("remembers")}</span><Facts list={s.facts.slice(-3)} /></div>}
     {!L.voice && !reply && <p className="sub ctr" style={{ fontSize: 15 }}>{t("screen_only")}</p>}
   </Sheet>;
 }

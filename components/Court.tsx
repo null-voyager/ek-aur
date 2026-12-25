@@ -9,7 +9,7 @@ import { openCase, settle, type Case } from "@/lib/state";
 import { hush, knock, outline, play, speaking, wake } from "@/lib/voice";
 import { Speak } from "./Speak";
 import { BEAT } from "./Walk";
-import { Icon, Seat, Smooth, Twice, useApp, useAwake } from "./ui";
+import { Icon, Quote, Seat, Smooth, Twice, useApp, useAwake } from "./ui";
 
 type Step = "call" | "think" | "scene" | "verdict" | "bridge" | "across";
 /** Adalat. Nothing breaks until you've been heard. */
@@ -81,7 +81,7 @@ export function Court() {
       </>}
       {step === "think" && <div className="mid" style={{ minHeight: 260 }}><Seat size={1.6} /><p className="reply sub" style={{ marginTop: 40 }}>{t("thinking")}</p></div>}
       {step === "scene" && h && <div className="scroll" ref={roll} aria-live="polite">
-        {!h.health && h.heard && <div className={`line ${shown > 0 ? "old" : ""}`}><small>{t("you")}</small><p>“{h.heard}”</p></div>}
+        {!h.health && h.heard && <div className={`line ${shown > 0 ? "old" : ""}`}><small>{t("you")}</small><p><Quote>{h.heard}</Quote></p></div>}
         {h.lines.slice(0, shown).map((l, i) => <div key={l.who} className={`line ${l.who} ${i < shown - 1 ? "old" : ""}`}><small>{who[l.who]}{l.who === "jugnu" && i === shown - 1 && <Seat size={0.8} className="beside" />}</small><p>{l.text}</p>{l.who === "other" && again && <Tape c={again} />}</div>)}
       </div>}
       {step === "verdict" && h && judge && <>
@@ -101,7 +101,7 @@ export function Tape({ c }: { c: Case }) {
   const { t, today } = useApp(), [bars, setBars] = useState<number[]>([]), [at, setAt] = useState(0);
   useEffect(() => { let on = true; if (c.audio) void outline(c.audio).then(b => on && setBars(b)); return () => { on = false; }; }, [c.audio]);
   const start = async () => { if (!c.audio) return; let raf = 0; const t0 = performance.now(), run = () => { setAt((performance.now() - t0) / 90); raf = requestAnimationFrame(run); }; run(); await play(c.audio); cancelAnimationFrame(raf); setAt(0); };
-  const inside = <><span><b>“{c.text}”</b><small>{t("you_on", { date: t.date(c.on, today) })}</small></span></>;
+  const inside = <><span><b><Quote>{c.text}</Quote></b><small>{t("you_on", { date: t.date(c.on, today) })}</small></span></>;
   if (!c.audio) return <div className="tape">{inside}</div>;
   return <button className="tape" aria-label={t("play_old")} onClick={e => { e.stopPropagation(); void start(); }}><span className="disk"><Icon n="play" size={26} /></span><span style={{ flex: 1 }}>{bars.length > 0 && <span className="bars">{bars.map((b, i) => <i key={i} className={i < at ? "on" : ""} style={{ height: `${Math.max(14, b * 100)}%` }} />)}</span>}{inside}</span></button>;
 }

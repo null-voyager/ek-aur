@@ -4,7 +4,7 @@ import { oldExcuses } from "@/lib/court";
 import { canInstall, install, watchInstall } from "@/lib/install";
 import { fresh, setDays, setPlace, type Case } from "@/lib/state";
 import { Tape } from "./Court";
-import { DayPicker, Facts, Icon, LangList, Page, Sheet, TrackPicker, Twice, useApp } from "./ui";
+import { DayPicker, Facts, Icon, LangList, Page, Quote, Sheet, TrackPicker, Twice, useApp } from "./ui";
 
 /** Everything you can change, and what the app knows about you. */
 export function Settings() {
@@ -18,7 +18,7 @@ export function Settings() {
       <button className="item" onClick={() => go("cases")}><span><b>{t("cases")}</b></span><Icon n="next" /></button>
       {offer && <button className="item" onClick={install}><span><b>{t("install")}</b></span><Icon n="plus" /></button>}
     </div>{!L.voice && <p className="sub fine">{t("screen_only")}</p>}</section>
-    {s.facts.length > 0 && <section><h2>{t("remembers")}</h2><Facts /></section>}
+    {s.facts.length > 0 && <section><h2>{t("remembers")}</h2><Facts list={s.facts} /></section>}
     <section className="end"><p className="sub fine">{t("kept_here")}</p>
       <Twice label={t("erase")} sure={t("erase_sure")} onDo={() => { if (sample?.leave) return sample.leave(); up(() => ({ ...fresh(), lang: s.lang })); go("trail"); }} />{/* the sample is not yours, so there it only takes you back to the start */}</section>
     {langs && <Sheet label={t("pick_language")} className="tall" onClose={() => setLangs(false)}>{close => <><h2>{t("pick_language")}</h2><LangList value={L.code} onPick={lang => { up(o => ({ ...o, lang })); close(); }} /></>}</Sheet>}
@@ -31,7 +31,7 @@ export function Cases() {
   const end = (c: Case) => t(c.result === "dismissed" ? "excused" : c.result === "lost" ? "lost" : c.days.includes(c.on) ? "paid_short" : "paid");
   return <Page title={t("cases")} back="settings">
     {!list.length ? <p className="cue">{t("no_cases")}</p> : <ul className="rows">{list.map((c, i) => <li className="item" key={list.length - i}>
-      <span><b>{c.text ? `“${c.text}”` : t("private")}</b><small>{t.date(c.on, today)}, {end(c)}</small></span>
+      <span><b>{c.text ? <Quote>{c.text}</Quote> : t("private")}</b><small>{t.date(c.on, today)}, {end(c)}</small></span>
       {c.audio && old.includes(c) && <button className="round tiny" aria-label={`${t("play_old")}, ${t.date(c.on, today)}`} onClick={() => setTape(c)}><Icon n="play" /></button>}</li>)}</ul>}
     {tape && <Sheet label={t("play_old")} onClose={() => setTape(null)}><h2>{t.date(tape.on, today)}</h2><Tape c={tape} /></Sheet>}
   </Page>;

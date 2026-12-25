@@ -129,3 +129,12 @@ test("a stop can be called by its name, by Jugnu or by you", () => {
 test("asking for what you already have changes nothing", () => {
   const d = day(); assert.deepEqual(clean({ say, act: "minutes", minutes: 45 }, d), { say, do: { type: "none" }, food: [], remember: null }); assert.deepEqual(clean({ say, act: "place", place: "gym" }, d).do, { type: "none" });
 });
+
+test("too long an answer ends after a whole sentence, or at least after a whole word", () => {
+  const d = day(), say = (x: string) => clean({ say: x }, d).say, one = "Keep the weight at 7.5 kg today. ", hindi = "आज वज़न 7.5 किलो ही रखिए। ";
+  assert.equal(say(one.repeat(9)), one.repeat(9).trim());
+  assert.equal(say(one.repeat(30)), one.repeat(12).trim()); // 12 of them fit in 400 letters
+  assert.match(say(hindi.repeat(40)), /रखिए।$/); assert.ok(say(hindi.repeat(40)).length <= 400);
+  const long = say("strong ".repeat(100)); assert.match(long, /strong…$/); assert.ok(long.length <= 400);
+  assert.equal(say(`Yes. ${"strong ".repeat(100)}`).slice(-7), "strong…"); // "Yes." alone would be a strange answer
+});
