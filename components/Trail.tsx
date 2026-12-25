@@ -32,11 +32,12 @@ export function Stops({ day, at, onPick }: { day: Day; at: number; onPick?: (i: 
 export function Trail() {
   const { s, up, t, L, today, scene, fly, go, talk, talking, sample } = useApp();
   const here = whereAmI(s, today), day = here === "trail" && s.day?.date === today ? s.day : null, at = day ? Math.min(currentStop(day), day.stops.length - 1) : 0;
-  const [pick, setPick] = useState<number | null>(null), [tune, setTune] = useState(false), [grow, setGrow] = useState(false), [room, setRoom] = useState(0), mouth = useRef<HTMLSpanElement>(null), open = tune || pick !== null || grow;
+  const [pick, setPick] = useState<number | null>(null), [tune, setTune] = useState(false), [grow, setGrow] = useState(false), [room, setRoom] = useState(0), mouth = useRef<HTMLSpanElement>(null), head = useRef<HTMLDivElement>(null), open = tune || pick !== null || grow;
   const begun = !!day?.stops.some(x => x.did.length), over = !!day && currentStop(day) >= day.stops.length, camp = here === "rest" || here === "excused", done = here === "done", hint = here === "trail" && !begun && !s.met;
   useEffect(() => {
     if (done) scene.turn(); // you stand in your forest, and the new tree is right in front of you
-    void scene.to({ ...(done ? { ...scene.facing(0), wood: 1 } : { p: scene.start + at, pan: 0, wood: 0 }), zoom: 1, mid: 0, lift: open ? -0.24 : hint ? room : done ? -0.03 : 0, sky: open ? -0.15 : 0.2, dim: 0, ...(scene.start ? {} : { flood: 0, planks: 0 }), camp: camp ? 1 : 0, grow: 1 }, open ? 700 : scene.start && scene.v.p < scene.start ? 2600 : 1200);
+    const lift = open ? -0.24 : hint ? room : done ? -0.03 : 0, bar = head.current;
+    void scene.to({ ...(done ? { ...scene.facing(0), wood: 1 } : { p: scene.start + at, pan: 0, wood: 0 }), zoom: 1, mid: 0, lift, sky: open || !bar ? -0.15 : scene.moonUnder(bar.offsetTop + bar.offsetHeight, lift), dim: 0, ...(scene.start ? {} : { flood: 0, planks: 0 }), camp: camp ? 1 : 0, grow: 1 }, open ? 700 : scene.start && scene.v.p < scene.start ? 2600 : 1200);
   }, [scene, at, done, camp, open, hint, room]);
   // the first stop makes room for what Jugnu says beside the microphone
   useEffect(() => { const m = mouth.current, tip = m?.querySelector<HTMLElement>(".bubble"); if (!hint || !tip) return; const see = new ResizeObserver(() => setRoom(scene.above(m!.getBoundingClientRect().top - 12 - tip.offsetHeight))); see.observe(tip); see.observe(document.body); return () => see.disconnect(); }, [scene, hint]);
@@ -49,7 +50,7 @@ export function Trail() {
     {day && <Stops day={day} at={at} onPick={i => { wake(); setPick(i); }} />}
     <div className={`col ${open ? "away" : ""}`} inert={open || talking}>
       {sample && <div className="note">{sample.show && <button onClick={sample.show}>{t("sample")}</button>}{sample.miss && here === "trail" && !begun && <button onClick={sample.miss}>{t("miss_day")}</button>}{sample.leave && <button onClick={sample.leave}>{t("leave_sample")}</button>}</div>}
-      <div className="head"><button className="today" aria-label={`${t.day(today)}. ${t("settings")}`} onClick={() => go("settings")}><Icon n="tune" /><span>{t.day(today)}</span></button><button className="streak" onClick={() => go("forest")} aria-label={`${s.streak ? `${t("in_a_row", { n: s.streak })}. ` : ""}${t("my_forest")}`}><Icon n="tree" size={22} />{s.streak ? t("in_a_row", { n: s.streak }) : t("forest")}</button></div>
+      <div className="head" ref={head}><button className="today" aria-label={`${t.day(today)}. ${t("settings")}`} onClick={() => go("settings")}><Icon n="tune" /><span>{t.day(today)}</span></button><button className="streak" onClick={() => go("forest")} aria-label={`${s.streak ? `${t("in_a_row", { n: s.streak })}. ` : ""}${t("my_forest")}`}><Icon n="tree" size={22} />{s.streak ? t("in_a_row", { n: s.streak }) : t("forest")}</button></div>
       {day ? <button className="plan" onClick={() => setTune(true)} aria-label={`${title}. ${sub ? `${sub}. ` : ""}${t("change_today")}`}><h1><span className="can">{title}<Icon n="down" size={22} /></span>{sub && <small>{sub}</small>}</h1></button>
         : <div className="plan"><h1>{title}<small>{next}</small></h1></div>}
       <div className="gap" />

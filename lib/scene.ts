@@ -87,6 +87,8 @@ export class Scene {
   under(y: number) { return Math.max(-0.2, Math.min(0.12, (y + 16) / this.H - 0.327)); }
   /** The lift that keeps the stop in front of you above this height. */
   above(y: number) { return Math.max(-0.12, Math.min(0, (y - 72 * (this.U / 390)) / this.H - 0.742)); }
+  /** A height for the moon under whatever ends at top, and over the far hills. Where there is no room for it, it stays out of sight. */
+  moonUnder(top: number, lift = 0) { const k = this.U / 390, r = 27 * k, high = top + r + 8, y = Math.min(Math.max(0.2 * this.H, high), this.Y(5.45) + lift * this.H - 26 * k - r); return y < high - 4 ? -0.15 : y / this.H; }
   /** Where today's nth stop is on the screen. */
   stop(i: number) { return this.place(this.start + i); }
   /** The bridge is one straight line between the two ends of the trail, before the camera is applied. */
@@ -99,7 +101,7 @@ export class Scene {
 
   /** Your forest begins where you stand now, so turning round never moves the ground under you. */
   turn() { if (this.v.wood < 0.02) this.home = this.v.p; }
-  private get gap() { return Math.max(0.1, Math.min(0.36, 4.6 / Math.max(1, this.mine.length))); }
+  private get gap() { return Math.max(0.12, Math.min(0.36, 4.6 / Math.max(1, this.mine.length))); }
   /** Where a tree stands before the camera is applied: always beside the trail, so it never hides the way. */
   private spot(m: Tree, dz: number) {
     const k = this.U / 390, s = this.s(dz) * k, clear = this.U * 0.158 * Math.pow(0.93, Math.max(0, dz)) + this.wide(dz) * 0.5 + (m.kind === "pine" ? 34 : 50) * s, room = Math.max(10, Math.min(this.U * 1.1, this.W / 2 + 14 * k - clear));
@@ -133,15 +135,17 @@ export class Scene {
     // a moving camera gets every picture, leaves and stars need 25 a second, and in a clearing nothing moves at all
     if (!busy && (this.calm || this.v.dim >= 1 || t - this.drawn < 38)) return;
     this.tw = this.tw.filter(w => { const x = Math.min(1, (t - w.t0) / w.ms); if (x > 0) this.v[w.k] = w.from + (w.to - w.from) * w.f(x); if (x >= 1) { this.v[w.k] = w.to; w.done(); } return x < 1; });
-    // a phone that can't keep up gets a softer picture instead of a jerky one
-    if (busy && gone < 250) { this.slow = Math.max(0, this.slow + (gone > 30 ? 1 : -0.5)); if (this.slow > 24 && this.sharp > 1) { this.sharp = this.sharp > 1.5 ? 1.5 : 1; this.slow = 0; this.size(); } }
+    // a phone that can't keep up for half a second gets a softer picture instead of a jerky one. 30 a second is fine: that is what a phone saving power shows
+    if (busy && gone < 400) { this.slow = Math.max(0, this.slow + (gone > 37 ? gone / 33 : -0.5)); if (this.slow > 15 && this.sharp > 1) { this.sharp = this.sharp > 1.5 ? 1.5 : 1; this.slow = 0; this.size(); } }
     this.drawn = t; this.stale = false; this.draw(this.calm ? 0 : t / 1000); this.watchers.forEach(f => f());
   };
 
   private draw(t: number) {
     const { c, W, H, U, cx, v } = this, k = U / 390, up = v.lift * H, flip = this.moon < 0; c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     if (v.dim >= 1) return this.clearing(1);
-    const sky = c.createLinearGradient(0, 0, 0, H * 0.5); sky.addColorStop(0, "#262e33"); sky.addColorStop(0.55, "#2d353b"); sky.addColorStop(1, "#38454a"); c.fillStyle = sky; c.fillRect(0, 0, W, H);
+    // every layer is only painted as far down as it can be seen, because the next one covers the rest
+    const e = this.eye(), z = v.zoom, far = this.Y(5.45), low = (dz: number) => this.Y(dz) + 28 * this.s(dz) * k;
+    const sky = c.createLinearGradient(0, 0, 0, H * 0.5); sky.addColorStop(0, "#262e33"); sky.addColorStop(0.55, "#2d353b"); sky.addColorStop(1, "#38454a"); c.fillStyle = sky; c.fillRect(0, 0, W, Math.min(H, Math.ceil(e.y + (far - e.y) * z + up)));
     // stars
     c.fillStyle = "#d3c6aa"; for (let i = 0; i < 46; i++) { const x = rnd(i) * W, y = rnd(i + 90) * H * 0.3 + up * 0.25; c.globalAlpha = 0.1 + 0.24 * rnd(i + 7) * (0.6 + 0.4 * Math.sin(t * 0.8 + i)); c.beginPath(); c.arc(x, y, 0.7 + rnd(i + 3) * 0.7, 0, 7); c.fill(); } c.globalAlpha = 1;
     // moon
@@ -149,21 +153,21 @@ export class Scene {
     c.fillStyle = "#ddd2b6"; c.beginPath(); c.arc(mx, my, mr, 0, 7); c.fill(); c.fillStyle = "rgba(120,120,100,.16)"; for (const [a, b, r] of [[-0.3, -0.25, 0.2], [0.32, 0.12, 0.27], [-0.12, 0.42, 0.15]]) { c.beginPath(); c.arc(mx + a * mr, my + b * mr, r * mr, 0, 7); c.fill(); }
 
     // the camera: zoom towards the stop in front of you
-    const e = this.eye(), z = v.zoom, side = this.side(e.x), dpr = this.dpr * z; c.setTransform(dpr, 0, 0, dpr, this.dpr * (e.x - e.x * z + side), this.dpr * (e.y - e.y * z + up));
+    const side = this.side(e.x), dpr = this.dpr * z; c.setTransform(dpr, 0, 0, dpr, this.dpr * (e.x - e.x * z + side), this.dpr * (e.y - e.y * z + up));
     const L = Math.min(-20, e.x - (e.x + side) / z - 20), R = Math.max(W + 20, e.x + (W - e.x - side) / z + 20);
     // two far ridges with small trees
-    const ridge = (y: number, a: number, f: number, ph: number, col: string, n: number) => {
+    const ridge = (y: number, a: number, f: number, ph: number, col: string, n: number, foot: number) => {
       const top = (x: number) => y + Math.sin((x - cx) / (118 * f) + ph) * a + Math.sin((x - cx) / (47 * f) + ph * 2.1) * a * 0.35;
       for (let i = 0; i < n; i++) { const x = cx + ((i + rnd(i + ph * 9)) / n - 0.5) * (W + 160), away = Math.abs(x - cx) / U; if (away > 0.16) stand(c, dpr, "pine", i % 4, "ridge", x, top(x) + 6 * k, (26 + 30 * rnd(i + ph)) * k); }
-      c.fillStyle = col; c.beginPath(); c.moveTo(L, H * 1.2); for (let x = L; x <= R + 14; x += 14) c.lineTo(x, top(x)); c.lineTo(R + 14, H * 1.2); c.fill();
+      c.fillStyle = col; c.beginPath(); c.moveTo(L, foot); for (let x = L; x <= R + 14; x += 14) c.lineTo(x, top(x)); c.lineTo(R + 14, foot); c.fill();
     };
-    const far = this.Y(5.45); ridge(far - 26 * k - v.p * 1.5, 13 * k, 1.5, 0.6 + v.p * 0.03, "#313b40", Math.ceil(W / 34)); ridge(far - 2 * k, 10 * k, 1, 2.1 + v.p * 0.05, "#343f44", Math.ceil(W / 30));
+    ridge(far - (26 + 7 * Math.sin(v.p * 0.2)) * k, 13 * k, 1.5, 0.6 + v.p * 0.03, "#313b40", Math.ceil(W / 34), far + 14 * k); ridge(far - 2 * k, 10 * k, 1, 2.1 + v.p * 0.05, "#343f44", Math.ceil(W / 30), low(4.05));
 
     // the ground, in soft folds that come towards you as you walk
-    const fold = 0.92; for (let i = Math.ceil((v.p + 5.6) / fold); i >= Math.floor((v.p - 2.9) / fold); i--) {
-      const dz = i * fold - v.p, s = this.s(dz), y = this.Y(dz), a = Math.min(1, (5.6 - dz) * 1.6); if (a <= 0) continue;
+    const fold = 0.92, last = Math.floor((v.p - 2.9) / fold); for (let i = Math.ceil((v.p + 5.6) / fold); i >= last; i--) {
+      const dz = i * fold - v.p, s = this.s(dz), y = this.Y(dz), a = Math.min(1, (5.6 - dz) * 1.6), foot = i > last ? low(dz - fold) : H * 1.4; if (a <= 0) continue;
       c.globalAlpha = a; const g = c.createLinearGradient(0, y - 24 * s * k, 0, y + 150 * s * k); g.addColorStop(0, ramp(GROUND, dz - 0.7)); g.addColorStop(1, ramp(GROUND, dz + 0.5)); c.fillStyle = g;
-      c.beginPath(); c.moveTo(L, H * 1.4); for (let x = L; x <= R + 12; x += 12) c.lineTo(x, y + (Math.sin((x - cx) / (150 * s * k) + i * 2.3) * 21 + Math.sin((x - cx) / (63 * s * k) + i * 5.1) * 6) * s * k); c.lineTo(R + 12, H * 1.4); c.fill();
+      c.beginPath(); c.moveTo(L, foot); for (let x = L; x <= R + 12; x += 12) c.lineTo(x, y + (Math.sin((x - cx) / (150 * s * k) + i * 2.3) * 21 + Math.sin((x - cx) / (63 * s * k) + i * 5.1) * 6) * s * k); c.lineTo(R + 12, foot); c.fill();
     } c.globalAlpha = 1;
 
     // the trail
@@ -190,14 +194,14 @@ export class Scene {
     if (v.wood < 1) for (let i = Math.floor((v.p + 5.3) / each); i >= Math.floor((v.p - 2.6) / each); i--) for (let j = 0; j < rows; j++) {
       const dz = i * each - v.p, s = this.s(dz) * k, id = i * 17 + j * 5, x = cx + ((i + j) % 2 ? 1 : -1) * U * (0.43 + j * 0.3 + rnd(id) * 0.2) * Math.pow(0.97, Math.max(0, dz)); if (x < L - 60 || x > R + 60) continue;
       const h = (100 + 66 * rnd(id + 1)) * s, y = this.Y(dz) + (6 + 20 * rnd(id + 2)) * s, kind = rnd(id + 4) < 0.3 ? "round" : "pine", look = Math.floor(rnd(id + 6) * 4), sway = Math.sin(t * 0.55 + id) * 0.014, f = fog(dz, 0.6);
-      list.push({ dz, draw: () => { c.globalAlpha = there(dz) * (1 - v.wood); shade(x, y, h, 0.2); stand(c, dpr, kind, look, "night", x, y, h, sway, 1, flip); stand(c, dpr, kind, look, "mist", x, y, h, sway, f, flip); } });
+      list.push({ dz, draw: () => { c.globalAlpha = there(dz) * (1 - v.wood); shade(x, y, h, 0.2); stand(c, dpr, kind, look, "night", x, y, h, sway, 1, flip); if (f > 0.03) stand(c, dpr, kind, look, "mist", x, y, h, sway, f, flip); } });
     }
     if (v.wood > 0) for (let j = 0; j < this.mine.length; j++) {
       const dz = this.away(j); if (dz < -0.2) continue; if (dz > 5.4) break;
       const m = this.mine[j], q = this.spot(m, dz), h = this.height(m, j) * q.s, near = Math.max(0, 1 - Math.abs(j - v.pick)), sway = Math.sin(t * 0.55 + j * 1.7) * 0.012, f = fog(dz, 0.5), a = there(dz) * Math.max(0, Math.min(1, 1 + (dz - FRONT) / 0.14)) * v.wood; if (h < 1 || a <= 0) continue;
       list.push({ dz, draw: () => {
         c.globalAlpha = a; if (near > 0.01) { const g = c.createRadialGradient(q.x, q.y - h * 0.45, 0, q.x, q.y - h * 0.45, h * 0.95); g.addColorStop(0, `rgba(167,192,128,${0.26 * near})`); g.addColorStop(1, "rgba(167,192,128,0)"); c.fillStyle = g; c.fillRect(q.x - h, q.y - h * 1.4, h * 2, h * 1.9); }
-        shade(q.x, q.y, h, m.kind === "pine" ? 0.2 : 0.24); if (near < 1) { stand(c, dpr, m.kind, m.look, m.tone, q.x, q.y, h, sway, 1, flip); stand(c, dpr, m.kind, m.look, "mist", q.x, q.y, h, sway, f, flip); } stand(c, dpr, m.kind, m.look, "fresh", q.x, q.y, h, sway, near, flip);
+        shade(q.x, q.y, h, m.kind === "pine" ? 0.2 : 0.24); if (near < 1) { stand(c, dpr, m.kind, m.look, m.tone, q.x, q.y, h, sway, 1, flip); if (f > 0.03) stand(c, dpr, m.kind, m.look, "mist", q.x, q.y, h, sway, f, flip); } stand(c, dpr, m.kind, m.look, "fresh", q.x, q.y, h, sway, near, flip);
       } });
     }
     list.sort((a, b) => b.dz - a.dz); const veils = [[4.3, 0.1, 70], [3, 0.09, 80], [1.9, 0.07, 90]];

@@ -70,7 +70,7 @@ export function Court() {
 
   const judge = h?.lines.find(l => l.who === "judge"), who: Record<"other" | "jugnu" | "judge", string> = { other: t("other_side"), jugnu: t("for_you"), judge: t("judge") };
   return <div className="col">
-    {early ? <div className="top"><button className="bare" aria-label={t("back")} onClick={() => go("trail")}><Icon n="back" /></button></div> : <div><h1>{t("washed_out")}</h1><p className="sub">{days.length > 1 ? t("you_missed_n", { n: days.length }) : t("you_missed", { day: t.day(days[0]) })}</p></div>}
+    {early ? <div className="top"><button className="bare" aria-label={t("back")} onClick={() => go("trail")}><Icon n="back" /></button></div> : <div style={{ marginTop: 12 }}><h1>{t("washed_out")}</h1><p className="sub">{days.length > 1 ? t("you_missed_n", { n: days.length }) : t("you_missed", { day: t.day(days[0]) })}</p></div>}
     <div className="gap" />
     <Smooth className="court" onClick={() => { if (step === "scene") hurry.current?.(); }}>
       {step === "call" && <>

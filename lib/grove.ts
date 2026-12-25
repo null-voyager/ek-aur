@@ -7,10 +7,11 @@ export const LOOKS = 4;
 /** Numbers between 0 and 1 that only depend on the day, so a tree looks the same for ever. */
 const dice = (day: string) => { let h = 7; for (const x of day) h = (h * 31 + x.charCodeAt(0)) % 99991; return (n: number) => { const x = Math.sin(h * 12.9898 + n * 78.233) * 43758.5453; return x - Math.floor(x); }; };
 
-/** Every workout is a tree: a pine from the gym, a round one from home, and taller the more you did. n counts from the very first workout. */
+/** Every workout is a tree: a pine from the gym, a round one from home, and taller the more you did. n counts from the very first workout.
+ *  Two workouts in a row stand on two sides of the trail, but which one goes left changes, so gym and home trees mix. */
 export function treeOf(l: Log, n: number): Tree {
   const r = dice(l.day), sets = l.stops.reduce((a, s) => a + (getMove(s.move)?.warm ? 0 : s.did.length), 0), kind = l.place === "gym" ? "pine" : "round", t = r(3);
-  return { kind, look: Math.floor(r(1) * LOOKS), tall: Math.min(1, sets / 18) * 0.85 + r(2) * 0.15, tone: t < 0.5 ? "leaf" : t < 0.78 && kind === "pine" ? "teal" : "olive", side: n % 2 ? 1 : -1, off: r(4) };
+  return { kind, look: Math.floor(r(1) * LOOKS), tall: Math.min(1, sets / 18) * 0.85 + r(2) * 0.15, tone: t < 0.5 ? "leaf" : t < 0.78 && kind === "pine" ? "teal" : "olive", side: (n % 2 === 0) === (dice(`pair ${n >> 1}`)(5) < 0.5) ? 1 : -1, off: r(4) };
 }
 /** The newest tree first, because it stands closest to you. */
 export const treesOf = (log: Log[]): Tree[] => log.map(treeOf).reverse();

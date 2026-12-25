@@ -150,7 +150,7 @@ svg { display: block; flex: none; }
 .mic::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 3px solid currentColor; opacity: 0; }
 .mic.on::after { color: var(--paper); opacity: .8; transform: scale(calc(1.06 + .5 * var(--lvl, 0))); transition: transform .08s linear; }
 .typed { display: flex; gap: 10px; }
-.typed input { flex: 1; min-width: 0; height: 58px; border-radius: 30px; border: 0; padding: 0 22px; background: #414c51; outline-offset: 0; }
+.typed input { flex: 1; min-width: 0; height: 58px; border-radius: 30px; border: 0; padding: 0 18px; background: #414c51; outline-offset: 0; }
 .typed input::placeholder { color: var(--mist); }
 .facts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; color: var(--mist); font-size: 15px; }
 .fact { display: flex; align-items: center; gap: 4px; min-height: 36px; padding-inline: 14px 6px; border-radius: 20px; background: var(--soft); color: var(--bark); }
