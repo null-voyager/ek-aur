@@ -1,44 +1,66 @@
-export type Lang = "hi" | "en";
-import type { Verdict } from "./verdict";
-export type Excuse = { text: string; day: string; verdict: Verdict; uses: number; audio?: string };
+import { addDays, dayDiff, weekday } from "./dates.ts";
+import type { Day, Log } from "./plan.ts";
+import type { Place } from "./moves.ts";
+import type { Fact } from "./talk.ts";
+
+/** Today's trail. "deal" is the case it pays for: five minutes at home instead of the full workout. */
+export type Today = Day & { date: string; deal?: { text: string; audio?: string } };
+
+/** One hearing. It covers every planned day that was missed since the last workout. */
+export type Case = { days: string[]; on: string; result: "dismissed" | "paid" | "lost"; text: string; audio?: string; health?: boolean };
+export type Turn = { me: boolean; text: string; food?: string[] };
 export type State = {
-  lang: Lang; xp: number; streak: number; last: string | null;
-  hearts: number; heartDay: string; done: string[]; excuses: Excuse[];
+  v: 2; lang: string | null; place: Place; days: number[]; began: string | null; streak: number; best: number;
+  log: Log[]; cases: Case[]; facts: Fact[]; day: Today | null;
 };
-export const MAX_HEARTS = 5;
-export const MAX_EXCUSES = 6;
+const MAX_RECORDINGS = 6;
+export const fresh = (): State => ({ v: 2, lang: null, place: "gym", days: [1, 2, 4, 5], began: null, streak: 0, best: 0, log: [], cases: [], facts: [], day: null });
 
-export const dayKey = (d = new Date()) =>
-  `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, "0")}-${String(d.getDate()).padStart(2, "0")}`;
-
-const num = (k: string) => { const [y, m, d] = k.split("-").map(Number); return Date.UTC(y, m - 1, d) / 864e5; };
-export const dayDiff = (a: string, b: string) => num(b) - num(a);
-export const addDays = (k: string, n: number) => new Date((num(k) + n) * 864e5).toISOString().slice(0, 10);
-
-export const fresh = (today: string): State =>
-  ({ lang: "hi", xp: 0, streak: 0, last: null, hearts: MAX_HEARTS, heartDay: today, done: [], excuses: [] });
-
-/** Hearts refill each new day. */
-export const refresh = (s: State, today: string): State =>
-  s.heartDay === today ? s : { ...s, hearts: MAX_HEARTS, heartDay: today };
-
-export const missedDay = (s: State, today: string) => !!s.last && s.streak > 0 && dayDiff(s.last, today) >= 2;
-
-/** Protects the streak: pretend the last workout was yesterday, without adding to the count. */
-export const saveStreak = (s: State, today: string): State => ({ ...s, last: addDays(today, -1) });
-
-/** Adds an excuse to the case file. A repeat raises the old one's count and keeps its first recording. */
-export function fileExcuse(s: State, e: Omit<Excuse, "uses"> & { match: number | null }): State {
-  if (e.verdict === "rest") return s; // health is private, so it is never filed
-  const { match, ...rest } = e;
-  if (match !== null && s.excuses[match])
-    return { ...s, excuses: s.excuses.map((x, i) => i === match ? { ...x, uses: x.uses + 1, day: e.day, audio: x.audio ?? e.audio } : x) };
-  return { ...s, excuses: [...s.excuses, { ...rest, uses: 1 }].slice(-MAX_EXCUSES) };
+export const isPlanned = (days: number[], day: string) => days.includes(weekday(day));
+export function nextPlanned(days: number[], from: string): string {
+  for (let i = 1; i <= 7; i++) { const d = addDays(from, i); if (isPlanned(days, d)) return d; }
+  return addDays(from, 1);
 }
-export const topExcuse = (s: State): Excuse | undefined => [...s.excuses].sort((a, b) => b.uses - a.uses)[0];
 
-export function complete(s: State, id: string, xp: number, today: string): State {
-  const gap = s.last ? dayDiff(s.last, today) : Infinity;
-  const streak = gap <= 0 ? Math.max(1, s.streak) : gap === 1 ? s.streak + 1 : 1;
-  return { ...s, xp: s.xp + xp, streak, last: today, done: s.done.includes(id) ? s.done : [...s.done, id] };
+/** Planned days that went by without a workout or a hearing. Today is never missed until it is over. */
+export function missedDays(s: State, today: string): string[] {
+  const kept = [...s.log.map(l => l.day), ...s.cases.flatMap(c => c.days)].sort().at(-1);
+  if (!s.streak || !kept) return [];
+  const out: string[] = [];
+  for (let d = addDays(kept, 1); dayDiff(d, today) > 0; d = addDays(d, 1)) if (isPlanned(s.days, d)) out.push(d);
+  return out;
+}
+/** Nothing breaks until you've been heard, so a case simply waits. */
+export const openCase = (s: State, today: string): { days: string[] } | null => { const days = missedDays(s, today); return days.length ? { days } : null; };
+
+export function settle(s: State, c: Case): State {
+  const { audio, health, ...rest } = c;
+  const kept: Case = health ? { ...rest, text: "", health } : audio ? { ...rest, audio } : rest; // health is private
+  const cases = [...s.cases, kept]; let n = 0;
+  for (let i = cases.length - 1; i >= 0; i--) if (cases[i].audio && ++n > MAX_RECORDINGS) { const { audio: _, ...x } = cases[i]; cases[i] = x; }
+  return { ...s, cases, best: Math.max(s.best, s.streak), streak: c.result === "lost" ? 0 : s.streak };
+}
+
+/** What to write down about a workout: only the stops where something was really done. */
+export const logOf = (d: Today): Log => ({ day: d.date, place: d.place, minutes: d.minutes, stops: d.stops.filter(x => x.did.length).map(({ move, kg, target, did, oneMore }) => ({ move, target, did, ...(kg === undefined ? {} : { kg }), ...(oneMore ? { oneMore } : {}) })) });
+
+/** Every workout grows a tree. The streak counts planned days, and the very first workout. */
+export function finish(s: State, l: Log): State {
+  const again = s.log.some(x => x.day === l.day), counts = !again && (isPlanned(s.days, l.day) || !s.streak), streak = s.streak + (counts ? 1 : 0);
+  return { ...s, log: [...s.log, l].slice(-400), streak, best: Math.max(s.best, streak), day: null };
+}
+
+/** A new day begins. A workout left halfway still counts, unless it was only the warm-up. */
+export function roll(s: State, today: string): State {
+  if (!s.day || dayDiff(s.day.date, today) <= 0) return s;
+  return s.day.stops.some(x => !x.warm && x.did.length) ? finish(s, logOf(s.day)) : { ...s, day: null };
+}
+
+export type Where = "washed" | "trail" | "done" | "excused" | "rest";
+export function whereAmI(s: State, today: string): Where {
+  if (openCase(s, today)) return "washed";
+  if (s.day?.date === today) return "trail";
+  if (s.log.some(l => l.day === today)) return "done";
+  if (s.cases.some(c => c.days.includes(today))) return "excused";
+  return isPlanned(s.days, today) ? "trail" : "rest";
 }

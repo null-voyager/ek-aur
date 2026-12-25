@@ -1,0 +1,104 @@
+"use client";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import type { State } from "@/lib/state";
+import type { Place } from "@/lib/moves";
+import type { Key, T } from "@/lib/i18n";
+import { LANGS, type Language } from "@/lib/langs";
+import type { Scene } from "@/lib/scene";
+import type { Firefly } from "@/lib/firefly";
+
+export type Screen = "trail" | "walk" | "finish" | "court" | "forest";
+export type App = {
+  s: State; up: (f: (s: State) => State) => void; today: string;
+  t: T; L: Language; scene: Scene; fly: Firefly;
+  go: (to: Screen) => void; talk: () => void;
+  /** Says one of our own lines in the person's language. Quietly does nothing where there is no voice. */
+  say: (key: string, rate?: number) => Promise<boolean>;
+  sample?: { miss: () => void; leave: () => void };
+};
+export const AppContext = createContext<App | null>(null);
+export const useApp = () => useContext(AppContext)!;
+
+const SHAPES = {
+  mic: <><rect x="9" y="2.5" width="6" height="12" rx="3" fill="currentColor" stroke="none" /><path d="M5.5 11a6.5 6.5 0 0 0 13 0M12 17.5V21" /></>,
+  close: <path d="M6.5 6.5l11 11M17.5 6.5l-11 11" />,
+  check: <path d="M5 12.8l4.4 4.4L19 7.4" strokeWidth="3" />,
+  minus: <path d="M6 12h12" />,
+  plus: <path d="M6 12h12M12 6v12" />,
+  swap: <path d="M7 4L3.5 7.5 7 11M4 7.5h13M17 13l3.5 3.5L17 20M20 16.5H7" />,
+  undo: <path d="M8 4.5L3.8 8.7 8 13M4.3 8.7H14a5.6 5.6 0 0 1 0 11.2h-3.5" />,
+  tree: <path d="M12 2.8l4.4 6.1h-2.1l3.9 5.6h-2.3l3 4.3H5.1l3-4.3H5.8l3.9-5.6H7.6zM12 18.8v2.7" fill="currentColor" strokeWidth="1.4" />,
+  tune: <><path d="M4 7.5h7M18 7.5h2M4 16.5h2M13 16.5h7" /><circle cx="14.5" cy="7.5" r="2.6" /><circle cx="9.5" cy="16.5" r="2.6" /></>,
+  play: <path d="M8.5 5.8v12.4l9.8-6.2z" fill="currentColor" />,
+  pause: <path d="M9 6.5v11M15 6.5v11" strokeWidth="3.4" />,
+  send: <path d="M12 19V5.5M6 11l6-6 6 6" />,
+  type: <><rect x="2.8" y="6" width="18.4" height="12" rx="3" /><path d="M7 10.2h.01M10.4 10.2h.01M13.7 10.2h.01M17 10.2h.01M8.5 14h7" /></>,
+  sound: <><path d="M4 9.7v4.6h3.4l4.6 4V5.7l-4.6 4z" fill="currentColor" /><path d="M15.6 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.7 7.7 0 0 1 0 10.8" /></>,
+  quiet: <><path d="M4 9.7v4.6h3.4l4.6 4V5.7l-4.6 4z" fill="currentColor" /><path d="M16 9.8l4.6 4.6M20.6 9.8L16 14.4" /></>,
+  back: <path d="M14.5 5L8 12l6.5 7" className="flip" />,
+  gym: <path d="M7 7.5v9M3.8 10v4M17 7.5v9M20.2 10v4M7 12h10" strokeWidth="2.4" />,
+  home: <path d="M4 11.6L12 5l8 6.6M6.5 10v9h11v-9" />,
+};
+export type IconName = keyof typeof SHAPES;
+export const Icon = ({ n, size = 24 }: { n: IconName; size?: number }) => <svg viewBox="0 0 24 24" width={size} height={size} fill="none" stroke="currentColor" strokeWidth="2.1" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">{SHAPES[n]}</svg>;
+
+/** A place for Jugnu to sit while this is on screen. */
+export function Seat({ size = 1, className = "" }: { size?: number; className?: string }) {
+  const { fly } = useApp(), el = useRef<HTMLSpanElement>(null);
+  useEffect(() => fly.sit(() => { const r = el.current?.getBoundingClientRect(); return r ? { x: r.left + r.width / 2, y: r.top + r.height / 2 } : null; }, { size }), [fly, size]);
+  return <span ref={el} className={`seat ${className}`} aria-hidden="true" />;
+}
+
+/** A sheet that grows from the ground. Escape, the cross and a tap outside all close it. */
+export function Sheet({ label, onClose, children, className = "" }: { label: string; onClose: () => void; children: ReactNode | ((close: () => void) => ReactNode); className?: string }) {
+  const { t } = useApp(), box = useRef<HTMLElement>(null), [out, setOut] = useState(false), end = useRef(onClose);
+  useEffect(() => { end.current = onClose; });
+  const close = () => { setOut(true); setTimeout(() => end.current(), 240); };
+  useEffect(() => {
+    const before = document.activeElement as HTMLElement | null, key = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
+    box.current?.focus({ preventScroll: true }); addEventListener("keydown", key);
+    return () => { removeEventListener("keydown", key); before?.focus?.({ preventScroll: true }); };
+  }, []);
+  return <div className={`veil ${out ? "out" : ""}`} onPointerDown={e => { if (e.target === e.currentTarget) close(); }}>
+    <section ref={box} className={`sheet ${className}`} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>
+      <button className="x" aria-label={t("close")} onClick={close}><Icon n="close" /></button>
+      {typeof children === "function" ? children(close) : children}
+    </section>
+  </div>;
+}
+
+/** A box that changes height smoothly when its content does. */
+export function Smooth({ children, className = "", onClick }: { children: ReactNode; className?: string; onClick?: () => void }) {
+  const inner = useRef<HTMLDivElement>(null), [h, setH] = useState<number>();
+  useEffect(() => { const el = inner.current!, see = new ResizeObserver(() => setH(el.offsetHeight)); see.observe(el); return () => see.disconnect(); }, []);
+  return <div className={`smooth ${className}`} style={{ height: h }} onClick={onClick}><div ref={inner} className="inner">{children}</div></div>;
+}
+
+export function Stepper({ value, unit, step = 1, min = 0, max = 400, onChange, label }: { value: number; unit?: string; step?: number; min?: number; max?: number; onChange: (n: number) => void; label: string }) {
+  const { t } = useApp();
+  return <div className="stepper" role="group" aria-label={label}>
+    <button aria-label={t("less")} disabled={value <= min} onClick={() => onChange(Math.max(min, value - step))}><Icon n="minus" /></button>
+    <output><b>{value}</b>{unit && <span>{unit}</span>}</output>
+    <button aria-label={t("more")} disabled={value >= max} onClick={() => onChange(Math.min(max, value + step))}><Icon n="plus" /></button>
+  </div>;
+}
+
+export function Chips<V extends string | number>({ label, of, on, onPick }: { label: string; of: [V, string][]; on: V[]; onPick: (v: V) => void }) {
+  return <div className="chips" role="group" aria-label={label}>{of.map(([v, text]) => <button key={v} className="chip" aria-pressed={on.includes(v)} onClick={() => onPick(v)}>{text}</button>)}</div>;
+}
+
+export function TrackPicker({ value, onPick }: { value: Place; onPick: (p: Place) => void }) {
+  const { t } = useApp();
+  return <div className="tracks">{(["gym", "home"] as const).map(p => <button key={p} className="track" aria-pressed={value === p} onClick={() => onPick(p)}>
+    <span className="mark"><Icon n={p} size={28} /></span><span><b>{t(p)}</b><small>{t(`${p}_sub` as Key)}</small></span></button>)}</div>;
+}
+
+export function DayPicker({ value, onChange }: { value: number[]; onChange: (d: number[]) => void }) {
+  const { t, L } = useApp(), short = (d: number) => { const name = t(`wd${d}` as Key); try { return new Date(2026, 1, 1 + d).toLocaleDateString(L.code, { weekday: "narrow" }) || name; } catch { return name; } };
+  return <div className="days" role="group" aria-label={t("train_days")}>{[1, 2, 3, 4, 5, 6, 0].map(d => <button key={d} className="dayb" aria-pressed={value.includes(d)} aria-label={t(`wd${d}` as Key)}
+    onClick={() => { const next = value.includes(d) ? value.filter(x => x !== d) : [...value, d].sort(); if (next.length) onChange(next); }}>{short(d)}</button>)}</div>;
+}
+
+export function LangList({ value, onPick }: { value: string; onPick: (code: string) => void }) {
+  return <div className="langs">{LANGS.map(l => <button key={l.code} lang={l.code} dir={l.rtl ? "rtl" : "ltr"} className="langb" aria-pressed={value === l.code} onClick={() => onPick(l.code)}><b>{l.name}</b>{l.name !== l.en && <small lang="en" dir="ltr">{l.en}</small>}</button>)}</div>;
+}

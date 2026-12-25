@@ -1,42 +1,44 @@
-/** Languages Gullu can answer in, with a native Bulbul v4 Flash voice for each. */
-export const VOICES = {
-  "hi-IN": "shubh_enhi_ads",
-  "en-IN": "shubh_enhi_ads",
-  "bn-IN": "arnab_bn_conversation",
-  "gu-IN": "bhavik_gu_conversation",
-  "kn-IN": "chetan_kn_conversation",
-  "mr-IN": "nilesh_mr_conversation",
-  "pa-IN": "anand_pa_conversation",
-  "ta-IN": "aravind_ta_ads",
-  "te-IN": "tarun_te_narration"
-} as const;
-export type VoiceLang = keyof typeof VOICES;
+/** jugnu: the local word for firefly. more: "one more!". voice: only where Bulbul speaks. chat: only where Sarvam 105B is fluent. */
+export type Language = { code: string; name: string; en: string; jugnu: string; more: string; voice?: string; cast?: { judge: string; other: string; you?: string }; chat?: boolean; rtl?: boolean };
+export const LANGS: Language[] = [
+  { code: "hi-IN", name: "हिन्दी", en: "Hindi", jugnu: "जुगनू", more: "एक और!", voice: "shubh_enhi_ads", cast: { judge: "mahesh_hi_documentary", other: "ashok_hi_character", you: "kavya_hi_conversational" }, chat: true },
+  { code: "en-IN", name: "English", en: "English", jugnu: "Jugnu", more: "Ek aur!", voice: "shubh_enhi_ads", cast: { judge: "rustom_en_suspense", other: "deven_en_conversation", you: "ishita_en_social" }, chat: true },
+  { code: "bn-IN", name: "বাংলা", en: "Bengali", jugnu: "জোনাকি", more: "আর একটা!", voice: "arnab_bn_conversation", cast: { judge: "bimal_bn_suspense", other: "roopa_bn_conversational" }, chat: true },
+  { code: "ta-IN", name: "தமிழ்", en: "Tamil", jugnu: "மின்மினி", more: "இன்னும் ஒன்று!", voice: "aravind_ta_ads", cast: { judge: "senthil_ta_documentary", other: "ilango_ta_customer", you: "nila_ta_customer" }, chat: true },
+  { code: "te-IN", name: "తెలుగు", en: "Telugu", jugnu: "మిణుగురు", more: "ఇంకొకటి!", voice: "tarun_te_narration", cast: { judge: "venkat_te_narration", other: "srinath_te_customer", you: "sravani_te_companion" }, chat: true },
+  { code: "mr-IN", name: "मराठी", en: "Marathi", jugnu: "काजवा", more: "आणखी एक!", voice: "nilesh_mr_conversation", cast: { judge: "soham_mr_narration", other: "mukul_mr_stories", you: "ishita_mr_conversational" }, chat: true },
+  { code: "gu-IN", name: "ગુજરાતી", en: "Gujarati", jugnu: "આગિયો", more: "એક વધુ!", voice: "bhavik_gu_conversation", cast: { judge: "pooja_gu_customer", other: "pooja_gu_conversational" }, chat: true },
+  { code: "kn-IN", name: "ಕನ್ನಡ", en: "Kannada", jugnu: "ಮಿಂಚುಹುಳು", more: "ಇನ್ನೊಂದು!", voice: "chetan_kn_conversation", cast: { judge: "prajwal_kn_narration", other: "darshan_kn_customer", you: "sahana_kn_customer" }, chat: true },
+  { code: "ml-IN", name: "മലയാളം", en: "Malayalam", jugnu: "മിന്നാമിനുങ്ങ്", more: "ഒന്നു കൂടി!", voice: "midhun_ml_companion", cast: { judge: "sreejith_ml_customer", other: "nimisha_ml_companion", you: "anagha_ml_companion" }, chat: true },
+  { code: "pa-IN", name: "ਪੰਜਾਬੀ", en: "Punjabi", jugnu: "ਜੁਗਨੂੰ", more: "ਇੱਕ ਹੋਰ!", voice: "anand_pa_conversation", cast: { judge: "harpreet_pa_narration", other: "jaspal_pa_banking" }, chat: true },
+  { code: "od-IN", name: "ଓଡ଼ିଆ", en: "Odia", jugnu: "ଜୁଳୁଜୁଳିଆ", more: "ଆଉ ଗୋଟିଏ!", voice: "niranjan_or_companion", cast: { judge: "prasanta_or_documentary", other: "debasish_or_narration", you: "rashmita_or_companion" }, chat: true },
+  { code: "as-IN", name: "অসমীয়া", en: "Assamese", jugnu: "জোনাকী", more: "আৰু এটা!" },
+  { code: "ur-IN", name: "اردو", en: "Urdu", jugnu: "جگنو", more: "ایک اور!", rtl: true },
+  { code: "ne-IN", name: "नेपाली", en: "Nepali", jugnu: "जुनकिरी", more: "अझै एक!" },
+  { code: "mai-IN", name: "मैथिली", en: "Maithili", jugnu: "भगजोगनी", more: "एकटा आओर!" },
+  { code: "kok-IN", name: "कोंकणी", en: "Konkani", jugnu: "काजुलो", more: "आनीक एक!" },
+  { code: "doi-IN", name: "डोगरी", en: "Dogri", jugnu: "जुगनूं", more: "इक होर!" },
+  { code: "sa-IN", name: "संस्कृतम्", en: "Sanskrit", jugnu: "खद्योतः", more: "पुनरेकम्!" },
+  { code: "sd-IN", name: "सिन्धी", en: "Sindhi", jugnu: "टांडाणो", more: "हिकु ॿियो!" },
+  { code: "ks-IN", name: "کٲشُر", en: "Kashmiri", jugnu: "جُگنوٗ", more: "بیٛاکھ اکھ!", rtl: true },
+  { code: "brx-IN", name: "बर'", en: "Bodo", jugnu: "जुगनु", more: "आरो मोनसे!" },
+  { code: "sat-IN", name: "ᱥᱟᱱᱛᱟᱲᱤ", en: "Santali", jugnu: "ᱡᱩᱜᱽᱱᱩ", more: "ᱟᱨᱦᱚᱸ ᱢᱤᱫᱴᱟᱝ!" },
+  { code: "mni-IN", name: "ꯃꯤꯇꯩꯂꯣꯟ", en: "Manipuri", jugnu: "ꯖꯨꯒꯅꯨ", more: "ꯑꯃꯨꯛ ꯑꯃꯥ!" },
+];
+const BY = new Map(LANGS.map(l => [l.code, l]));
+export const lang = (code: string | null | undefined): Language => BY.get(code ?? "") ?? BY.get("en-IN")!;
 
-export const NAMES: Record<VoiceLang, string> = {
-  "hi-IN": "Hindi, in Devanagari, with common English words allowed",
-  "en-IN": "simple Indian English",
-  "bn-IN": "Bengali",
-  "gu-IN": "Gujarati",
-  "kn-IN": "Kannada",
-  "mr-IN": "Marathi",
-  "pa-IN": "Punjabi",
-  "ta-IN": "Tamil",
-  "te-IN": "Telugu"
+const COUNT: Record<string, string> = {
+  "hi-IN": "एक दो तीन चार पाँच छह सात आठ नौ दस ग्यारह बारह तेरह चौदह पंद्रह सोलह सत्रह अठारह उन्नीस बीस",
+  "en-IN": "one two three four five six seven eight nine ten eleven twelve thirteen fourteen fifteen sixteen seventeen eighteen nineteen twenty",
+  "bn-IN": "এক দুই তিন চার পাঁচ ছয় সাত আট নয় দশ এগারো বারো তেরো চৌদ্দ পনেরো ষোলো সতেরো আঠারো উনিশ কুড়ি",
+  "ta-IN": "ஒன்று இரண்டு மூன்று நான்கு ஐந்து ஆறு ஏழு எட்டு ஒன்பது பத்து பதினொன்று பன்னிரண்டு பதிமூன்று பதினான்கு பதினைந்து பதினாறு பதினேழு பதினெட்டு பத்தொன்பது இருபது",
+  "te-IN": "ఒకటి రెండు మూడు నాలుగు ఐదు ఆరు ఏడు ఎనిమిది తొమ్మిది పది పదకొండు పన్నెండు పదమూడు పద్నాలుగు పదిహేను పదహారు పదిహేడు పద్దెనిమిది పంతొమ్మిది ఇరవై",
+  "mr-IN": "एक दोन तीन चार पाच सहा सात आठ नऊ दहा अकरा बारा तेरा चौदा पंधरा सोळा सतरा अठरा एकोणीस वीस",
+  "gu-IN": "એક બે ત્રણ ચાર પાંચ છ સાત આઠ નવ દસ અગિયાર બાર તેર ચૌદ પંદર સોળ સત્તર અઢાર ઓગણીસ વીસ",
+  "kn-IN": "ಒಂದು ಎರಡು ಮೂರು ನಾಲ್ಕು ಐದು ಆರು ಏಳು ಎಂಟು ಒಂಬತ್ತು ಹತ್ತು ಹನ್ನೊಂದು ಹನ್ನೆರಡು ಹದಿಮೂರು ಹದಿನಾಲ್ಕು ಹದಿನೈದು ಹದಿನಾರು ಹದಿನೇಳು ಹದಿನೆಂಟು ಹತ್ತೊಂಬತ್ತು ಇಪ್ಪತ್ತು",
+  "ml-IN": "ഒന്ന് രണ്ട് മൂന്ന് നാല് അഞ്ച് ആറ് ഏഴ് എട്ട് ഒമ്പത് പത്ത് പതിനൊന്ന് പന്ത്രണ്ട് പതിമൂന്ന് പതിനാല് പതിനഞ്ച് പതിനാറ് പതിനേഴ് പതിനെട്ട് പത്തൊമ്പത് ഇരുപത്",
+  "pa-IN": "ਇੱਕ ਦੋ ਤਿੰਨ ਚਾਰ ਪੰਜ ਛੇ ਸੱਤ ਅੱਠ ਨੌਂ ਦਸ ਗਿਆਰਾਂ ਬਾਰਾਂ ਤੇਰਾਂ ਚੌਦਾਂ ਪੰਦਰਾਂ ਸੋਲਾਂ ਸਤਾਰਾਂ ਅਠਾਰਾਂ ਉੱਨੀ ਵੀਹ",
+  "od-IN": "ଏକ ଦୁଇ ତିନି ଚାରି ପାଞ୍ଚ ଛଅ ସାତ ଆଠ ନଅ ଦଶ ଏଗାର ବାର ତେର ଚଉଦ ପନ୍ଦର ଷୋହଳ ସତର ଅଠର ଉଣେଇଶ କୋଡ଼ିଏ",
 };
-
-/** Shown when someone mentions pain or illness. Fixed text, never generated live. */
-export const REST_LINES: Record<VoiceLang, string> = {
-  "hi-IN": "आज आराम करो, तुम्हारी streak safe है। सीने में दर्द या साँस लेने में दिक्कत हो तो तुरंत डॉक्टर को दिखाओ।",
-  "en-IN": "Rest today, your streak is safe. If you have chest pain or trouble breathing, get medical help right away.",
-  "bn-IN": "আজ বিশ্রাম নিন, আপনার স্ট্রিক নিরাপদ আছে। যদি আপনার বুকে ব্যথা বা শ্বাস নিতে কষ্ট হয়, তবে অবিলম্বে চিকিৎসকের সাহায্য নিন।",
-  "gu-IN": "આજે આરામ કરો, તમારી સ્ટ્રીક સુરક્ષિત છે. જો તમને છાતીમાં દુખાવો અથવા શ્વાસ લેવામાં તકલીફ થાય, તો તરત જ તબીબી મદદ મેળવો.",
-  "kn-IN": "ಇಂದು ವಿಶ್ರಾಂತಿ ಪಡೆಯಿರಿ, ನಿಮ್ಮ ಸ್ಟ್ರೀಕ್ ಸುರಕ್ಷಿತವಾಗಿದೆ. ನಿಮಗೆ ಎದೆ ನೋವು ಅಥವಾ ಉಸಿರಾಡಲು ತೊಂದರೆ ಇದ್ದರೆ, ತಕ್ಷಣ ವೈದ್ಯಕೀಯ ಸಹಾಯ ಪಡೆಯಿರಿ.",
-  "mr-IN": "आज विश्रांती घ्या, तुमची स्ट्रीक सुरक्षित आहे. जर तुम्हाला छातीत दुखत असेल किंवा श्वास घ्यायला त्रास होत असेल, तर लगेच वैद्यकीय मदत घ्या.",
-  "pa-IN": "ਅੱਜ ਆਰਾਮ ਕਰੋ, ਤੁਹਾਡੀ ਸਟ੍ਰੀਕ ਸੁਰੱਖਿਅਤ ਹੈ। ਜੇ ਤੁਹਾਨੂੰ ਛਾਤੀ ਵਿੱਚ ਦਰਦ ਜਾਂ ਸਾਹ ਲੈਣ ਵਿੱਚ ਤਕਲੀਫ਼ ਹੈ, ਤਾਂ ਤੁਰੰਤ ਡਾਕਟਰੀ ਮਦਦ ਲਵੋ।",
-  "ta-IN": "இன்று ஓய்வெடுங்கள், உங்கள் ஸ்டிரீக் பாதுகாப்பாக உள்ளது. உங்களுக்கு நெஞ்சு வலி அல்லது மூச்சு விடுவதில் சிரமம் இருந்தால், உடனடியாக மருத்துவ உதவி பெறுங்கள்.",
-  "te-IN": "ఈరోజు విశ్రాంతి తీసుకోండి, మీ స్ట్రీక్ సురక్షితంగా ఉంది. మీకు ఛాతీ నొప్పి లేదా శ్వాస తీసుకోవడంలో ఇబ్బంది ఉంటే, వెంటనే వైద్య సహాయం పొందండి."
-};
-
-/** Answer in the language that was spoken, or the app's language when there is no voice for it. */
-export const replyLang = (spoken: string | null | undefined, ui: "hi" | "en"): VoiceLang =>
-  spoken && spoken in VOICES ? (spoken as VoiceLang) : `${ui}-IN`;
+export const numberWord = (code: string, n: number): string => (COUNT[code] ?? "").split(" ")[n - 1] ?? "";

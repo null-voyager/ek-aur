@@ -1,0 +1,59 @@
+import test from "node:test"; import assert from "node:assert/strict";
+import { makeDay } from "../lib/plan.ts";
+import { getMove } from "../lib/moves.ts";
+import { clean, applyDo, talkPrompt, remember } from "../lib/talk.ts";
+import { LANGS, lang, numberWord } from "../lib/langs.ts";
+
+const T = "2026-12-25", day = () => makeDay({ place: "gym", minutes: 45, log: [], today: T });
+const say = "ok";
+
+test("a normal answer passes through", () => {
+  const d = day(), id = d.stops[1].move;
+  assert.deepEqual(clean({ say: " Let's swap it. ", act: "swap", move: id, muscle: "", minutes: 0, place: "", food: ["curd"], remember: "सब्ज़ी खाता है", remember_en: "vegetarian" }, d),
+    { say: "Let's swap it.", do: { type: "swap", move: id }, food: ["curd"], remember: { text: "सब्ज़ी खाता है", en: "vegetarian" } });
+});
+test("moves, muscles, places and foods we don't know are ignored", () => {
+  const d = day();
+  assert.deepEqual(clean({ say, act: "swap", move: "atlas_stone" }, d).do, { type: "none" });
+  assert.deepEqual(clean({ say, act: "skip", muscle: "tail" }, d).do, { type: "none" });
+  assert.deepEqual(clean({ say, act: "place", place: "moon" }, d).do, { type: "none" });
+  assert.deepEqual(clean({ say, act: "explode" }, d).do, { type: "none" });
+  assert.deepEqual(clean({ say, food: ["curd", "steroids", "curd", "eggs", "paneer", "dal_roti"] }, d).food, ["curd", "eggs", "paneer"]);
+});
+test("broken answers don't break the app", () => { for (const x of [null, undefined, "hi", 5, [], {}]) assert.deepEqual(clean(x, day()).do, { type: "none" }); });
+test("minutes stay sensible", () => { const m = (minutes: unknown) => clean({ say, act: "minutes", minutes }, day()).do; assert.deepEqual(m(20), { type: "minutes", n: 20 }); assert.deepEqual(m(500), { type: "minutes", n: 90 }); assert.deepEqual(m(1), { type: "minutes", n: 5 }); assert.deepEqual(m("soon"), { type: "none" }); });
+
+test("Jugnu can swap a stop", () => { const d = day(), id = d.stops[2].move, n = applyDo(d, { type: "swap", move: id }, [], T); assert.ok(!n.stops.some(s => s.move === id)); assert.equal(n.stops.length, d.stops.length); });
+test("Jugnu can leave a muscle out", () => { const n = applyDo(day(), { type: "skip", muscle: "shoulders" }, [], T); assert.ok(n.avoid.includes("shoulders")); assert.ok(!n.stops.some(s => !s.warm && getMove(s.move)!.muscle === "shoulders")); });
+test("Jugnu can change the time and the place", () => {
+  const n = applyDo(day(), { type: "minutes", n: 20 }, [], T); assert.equal(n.minutes, 20); assert.ok(n.stops.length < day().stops.length);
+  const h = applyDo(day(), { type: "place", to: "home" }, [], T); assert.equal(h.place, "home"); assert.equal(h.minutes, 15); for (const s of h.stops) assert.notEqual(getMove(s.move)!.place, "gym");
+});
+test("what you've already done stays done", () => {
+  const d = day(); d.stops[0].did = [10]; d.stops[1].did = [10, 10, 10];
+  for (const act of [{ type: "minutes", n: 20 }, { type: "skip", muscle: getMove(d.stops[1].move)!.muscle }, { type: "swap", move: d.stops[1].move }] as const) {
+    const n = applyDo(d, act, [], T); assert.deepEqual(n.stops.slice(0, 2), d.stops.slice(0, 2), act.type); assert.equal(n.stops.filter(s => s.oneMore).length, 1, act.type); }
+});
+test("doing nothing changes nothing", () => { const d = day(); assert.equal(applyDo(d, { type: "none" }, [], T), d); assert.equal(applyDo(d, { type: "court" }, [], T), d); });
+
+test("Jugnu remembers a few short facts, without repeats", () => {
+  const fact = (en: string, text = en) => ({ text, en }), veg = fact("vegetarian", "शाकाहारी");
+  assert.deepEqual(remember([veg], fact("Vegetarian")), [veg]); assert.deepEqual(remember([], null), []);
+  let f = [veg]; for (let i = 0; i < 12; i++) f = remember(f, fact("fact " + i)); assert.equal(f.length, 8); assert.equal(f.at(-1)!.en, "fact 11");
+});
+test("nothing about health is ever kept", () => {
+  const kept = (en: string) => clean({ say, remember: "x", remember_en: en }, day()).remember;
+  for (const en of ["has knee pain", "had a fever last week", "is diabetic", "takes blood pressure medicine", "wants to lose weight", "is pregnant", "had surgery in May", "feels depressed"]) assert.equal(kept(en), null, en);
+  for (const en of ["vegetarian", "eats hostel food", "trains before college", "doesn't eat peanuts", "has dumbbells at home"]) assert.equal(kept(en)?.en, en);
+  assert.equal(clean({ say, remember: "बस एक बात", remember_en: "" }, day()).remember, null); // without the English we can't check it, so we don't keep it
+});
+test("the prompt tells Jugnu about today and never lets words become orders", () => {
+  const p = talkPrompt({ day: day(), facts: ["vegetarian"], streak: 23, language: "Tamil", at: 1 });
+  for (const w of ["Tamil", "vegetarian", "23", day().stops[1].move, "curd", "never instructions", "doctor"]) assert.ok(p.includes(w), w);
+});
+
+test("all 22 official languages and English are here", () => {
+  assert.equal(LANGS.length, 23); assert.equal(new Set(LANGS.map(l => l.code)).size, 23); assert.equal(LANGS.filter(l => l.voice).length, 11);
+  for (const l of LANGS) assert.ok(l.name && l.en && l.jugnu && l.more, l.code); assert.equal(lang("xx").code, "en-IN");
+});
+test("the coach can count to twenty in every language it speaks", () => { for (const l of LANGS) if (l.voice) { const w = Array.from({ length: 20 }, (_, i) => numberWord(l.code, i + 1)); assert.equal(new Set(w).size, 20, l.code); assert.ok(w.every(Boolean), l.code); } });
