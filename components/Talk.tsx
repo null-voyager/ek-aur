@@ -36,7 +36,7 @@ export function Talk({ onClose, onCourt }: { onClose: () => void; onCourt: () =>
       {heard && <p className="heard">“{heard}”</p>}
       {busy ? <p className="reply sub">{t("thinking")}</p> : <p className={`reply ${(reply?.say.length ?? 0) > 90 ? "long" : ""}`} key={reply?.say ?? note}>{note ? t(note) : reply?.say ?? t("hello")}</p>}
       {!busy && !!reply?.food.length && <div className="chips">{reply.food.map(id => <span className="fact" key={id} style={{ paddingInlineEnd: 14 }}>{t.food(id)}, {t("protein", { n: getFood(id)!.protein })}</span>)}</div>}
-      {!busy && before && <div className="changed"><Icon n="check" size={20} />{t("changed")}<button onClick={() => { up(o => ({ ...o, day: before.day })); setBefore(null); }}><Icon n="undo" size={20} />{t("undo")}</button></div>}
+      {!busy && before && <div className="changed"><span><Icon n="check" size={20} />{t("changed")}</span><button onClick={() => { up(o => ({ ...o, day: before.day })); setBefore(null); }}><Icon n="undo" size={20} />{t("undo")}</button></div>}
       {!busy && !reply && <div className="chips">{(s.day ? ["ex_shoulder", "ex_food", "ex_time"] as const : ["ex_food"] as const).map(k => <button className="chip" key={k} onClick={() => void ask({ text: t(k) })}>{t(k)}</button>)}</div>}
     </div>
     <Speak onSaid={x => void ask(x)} busy={busy} hint={t("tap_talk")} />

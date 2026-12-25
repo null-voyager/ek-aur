@@ -29,7 +29,7 @@ export function Speak({ onSaid, busy, berry, hint, typing: startTyping = false }
     if (!alive.current || drop.current) { r.stop(); return; } rec.current = r; setOn(true); const got = await r.done; rec.current = null; if (!alive.current) return; setOn(false); if (drop.current) return;
     if (got) onSaid({ blob: got.blob, url: got.url }); else setNote("unheard");
   };
-  const send = () => { const x = text.trim(); if (!x || busy) return; setText(""); setNote(null); onSaid({ text: x.slice(0, 300) }); };
+  const send = () => { const x = text.trim(); if (!x || busy) return; if (matchMedia("(pointer: coarse)").matches) field.current?.blur(); setText(""); /* on a phone the keyboard makes room for the answer */ setNote(null); onSaid({ text: x.slice(0, 300) }); };
   return <div>
     {typing ? <form className="typed" onSubmit={e => { e.preventDefault(); send(); }}>
       <input ref={field} value={text} onChange={e => setText(e.target.value)} maxLength={300} placeholder={t("type_here")} aria-label={t("type_here")} enterKeyHint="send" autoComplete="off" />

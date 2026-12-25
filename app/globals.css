@@ -142,21 +142,22 @@ svg { display: block; flex: none; }
 .reply { text-align: center; font-size: 24px; line-height: calc(var(--lh) - .08); font-weight: 600; text-wrap: balance; animation: appear .6s both; } .reply.long { font-size: 21px; }
 .mid { flex: 1; min-height: 0; overflow: auto; scrollbar-width: none; display: flex; flex-direction: column; align-items: center; gap: 16px; } .mid > * { flex: none; max-width: 100%; } .mid > :first-child { margin-top: auto; } .mid > :last-child { margin-bottom: auto; }
 .mid .chips { justify-content: center; }
-.changed { display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 18px; border-radius: 28px; background: rgba(167, 192, 128, .12); color: var(--leaf); font-weight: 600; }
-.changed button { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 22px; color: var(--paper); }
+.changed { display: flex; flex-wrap: wrap; justify-content: center; align-items: center; gap: 0 6px; padding: 4px 6px; border-radius: 28px; background: rgba(167, 192, 128, .12); color: var(--leaf); font-weight: 600; }
+.changed span { display: flex; align-items: center; gap: 6px; min-height: 44px; padding-inline-start: 12px; } .changed button { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 22px; color: var(--paper); }
 .micro { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; justify-items: center; }
 .mic { width: 84px; height: 84px; border-radius: 50%; background: var(--leaf); color: var(--dusk); display: grid; place-items: center; position: relative; transition: transform .25s var(--out), background .3s; box-shadow: 0 10px 34px rgba(20, 26, 28, .4); }
 .mic:active { transform: scale(.95); } .mic.berry { background: var(--berry); }
 .mic::after { content: ""; position: absolute; inset: 0; border-radius: 50%; border: 3px solid currentColor; opacity: 0; }
 .mic.on::after { color: var(--paper); opacity: .8; transform: scale(calc(1.06 + .5 * var(--lvl, 0))); transition: transform .08s linear; }
 .typed { display: flex; gap: 10px; }
-.typed input { flex: 1; min-width: 0; height: 58px; border-radius: 30px; border: 0; padding: 0 18px; background: #414c51; outline-offset: 0; }
+.typed input { flex: 1; min-width: 0; height: 58px; border-radius: 30px; border: 0; padding: 0 18px; background: #414c51; outline-offset: -3px; }
 .typed input::placeholder { color: var(--mist); }
 .facts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; color: var(--mist); font-size: 15px; }
 .fact { display: flex; align-items: center; gap: 4px; min-height: 36px; padding-inline: 14px 6px; border-radius: 20px; background: var(--soft); color: var(--bark); }
 .fact button { width: 32px; height: 36px; display: grid; place-items: center; color: var(--mist); }
 
 /* Adalat */
+.news { margin-top: 12px; }
 .court { background: #2f383d; margin: 0 calc(-1 * var(--edge)) calc(-1 * max(12px, env(safe-area-inset-bottom))); padding: 26px var(--edge) max(16px, env(safe-area-inset-bottom)); border-radius: 34px 34px 0 0; animation: grow .6s var(--out) both; box-shadow: 0 -20px 60px rgba(20, 26, 28, .4); }
 .smooth { box-sizing: content-box; overflow: hidden; transition: height .55s var(--out); } .inner { display: flex; flex-direction: column; gap: 16px; max-height: calc(74dvh - 42px); }
 .beside { display: inline-block; margin-inline-start: 26px; vertical-align: 7px; }
@@ -219,4 +220,17 @@ svg { display: block; flex: none; }
   .court { padding-top: 20px; } .inner { gap: 12px; max-height: calc(80dvh - 36px); } .mic { width: 74px; height: 74px; } .lamp { height: 70px; } .reply { font-size: 21px; } .tracks { gap: 10px; } .track { padding: 13px 16px; }
 }
 @media (max-height: 640px) { .food + .food { display: none; } .logo { font-size: 34px; } } /* the new tree needs the room */
+/* The keyboard is open, or the phone lies on its side: Jugnu moves up beside the cross, and while you type only what you need stays. */
+@media (max-height: 560px) {
+  .talk { min-height: 95%; gap: 8px; padding-top: 58px; } .lamp { position: absolute; inset: 14px 0 auto; height: 48px; } .typed + .sub:empty { display: none; }
+  .talk:has(.typed) .facts, .talk:has(.typed) > .sub { display: none; }
+  .news, .court:has(.typed) .chips, .court:has(.typed) h1 + .sub { display: none; } .inner { max-height: calc(100dvh - 84px); overflow: auto; }
+}
+/* The phone lies on its side, on a bench or beside the mat: rings on one side, words and buttons on the other. */
+@media (max-height: 480px) and (min-width: 560px) {
+  .set { max-width: 760px; display: grid; grid-template: auto auto 1fr auto auto / 1fr 1fr; column-gap: 28px; } .set .top { grid-column: 1 / -1; }
+  .set > :not(.top) { grid-column: 2; } .set .ringbox { grid-area: 2 / 1 / -1 / 2; width: min(100%, 64vh); margin: 0; justify-self: center; } .set .under { min-height: 0; }
+  .sheet:not(.talk) { max-height: 96%; padding-top: 20px; gap: 12px; } .top:has(> span:first-child) { display: none; } .mic { width: 60px; height: 60px; } .talk .facts, .bubble { display: none; }
+  .pick:has(.langs) { display: grid; grid-template: minmax(0, 1fr) auto / 1fr 1fr; max-height: 74% !important; margin-inline: calc(-1 * var(--edge) - 110px); } .pick .langs { grid-column: 1 / -1; grid-template-columns: repeat(4, 1fr); } .pick .langs ~ .link { margin: 0 !important; }
+}
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; transition-duration: .01s !important; animation-iteration-count: 1 !important; } }
