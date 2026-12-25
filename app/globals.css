@@ -9,7 +9,6 @@
 html, body { margin: 0; height: 100%; background: var(--night); overscroll-behavior: none; }
 body { color: var(--paper); font: 500 17px/var(--lh) "Figtree", "Anek", system-ui, sans-serif; -webkit-font-smoothing: antialiased; }
 :lang(ur), :lang(ks) { font-family: "Figtree", "Nastaliq", serif; --lh: 2; }
-:lang(sd) { font-family: "Figtree", "Naskh", serif; --lh: 1.7; }
 h1, h2, p, output { margin: 0; }
 h1 { font-size: 30px; line-height: calc(var(--lh) - .24); font-weight: 700; letter-spacing: -.012em; text-wrap: balance; }
 h2 { font-size: 21px; line-height: calc(var(--lh) - .1); font-weight: 700; text-wrap: balance; }
@@ -32,7 +31,7 @@ svg { display: block; flex: none; }
 .shade::before { content: ""; position: absolute; inset: 0 -50vw auto; height: 230px; background: linear-gradient(rgba(42, 50, 55, .94), rgba(42, 50, 55, .7) 55%, transparent); pointer-events: none; } .shade > * { position: relative; }
 .gap { flex: 1; pointer-events: none !important; }
 @keyframes appear { from { opacity: 0; } }
-.seat { display: block; width: 0; height: 0; }
+.seat { display: block; width: 0; height: 0; } .perch { position: absolute; top: -20px; inset-inline-end: 38px; }
 
 /* Buttons */
 .btn { flex: 1; min-height: 58px; padding: 8px 24px; border-radius: 40px; background: var(--leaf); color: var(--dusk); font-weight: 700; font-size: 18px; line-height: calc(var(--lh) - .15); display: flex; align-items: center; justify-content: center; gap: 10px;
@@ -120,11 +119,11 @@ svg { display: block; flex: none; }
 .food small { color: var(--mist); flex: none; align-self: center; }
 
 /* Talking to Jugnu */
-.talk { height: min(640px, 86%); }
-.lamp { height: 96px; display: grid; place-items: center; }
+.talk { min-height: min(640px, 86%); max-height: 95%; }
+.lamp { flex: none; height: 96px; display: grid; place-items: center; }
 .heard { color: var(--mist); text-align: center; font-size: 17px; text-wrap: balance; }
-.reply { text-align: center; font-size: 24px; line-height: calc(var(--lh) - .08); font-weight: 600; text-wrap: balance; animation: appear .6s both; }
-.mid { flex: 1; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+.reply { text-align: center; font-size: 24px; line-height: calc(var(--lh) - .08); font-weight: 600; text-wrap: balance; animation: appear .6s both; } .reply.long { font-size: 21px; }
+.mid { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
 .mid .chips { justify-content: center; }
 .changed { display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 18px; border-radius: 28px; background: rgba(167, 192, 128, .16); color: var(--leaf); font-weight: 600; }
 .changed button { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 22px; color: var(--paper); }
@@ -143,7 +142,7 @@ svg { display: block; flex: none; }
 /* Adalat */
 .court { background: #2f383d; margin: 0 calc(-1 * var(--edge)) calc(-1 * max(12px, env(safe-area-inset-bottom))); padding: 26px var(--edge) max(16px, env(safe-area-inset-bottom)); border-radius: 34px 34px 0 0; animation: grow .6s var(--out) both; box-shadow: 0 -20px 60px rgba(20, 26, 28, .4); }
 .smooth { box-sizing: content-box; overflow: hidden; transition: height .55s var(--out); } .inner { display: flex; flex-direction: column; gap: 16px; max-height: calc(74dvh - 42px); }
-.beside { display: inline-block; margin-inline-start: 22px; vertical-align: 6px; }
+.beside { display: inline-block; margin-inline-start: 26px; vertical-align: 7px; }
 .court h1 { font-size: 28px; }
 .scroll { overflow: auto; display: flex; flex-direction: column; gap: 18px; min-height: 0; padding: 2px 0; scrollbar-width: none; }
 .line { display: flex; flex-direction: column; gap: 3px; transition: opacity .5s; animation: appear .6s both; }

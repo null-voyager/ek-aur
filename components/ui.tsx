@@ -61,6 +61,7 @@ export function Sheet({ label, onClose, children, className = "" }: { label: str
   }, []);
   return <div className={`veil ${out ? "out" : ""}`} onPointerDown={e => { if (e.target === e.currentTarget) close(); }}>
     <section ref={box} className={`sheet ${className}`} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>
+      <Seat className="perch" />
       <button className="x" aria-label={t("close")} onClick={close}><Icon n="close" /></button>
       {typeof children === "function" ? children(close) : children}
     </section>

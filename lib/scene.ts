@@ -49,6 +49,7 @@ export class Scene {
   W = 1; H = 1; U = 1; cx = 0;
   private watchers = new Set<() => void>();
   tall = true; // the kind of tree that grows after a workout
+  moon = 1;    // which side of the sky it is on
   start = 0;   // where today's first stop is. After a river it lies on the far bank
   private c: CanvasRenderingContext2D; private tw: Tween[] = []; private raf = 0; private dpr = 1; private calm = false;
   constructor(private el: HTMLCanvasElement) {
@@ -106,7 +107,7 @@ export class Scene {
     // stars
     c.fillStyle = "#d3c6aa"; for (let i = 0; i < 46; i++) { const x = rnd(i) * W, y = rnd(i + 90) * H * 0.3 + up * 0.25; c.globalAlpha = 0.1 + 0.24 * rnd(i + 7) * (0.6 + 0.4 * Math.sin(t * 0.8 + i)); c.beginPath(); c.arc(x, y, 0.7 + rnd(i + 3) * 0.7, 0, 7); c.fill(); } c.globalAlpha = 1;
     // moon
-    const mx = cx + U * 0.315, my = H * 0.2 + up * (up < 0 ? 1.25 : -1.2), mr = 27 * k, halo = c.createRadialGradient(mx, my, mr * 0.8, mx, my, mr * 5); halo.addColorStop(0, "rgba(230,220,195,.17)"); halo.addColorStop(1, "rgba(230,220,195,0)"); c.fillStyle = halo; c.fillRect(mx - mr * 5, my - mr * 5, mr * 10, mr * 10);
+    const mx = cx + U * 0.315 * this.moon, my = H * 0.2 + up * (up < 0 ? 1.25 : -1.2), mr = 27 * k, halo = c.createRadialGradient(mx, my, mr * 0.8, mx, my, mr * 5); halo.addColorStop(0, "rgba(230,220,195,.17)"); halo.addColorStop(1, "rgba(230,220,195,0)"); c.fillStyle = halo; c.fillRect(mx - mr * 5, my - mr * 5, mr * 10, mr * 10);
     c.fillStyle = "#ddd2b6"; c.beginPath(); c.arc(mx, my, mr, 0, 7); c.fill(); c.fillStyle = "rgba(120,120,100,.16)"; for (const [a, b, r] of [[-0.3, -0.25, 0.2], [0.32, 0.12, 0.27], [-0.12, 0.42, 0.15]]) { c.beginPath(); c.arc(mx + a * mr, my + b * mr, r * mr, 0, 7); c.fill(); }
 
     // the camera: zoom towards the stop in front of you

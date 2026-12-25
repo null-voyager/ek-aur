@@ -1,5 +1,5 @@
 import test from "node:test"; import assert from "node:assert/strict"; import { readFileSync, readdirSync } from "node:fs";
-import { FOODS } from "../lib/foods.ts"; import { LANGS } from "../lib/langs.ts"; import { MOVES } from "../lib/moves.ts"; import { digits, holes, ownScript } from "../lib/scripts.ts";
+import { FOODS } from "../lib/foods.ts"; import { LANGS } from "../lib/langs.ts"; import { MOVES } from "../lib/moves.ts"; import { digits, holes, ownScript, plainDate } from "../lib/scripts.ts";
 
 const dir = new URL("../lib/i18n/", import.meta.url), read = (two: string): Record<string, string> => JSON.parse(readFileSync(new URL(`${two}.json`, dir), "utf8")), en = read("en");
 const all = { ...en, ...Object.fromEntries(MOVES.flatMap(m => [[`m_${m.id}`, m.name], [`c_${m.id}`, m.cue]])), ...Object.fromEntries(FOODS.map(f => [`f_${f.id}`, f.name])) };
@@ -15,3 +15,11 @@ test("every line is in its own script and keeps its numbers and names", () => {
 });
 test("every line exists in every language", () => { const gaps = others.map(l => { const d = read(l), n = Object.keys(all).filter(k => !d[k]); return n.length ? `${l} ${n.length} (${n.slice(0, 4)})` : ""; }).filter(Boolean); assert.deepEqual(gaps, []); });
 test("the seven days have seven different names", () => { for (const l of ["en", ...others]) { const d = read(l), w = [0, 1, 2, 3, 4, 5, 6].map(i => d[`wd${i}`]); assert.equal(new Set(w).size, 7, `${l}: ${w}`); } });
+
+test("a date falls back to numbers when the phone doesn't know the month's name", () => {
+  const d = new Date(2026, 11, 8);
+  assert.equal(plainDate("M12 8", d, "pa-IN"), "8/12");
+  assert.equal(plainDate("8 December", d, "sat-IN"), "8/12");
+  assert.equal(plainDate("8 ਦਸੰਬਰ", d, "pa-IN"), "8 ਦਸੰਬਰ");
+  assert.equal(plainDate("8 December", d, "en-IN"), "8 December");
+});

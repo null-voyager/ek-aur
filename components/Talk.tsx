@@ -34,13 +34,13 @@ export function Talk({ onClose, onCourt }: { onClose: () => void; onCourt: () =>
     <div className="lamp"><Seat size={2.3} /></div>
     <div className="mid" aria-live="polite">
       {heard && <p className="heard">“{heard}”</p>}
-      {busy ? <p className="reply sub">{t("thinking")}</p> : <p className="reply" key={reply?.say ?? note}>{note ? t(note) : reply?.say ?? t("hello")}</p>}
+      {busy ? <p className="reply sub">{t("thinking")}</p> : <p className={`reply ${(reply?.say.length ?? 0) > 90 ? "long" : ""}`} key={reply?.say ?? note}>{note ? t(note) : reply?.say ?? t("hello")}</p>}
       {!busy && !!reply?.food.length && <div className="chips">{reply.food.map(id => <span className="fact" key={id} style={{ paddingInlineEnd: 14 }}>{t.food(id)}, {t("protein", { n: getFood(id)!.protein })}</span>)}</div>}
       {!busy && before && <div className="changed"><Icon n="check" size={20} />{t("changed")}<button onClick={() => { up(o => ({ ...o, day: before })); setBefore(null); }}><Icon n="undo" size={20} />{t("undo")}</button></div>}
       {!busy && !reply && !note && <div className="chips">{(["ex_shoulder", "ex_food", "ex_time"] as const).map(k => <button className="chip" key={k} onClick={() => void ask({ text: t(k) })}>{t(k)}</button>)}</div>}
     </div>
     <Speak onSaid={x => void ask(x)} busy={busy} hint={t("tap_talk")} />
-    {s.facts.length > 0 && <div className="facts"><span>{t("remembers")}</span>{s.facts.map(f => <span className="fact" key={f.en}>{f.text}<button aria-label={`${t("forget")}: ${f.text}`} onClick={() => up(o => ({ ...o, facts: o.facts.filter(x => x.en !== f.en) }))}><Icon n="close" size={16} /></button></span>)}</div>}
-    {!L.voice && <p className="sub ctr" style={{ fontSize: 15 }}>{t("screen_only")}</p>}
+    {s.facts.length > 0 && (!reply || reply.remember) && <div className="facts"><span>{t("remembers")}</span>{s.facts.map(f => <span className="fact" key={f.en}>{f.text}<button aria-label={`${t("forget")}: ${f.text}`} onClick={() => up(o => ({ ...o, facts: o.facts.filter(x => x.en !== f.en) }))}><Icon n="close" size={16} /></button></span>)}</div>}
+    {!L.voice && !reply && <p className="sub ctr" style={{ fontSize: 15 }}>{t("screen_only")}</p>}
   </Sheet>;
 }

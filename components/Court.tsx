@@ -81,7 +81,7 @@ export function Court() {
       {step === "think" && <div className="mid" style={{ minHeight: 260 }}><Seat size={1.6} /><p className="reply sub" style={{ marginTop: 40 }}>{t("thinking")}</p></div>}
       {step === "scene" && h && <div className="scroll" ref={roll} aria-live="polite">
         {!h.health && h.heard && <div className={`line ${shown > 0 ? "old" : ""}`}><small>{t("you")}</small><p>“{h.heard}”</p></div>}
-        {h.lines.slice(0, shown).map((l, i) => <div key={l.who} className={`line ${l.who} ${i < shown - 1 ? "old" : ""}`}><small>{who[l.who]}{l.who === "jugnu" && i === shown - 1 && <Seat size={1.1} className="beside" />}</small><p>{l.text}</p>{l.who === "other" && again && <Tape c={again} />}</div>)}
+        {h.lines.slice(0, shown).map((l, i) => <div key={l.who} className={`line ${l.who} ${i < shown - 1 ? "old" : ""}`}><small>{who[l.who]}{l.who === "jugnu" && i === shown - 1 && <Seat size={0.8} className="beside" />}</small><p>{l.text}</p>{l.who === "other" && again && <Tape c={again} />}</div>)}
       </div>}
       {step === "verdict" && h && judge && <>
         <div className="scroll"><div className="line judge"><small>{who.judge}</small><p>{judge.text}</p></div>

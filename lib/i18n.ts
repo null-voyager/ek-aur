@@ -3,6 +3,7 @@ import { weekday, toDate } from "./dates";
 import { getFood } from "./foods";
 import { getMove, type Muscle } from "./moves";
 import { LANGS } from "./langs";
+import { plainDate } from "./scripts";
 
 export type Key = keyof typeof en;
 export type Dict = Partial<Record<string, string>>;
@@ -29,7 +30,7 @@ export function makeT(dict: Dict, code: string) {
     food: (id: string) => dict[`f_${id}`] || getFood(id)?.name || id,
     day: (k: string) => t(`wd${weekday(k)}` as Key),
     muscle: (m: Muscle) => t(`mu_${m}` as Key),
-    date: (k: string) => { const d = toDate(k), tag = `${webCode(code)}-u-nu-latn`; return Intl.DateTimeFormat.supportedLocalesOf(tag).length ? d.toLocaleDateString(tag, { day: "numeric", month: "long" }) : `${d.getDate()}/${d.getMonth() + 1}`; }, // some phones don't know every language's months
+    date: (k: string) => { const d = toDate(k), tag = `${webCode(code)}-u-nu-latn`; return plainDate(Intl.DateTimeFormat.supportedLocalesOf(tag).length ? d.toLocaleDateString(tag, { day: "numeric", month: "long" }) : "M", d, code); },
   });
 }
 export type T = ReturnType<typeof makeT>;

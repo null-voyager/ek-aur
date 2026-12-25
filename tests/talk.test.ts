@@ -74,3 +74,23 @@ test("how you feel today is not something to remember", () => {
 test("the prompt asks for its answers in the order of the schema", () => {
   const p = talkPrompt({ day: day(), facts: [], streak: 23, language: "Hindi", at: 0 }), at = Object.keys(REPLY_SCHEMA.schema.properties).map(k => p.lastIndexOf(`\n${k}: `)); assert.ok(at.every((x, i) => x > (at[i - 1] ?? 0)), String(at));
 });
+test("Jugnu never guesses which exercises come or go", () => assert.match(talkPrompt({ day: day(), facts: [], streak: 23, language: "Hindi", at: 0 }), /never name the exercises that come or go/));
+test("Jugnu knows what a swap gives before saying it", () => {
+  const d = day(), p = talkPrompt({ day: d, facts: [], streak: 23, language: "Hindi", at: 0 });
+  d.stops.forEach((s, i) => assert.ok(p.includes(`A swap makes it: ${getMove(applyDo(d, { type: "swap", move: s.move }, [], T).stops[i].move)!.name}.`), s.move));
+});
+test("Jugnu knows how long a day in the other place is", () => assert.match(talkPrompt({ day: day(), facts: [], streak: 23, language: "Hindi", at: 0 }), /at home is 15 minutes/));
+test("Jugnu never claims a change that didn't happen", () => {
+  const d = day(), done = { ...d, stops: d.stops.map((s, i) => (i === 1 ? { ...s, did: [10] } : s)) };
+  assert.deepEqual(clean({ say, act: "swap", move: "" }, d), { say: "", do: { type: "none" }, food: [], remember: null });
+  assert.equal(clean({ say, act: "skip", muscle: "" }, d).say, ""); assert.equal(clean({ say, act: "minutes", minutes: 0 }, d).say, "");
+  assert.equal(clean({ say, act: "swap", move: d.stops[1].move }, done).say, ""); assert.equal(clean({ say, act: "none" }, d).say, say);
+});
+test("a stop can be called by its name, by Jugnu or by you", () => {
+  const d = day(), id = d.stops[2].move, name = getMove(id)!.name;
+  assert.deepEqual(clean({ say, act: "swap", move: name }, d).do, { type: "swap", move: id });
+  assert.deepEqual(clean({ say, act: "swap", move: "" }, d, [], `${name.toLowerCase()} की जगह कुछ और`).do, { type: "swap", move: id });
+});
+test("asking for what you already have changes nothing", () => {
+  const d = day(); assert.deepEqual(clean({ say, act: "minutes", minutes: 45 }, d), { say, do: { type: "none" }, food: [], remember: null }); assert.deepEqual(clean({ say, act: "place", place: "gym" }, d).do, { type: "none" });
+});

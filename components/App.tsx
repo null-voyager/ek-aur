@@ -40,7 +40,7 @@ export default function App() {
   useEffect(() => { if (mine && !demo) save(mine); }, [mine, demo]);
   useEffect(() => { setS(o => (o ? open(o, today) : o)); }, [setS, today, s?.day, s?.cases]);
   useEffect(() => { if (!wanted) return; let on = true; void loadWords(wanted).then(dict => { if (on) setWords({ code: wanted, dict }); }); return () => { on = false; }; }, [wanted]);
-  useEffect(() => { document.documentElement.lang = webCode(L.code); document.documentElement.dir = L.rtl ? "rtl" : "ltr"; }, [L]);
+  useEffect(() => { document.documentElement.lang = webCode(L.code); document.documentElement.dir = L.rtl ? "rtl" : "ltr"; if (gear) gear.scene.moon = L.rtl ? -1 : 1; }, [L, gear]); // the words start on the other side, so the moon moves over
 
   const t = useMemo(() => makeT(words.dict, words.code), [words]), up = useCallback((f: (s: State) => State) => setS(o => (o ? f(o) : o)), [setS]);
   const go = useCallback((to: Screen) => { setTalking(false); setView(to); }, []), say = useCallback((key: string, rate?: number) => play(line(L, key), rate), [L]);
