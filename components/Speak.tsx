@@ -8,7 +8,7 @@ import { Icon, useApp } from "./ui";
 
 /** The microphone, with typing as the other way in. Used by Jugnu and by the court. */
 export function Speak({ onSaid, busy, berry, hint, typing: startTyping = false }: { onSaid: (s: Said & { url?: string }) => void; busy: boolean; berry?: boolean; hint: string; typing?: boolean }) {
-  const { t, fly } = useApp(), rec = useRef<Recording | null>(null), mic = useRef<HTMLButtonElement>(null), alive = useRef(true);
+  const { t, fly } = useApp(), rec = useRef<Recording | null>(null), opening = useRef(false), mic = useRef<HTMLButtonElement>(null), alive = useRef(true);
   const [on, setOn] = useState(false), [typing, setTyping] = useState(startTyping), [text, setText] = useState(""), [note, setNote] = useState<Key | null>(null);
   useEffect(() => { alive.current = true; return () => { alive.current = false; rec.current?.stop(); fly.mood = "rest"; fly.level = 0; }; }, [fly]);
   useEffect(() => { if (startTyping) setTyping(true); }, [startTyping]);
@@ -18,11 +18,13 @@ export function Speak({ onSaid, busy, berry, hint, typing: startTyping = false }
     raf = requestAnimationFrame(tick); return () => { cancelAnimationFrame(raf); fly.level = 0; fly.mood = "rest"; };
   }, [on, fly]);
 
+  // the keyboard only jumps up when you asked for it, not when the court opens by itself
+  const field = useRef<HTMLInputElement>(null), asked = useRef(false); useEffect(() => { if (typing && asked.current) field.current?.focus(); asked.current = false; }, [typing]);
   const tap = async () => {
-    if (busy) return; if (on) { rec.current?.stop(); return; } setNote(null);
-    if (PREVIEW) { setOn(true); await new Promise(r => setTimeout(r, 1700)); if (!alive.current) return; setOn(false); onSaid({}); return; } // a page without a server can't listen, so it plays a sample
+    if (busy || opening.current) return; if (on) { rec.current?.stop(); return; } setNote(null); // the phone may take a moment to open the microphone, and a second tap must not open another
+    if (PREVIEW) { opening.current = true; setOn(true); await new Promise(r => setTimeout(r, 1700)); opening.current = false; if (!alive.current) return; setOn(false); onSaid({}); return; } // a page without a server can't listen, so it plays a sample
     if (!canRecord()) { setNote("no_mic"); setTyping(true); return; }
-    let r: Recording; try { r = await record(); } catch { setNote("no_mic"); setTyping(true); return; }
+    let r: Recording; opening.current = true; try { r = await record(); } catch { if (alive.current) { setNote("no_mic"); setTyping(true); } return; } finally { opening.current = false; }
     if (!alive.current) { r.stop(); return; } rec.current = r; setOn(true); const got = await r.done; rec.current = null; if (!alive.current) return; setOn(false);
     if (got) onSaid({ blob: got.blob, url: got.url }); else setNote("unheard");
   };
@@ -30,10 +32,10 @@ export function Speak({ onSaid, busy, berry, hint, typing: startTyping = false }
   return <div>
     {typing ? <form className="typed" onSubmit={e => { e.preventDefault(); send(); }}>
       <button type="button" className="round" aria-label={hint} onClick={() => setTyping(false)}><Icon n="mic" size={26} /></button>
-      <input value={text} onChange={e => setText(e.target.value)} maxLength={300} placeholder={t("type_here")} aria-label={t("type_here")} autoFocus enterKeyHint="send" />
+      <input ref={field} value={text} onChange={e => setText(e.target.value)} maxLength={300} placeholder={t("type_here")} aria-label={t("type_here")} enterKeyHint="send" autoComplete="off" />
       <button className="round" aria-label={t("send")} disabled={!text.trim() || busy} style={text.trim() ? { background: berry ? "var(--berry)" : "var(--leaf)", color: "var(--dusk)" } : undefined}><Icon n="send" /></button>
     </form> : <div className="micro"><span /><button ref={mic} className={`mic ${on ? "on" : ""} ${berry ? "berry" : ""}`} disabled={busy} aria-pressed={on} aria-label={hint} onClick={() => void tap()}><Icon n="mic" size={34} /></button>
-      <button className="bare" aria-label={t("type_here")} onClick={() => setTyping(true)}><Icon n="type" /></button></div>}
+      <button className="bare" aria-label={t("type_here")} onClick={() => { asked.current = true; setTyping(true); }}><Icon n="type" /></button></div>}
     <p className="sub ctr" style={{ marginTop: 10, minHeight: 25, fontSize: 16 }} role="status">{note ? t(note) : on ? t("listening") : typing ? "" : hint}</p>
   </div>;
 }

@@ -23,14 +23,15 @@ export const webCode = (code: string) => (code === "od-IN" ? "or-IN" : code);
 
 export function makeT(dict: Dict, code: string) {
   const jugnu = LANGS.find(l => l.code === code)?.jugnu ?? "Jugnu";
-  const t = (k: Key, v: Record<string, string | number> = {}) => (dict[k] || en[k]).replace(/\{(\w+)\}/g, (_, x: string) => String(x === "jugnu" ? jugnu : v[x] ?? ""));
+  const t = (k: Key, v: Record<string, string | number> = {}) => (dict[k] || en[k]).replace(/\{(\w+)\}/g, (_, x: string) => String(x === "jugnu" ? jugnu : x === "sarvam" ? "Sarvam AI" : v[x] ?? ""));
   return Object.assign(t, {
     move: (id: string) => dict[`m_${id}`] || getMove(id)?.name || id,
     cue: (id: string) => dict[`c_${id}`] || (dict === en || !dict.hello ? getMove(id)?.cue : "") || "",
     food: (id: string) => dict[`f_${id}`] || getFood(id)?.name || id,
     day: (k: string) => t(`wd${weekday(k)}` as Key),
     muscle: (m: Muscle) => t(`mu_${m}` as Key),
-    date: (k: string) => { const d = toDate(k), tag = `${webCode(code)}-u-nu-latn`; return plainDate(Intl.DateTimeFormat.supportedLocalesOf(tag).length ? d.toLocaleDateString(tag, { day: "numeric", month: "long" }) : "M", d, code); },
+    /** The day and the month. Give it today as well, and a date from another year says which one. */
+    date: (k: string, today = k) => { const d = toDate(k), tag = `${webCode(code)}-u-nu-latn`, year = k.slice(0, 4) !== today.slice(0, 4); return plainDate(Intl.DateTimeFormat.supportedLocalesOf(tag).length ? d.toLocaleDateString(tag, { day: "numeric", month: "long", ...(year ? { year: "numeric" } : {}) }) : "M", d, code, year); },
   });
 }
 export type T = ReturnType<typeof makeT>;

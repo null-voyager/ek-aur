@@ -1,6 +1,6 @@
 import { FOODS, canEat } from "./foods.ts";
 import { MUSCLES, getMove, type Muscle, type Place } from "./moves.ts";
-import { USUAL, rebuild, swapStop, type Day, type Log } from "./plan.ts";
+import { LONGEST, USUAL, rebuild, swapStop, type Day, type Log } from "./plan.ts";
 
 export type Do = { type: "none" } | { type: "court" } | { type: "swap"; move: string } | { type: "skip"; muscle: Muscle } | { type: "minutes"; n: number } | { type: "place"; to: Place };
 /** Something Jugnu keeps in mind: "text" is shown in your language, "en" is what the rules read. */
@@ -20,7 +20,7 @@ export function clean(raw: unknown, day: Day, facts: string[] = [], heard = ""):
   const stop = open.find(m => m.id === asked || m.name.toLowerCase() === asked) ?? (asked ? undefined : open.find(m => heard.toLowerCase().includes(m.name.toLowerCase())));
   if (r.act === "swap" && stop) act = { type: "swap", move: stop.id };
   if (r.act === "skip" && MUSCLES.includes(r.muscle as Muscle)) act = { type: "skip", muscle: r.muscle as Muscle };
-  if (r.act === "minutes" && Number.isFinite(n) && n > 0) act = { type: "minutes", n: Math.min(90, Math.max(5, Math.round(n))) };
+  if (r.act === "minutes" && Number.isFinite(n) && n > 0) act = { type: "minutes", n: Math.min(LONGEST[day.place], Math.max(5, Math.round(n))) };
   if (r.act === "place" && (r.place === "gym" || r.place === "home")) act = { type: "place", to: r.place };
   if (r.act === "court") act = { type: "court" };
   if ((act.type === "minutes" && act.n === day.minutes) || (act.type === "place" && act.to === day.place)) { act = { type: "none" }; same = true; }
@@ -66,7 +66,7 @@ Answer as JSON, in this order. Decide first, then speak.
 act: "swap" replaces one stop with another exercise. "skip" leaves a whole muscle out today. "minutes" changes the time. "place" moves today to gym or home. "court" only when they clearly say they won't train today. Otherwise "none". When they say a muscle is tired or stiff, use "skip" at once, because the app shows an undo button. Other changes only when they ask for them or agree.
 muscle: the muscle for "skip", otherwise "".
 move: needed for "swap": the id of the stop to replace, like "${o.day.stops[1]?.move ?? "squat"}". Otherwise "".
-minutes: the new time for "minutes", otherwise 0.
+minutes: the new time for "minutes", from 5 to at most ${LONGEST[o.day.place]} today, otherwise 0.
 place: "gym" or "home" for "place", otherwise "". A day at home is ${USUAL.home} minutes with no equipment, a day at the gym is ${USUAL.gym}.
 food: up to 3 ids when you suggest food, otherwise [].
 remember: something new they just told you that stays true for months, about food, place or habits, in ${o.language}, like "vegetarian" or "eats hostel food". If there is a food they can't eat, write only "doesn't eat" and the food. Never anything about health, the body or how they feel today. Otherwise "".

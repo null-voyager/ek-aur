@@ -3,15 +3,18 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import type { State } from "@/lib/state";
 import type { Place } from "@/lib/moves";
 import type { Key, T } from "@/lib/i18n";
+import { onBack } from "@/lib/back";
 import { LANGS, type Language } from "@/lib/langs";
 import type { Scene } from "@/lib/scene";
 import type { Firefly } from "@/lib/firefly";
 
-export type Screen = "trail" | "walk" | "finish" | "court" | "forest";
+export type Screen = "trail" | "walk" | "finish" | "court" | "forest" | "settings" | "cases";
 export type App = {
   s: State; up: (f: (s: State) => State) => void; today: string;
   t: T; L: Language; scene: Scene; fly: Firefly;
   go: (to: Screen) => void; talk: () => void;
+  /** True while Jugnu is open. The coach keeps quiet then. */
+  talking: boolean;
   /** Says one of our own lines in the person's language. Quietly does nothing where there is no voice. */
   say: (key: string, rate?: number) => Promise<boolean>;
   sample?: { miss?: () => void; leave?: () => void; show?: () => void };
@@ -36,6 +39,8 @@ const SHAPES = {
   sound: <><path d="M4 9.7v4.6h3.4l4.6 4V5.7l-4.6 4z" fill="currentColor" /><path d="M15.6 9.2a4 4 0 0 1 0 5.6M18.2 6.6a7.7 7.7 0 0 1 0 10.8" /></>,
   quiet: <><path d="M4 9.7v4.6h3.4l4.6 4V5.7l-4.6 4z" fill="currentColor" /><path d="M16 9.8l4.6 4.6M20.6 9.8L16 14.4" /></>,
   back: <path d="M14.5 5L8 12l6.5 7" className="flip" />,
+  down: <path d="M6 9.5l6 6 6-6" />,
+  next: <path d="M9.5 5l6.5 7-6.5 7" className="flip" />,
   gym: <path d="M7 7.5v9M3.8 10v4M17 7.5v9M20.2 10v4M7 12h10" strokeWidth="2.4" />,
   home: <path d="M4 11.6L12 5l8 6.6M6.5 10v9h11v-9" />,
 };
@@ -49,14 +54,29 @@ export function Seat({ size = 1, className = "" }: { size?: number; className?: 
   return <span ref={el} className={`seat ${className}`} aria-hidden="true" />;
 }
 
-/** A sheet that grows from the ground. Escape, the cross and a tap outside all close it. */
-export function Sheet({ label, onClose, children, className = "" }: { label: string; onClose: () => void; children: ReactNode | ((close: () => void) => ReactNode); className?: string }) {
-  const { t } = useApp(), box = useRef<HTMLElement>(null), [out, setOut] = useState(false), end = useRef(onClose);
-  useEffect(() => { end.current = onClose; });
-  const close = () => { setOut(true); setTimeout(() => end.current(), 240); };
+/** Keeps the screen on, also after you've been in another app for a moment. */
+export function useAwake(on = true) {
   useEffect(() => {
-    const before = document.activeElement as HTMLElement | null, key = (e: KeyboardEvent) => { if (e.key === "Escape") close(); };
-    box.current?.focus({ preventScroll: true }); addEventListener("keydown", key);
+    if (!on || !navigator.wakeLock) return; let lock: WakeLockSentinel | null = null, live = true; const release = (l: WakeLockSentinel | null) => void l?.release().catch(() => {});
+    const ask = () => { if (document.visibilityState === "visible") navigator.wakeLock.request("screen").then(l => { if (live) lock = l; else release(l); }).catch(() => {}); };
+    ask(); document.addEventListener("visibilitychange", ask); return () => { live = false; document.removeEventListener("visibilitychange", ask); release(lock); };
+  }, [on]);
+}
+/** The phone's back button and Escape do this while the component is on screen. */
+export function useBack(back: () => void, on = true) { const now = useRef(back); useEffect(() => { now.current = back; }); useEffect(() => (on ? onBack(() => now.current()) : undefined), [on]); }
+
+const CAN = 'button:not(:disabled), input:not(:disabled), a[href], [tabindex="0"]';
+/** A sheet that grows from the ground. The back button, Escape, the cross and a tap outside all close it. */
+export function Sheet({ label, onClose, children, className = "" }: { label: string; onClose: () => void; children: ReactNode | ((close: () => void) => ReactNode); className?: string }) {
+  const { t } = useApp(), box = useRef<HTMLElement>(null), [out, setOut] = useState(false), end = useRef(onClose), over = useRef(false);
+  useEffect(() => { end.current = onClose; });
+  const close = () => { if (over.current) return; over.current = true; setOut(true); setTimeout(() => end.current(), 240); };
+  useBack(close);
+  useEffect(() => {
+    const before = document.activeElement as HTMLElement | null, el = box.current!;
+    // the keyboard stays inside: after the last button comes the first one again
+    const key = (e: KeyboardEvent) => { if (e.key !== "Tab") return; const all = [...el.querySelectorAll<HTMLElement>(CAN)], here = document.activeElement, i = all.indexOf(here as HTMLElement); if (!all.length || (i > 0 && i < all.length - 1)) return; if (i < 0 || (e.shiftKey ? i === 0 : i === all.length - 1)) { e.preventDefault(); all[e.shiftKey ? all.length - 1 : 0].focus(); } };
+    el.focus({ preventScroll: true }); addEventListener("keydown", key);
     return () => { removeEventListener("keydown", key); before?.focus?.({ preventScroll: true }); };
   }, []);
   return <div className={`veil ${out ? "out" : ""}`} onPointerDown={e => { if (e.target === e.currentTarget) close(); }}>
@@ -65,6 +85,17 @@ export function Sheet({ label, onClose, children, className = "" }: { label: str
       <button className="x" aria-label={t("close")} onClick={close}><Icon n="close" /></button>
       {typeof children === "function" ? children(close) : children}
     </section>
+  </div>;
+}
+
+/** A page to read and change things, in a calm clearing. */
+export function Page({ title, back, children }: { title: string; back: Screen; children: ReactNode }) {
+  const { t, go, scene, fly } = useApp(), top = useRef<HTMLHeadingElement>(null);
+  useEffect(() => { void scene.to({ dim: 1, camp: 0 }, 420); }, [scene]);
+  useEffect(() => fly.sit(() => { const r = top.current?.getBoundingClientRect(), edge = Math.min(scene.W, 480) / 2 - 46; return { x: scene.cx + (document.dir === "rtl" ? -edge : edge), y: Math.max(40, r ? r.top + r.height / 2 : 60) }; }), [fly, scene]);
+  return <div className="col page">
+    <div className="top"><button className="bare" aria-label={t("back")} onClick={() => go(back)}><Icon n="back" /></button></div>
+    <h1 ref={top}>{title}</h1>{children}
   </div>;
 }
 
@@ -100,6 +131,15 @@ export function DayPicker({ value, onChange }: { value: number[]; onChange: (d: 
     onClick={() => { const next = value.includes(d) ? value.filter(x => x !== d) : [...value, d].sort(); if (next.length) onChange(next); }}>{short(d)}</button>)}</div>;
 }
 
+/** What Jugnu keeps in mind about you. A tap forgets it. */
+export function Facts() {
+  const { s, up, t } = useApp();
+  return <>{s.facts.map(f => <span className="fact" key={f.en}>{f.text}<button aria-label={`${t("forget")}: ${f.text}`} onClick={() => up(o => ({ ...o, facts: o.facts.filter(x => x.en !== f.en) }))}><Icon n="close" size={16} /></button></span>)}</>;
+}
+
 export function LangList({ value, onPick }: { value: string; onPick: (code: string) => void }) {
-  return <div className="langs">{LANGS.map(l => <button key={l.code} lang={l.code} dir={l.rtl ? "rtl" : "ltr"} className="langb" aria-pressed={value === l.code} onClick={() => onPick(l.code)}><b>{l.name}</b>{l.name !== l.en && <small lang="en" dir="ltr">{l.en}</small>}</button>)}</div>;
+  const list = useRef<HTMLDivElement>(null);
+  // your language is in view when the list opens, even if it is the last one
+  useEffect(() => { const el = list.current, me = el?.querySelector<HTMLElement>("[aria-pressed=true]"); if (el && me && me.offsetTop + me.offsetHeight > el.clientHeight) el.scrollTop = me.offsetTop - el.clientHeight / 2; }, []);
+  return <div className="langs" ref={list}>{LANGS.map(l => <button key={l.code} lang={l.code} dir={l.rtl ? "rtl" : "ltr"} className="langb" aria-pressed={value === l.code} onClick={() => onPick(l.code)}><b>{l.name}</b>{l.name !== l.en && <small lang="en" dir="ltr">{l.en}</small>}</button>)}</div>;
 }

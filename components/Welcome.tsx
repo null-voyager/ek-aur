@@ -1,13 +1,14 @@
 "use client";
 import { useEffect, useState } from "react";
-import { newTrail } from "./App";
+import { newTrail } from "@/lib/state";
 import { wake } from "@/lib/voice";
-import { DayPicker, Icon, LangList, TrackPicker, useApp } from "./ui";
+import { DayPicker, Icon, LangList, TrackPicker, useApp, useBack } from "./ui";
 
 /** Three questions: your language, your track, your days. Then the first trail. */
 export function Welcome({ onSample }: { onSample: () => void }) {
   const { s, up, t, L, today, scene, fly, go } = useApp(), [step, setStep] = useState(0);
-  useEffect(() => { void scene.to({ p: step * 0.5, zoom: 1, mid: 0, lift: [-0.2, -0.12, -0.12][step], dim: 0, flood: 0, camp: 0, grow: 0 }, 1500); }, [scene, step]);
+  useBack(() => setStep(step - 1), step > 0);
+  useEffect(() => { void scene.to({ p: step * 0.5, zoom: 1, mid: 0, lift: [-0.2, -0.12, -0.12][step], pan: 0, wood: 0, dim: 0, flood: 0, camp: 0, grow: 1 }, 1500); }, [scene, step]);
   // Jugnu waits by the name first, and then leads the way down the trail.
   useEffect(() => fly.sit(() => { if (!step) return { x: scene.cx + (Math.min(scene.W / 2, 240) - 62) * (L.rtl ? -1 : 1), y: 74 }; const p = scene.place(step === 1 ? 1.5 : 2.5); return { x: p.x + 34 * p.s, y: p.y - 40 * p.s }; }, { size: 1.5 }), [fly, scene, step, L.rtl]);
   const start = () => { wake(); up(o => ({ ...o, lang: L.code, began: today, day: newTrail(o, today) })); go("trail"); };

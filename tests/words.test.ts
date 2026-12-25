@@ -22,4 +22,5 @@ test("a date falls back to numbers when the phone doesn't know the month's name"
   assert.equal(plainDate("8 December", d, "sat-IN"), "8/12");
   assert.equal(plainDate("8 ਦਸੰਬਰ", d, "pa-IN"), "8 ਦਸੰਬਰ");
   assert.equal(plainDate("8 December", d, "en-IN"), "8 December");
+  assert.equal(plainDate("2026 M12 8", d, "sat-IN", true), "8/12/2026", "and it keeps the year of an old workout");
 });

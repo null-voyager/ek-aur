@@ -3,61 +3,75 @@ import { useCallback, useEffect, useMemo, useRef, useState } from "react";
 import { PREVIEW } from "@/lib/ask";
 import { dayDiff, dayKey, addDays } from "@/lib/dates";
 import { Firefly } from "@/lib/firefly";
+import { treesOf } from "@/lib/grove";
 import { loadWords, makeT, webCode, type Dict } from "@/lib/i18n";
 import en from "@/lib/i18n/en.json";
 import { LANGS, lang } from "@/lib/langs";
-import { USUAL, makeDay } from "@/lib/plan";
 import { samplePerson } from "@/lib/sample";
 import { Scene } from "@/lib/scene";
-import { fresh, nextPlanned, roll, whereAmI, type State, type Today } from "@/lib/state";
-import { line, play } from "@/lib/voice";
+import { fresh, nextPlanned, openDay, sane, whereAmI, type State } from "@/lib/state";
+import { plant } from "@/lib/trees";
+import "@/lib/install"; // so an early offer from the browser isn't missed
+import { line, play, setQuiet } from "@/lib/voice";
 import { Court } from "./Court";
 import { Forest } from "./Forest";
+import { Cases, Settings } from "./Settings";
 import { Talk } from "./Talk";
 import { Finish, Trail } from "./Trail";
 import { Walk } from "./Walk";
 import { Welcome } from "./Welcome";
-import { AppContext, type App as Context, type Screen } from "./ui";
+import { AppContext, useBack, type App as Context, type Screen } from "./ui";
 
-const KEY = "ek-aur-2";
-export const newTrail = (s: State, today: string): Today => ({ ...makeDay({ place: s.place, minutes: USUAL[s.place], log: s.log, today }), date: today });
-/** A new day starts here: yesterday is written down, and today's trail is made. */
-const open = (s: State, today: string): State => { const r = roll(s, today); return r.began && whereAmI(r, today) === "trail" && r.day?.date !== today ? { ...r, day: newTrail(r, today) } : r; };
+/** Your data lives in this browser only. "seen" is what we last read or wrote, so we notice when another tab was busy. */
+const KEY = "ek-aur-2"; let seen: string | null = null;
 /** The preview page is there to show the app, so it keeps nothing and every visit starts at the very beginning. */
-const load = (): State => { if (PREVIEW) return fresh(); try { const x = JSON.parse(localStorage.getItem(KEY) ?? "null"); if (x?.v === 2) return { ...fresh(), ...x }; } catch { /* nothing saved, or not readable */ } return fresh(); };
-const save = (s: State) => { if (PREVIEW) return; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { try { localStorage.setItem(KEY, JSON.stringify({ ...s, cases: s.cases.map(c => ({ ...c, audio: undefined })) })); } catch { /* private window */ } } };
+const load = (): State => { if (PREVIEW) return fresh(); try { seen = localStorage.getItem(KEY); return sane(JSON.parse(seen ?? "null")); } catch { return fresh(); } };
+const save = (s: State) => {
+  if (PREVIEW) return; const light = { ...s, cases: s.cases.map(({ audio: _, ...c }) => c) };
+  for (const x of [s, light]) try { const text = JSON.stringify(x); localStorage.setItem(KEY, text); seen = text; return; } catch { /* the phone is full: once more without the recordings */ }
+};
+const busyElsewhere = () => { try { const x = PREVIEW ? null : localStorage.getItem(KEY); return x !== null && x !== seen; } catch { return false; } };
+/** On these screens the day doesn't change under your feet, even at three in the morning. */
+const BUSY = new Set<Screen>(["walk", "finish", "court"]);
 const guess = () => { for (const l of navigator.languages ?? []) { const two = l.toLowerCase().split("-")[0], hit = LANGS.find(x => x.code.split("-")[0] === (two === "or" ? "od" : two)); if (hit) return hit.code; } return "en-IN"; };
 
 export default function App() {
   const woods = useRef<HTMLCanvasElement>(null), air = useRef<HTMLCanvasElement>(null), [gear, setGear] = useState<{ scene: Scene; fly: Firefly } | null>(null);
   const [mine, setMine] = useState<State | null>(null), [demo, setDemo] = useState<State | null>(null), [skip, setSkip] = useState(0), [clock, setClock] = useState(dayKey);
   const [view, setView] = useState<Screen>("trail"), [talking, setTalking] = useState(false), [words, setWords] = useState<{ code: string; dict: Dict }>({ code: "en-IN", dict: en });
-  const s = demo ?? mine, today = demo ? addDays(clock, skip) : clock, setS = demo ? setDemo : setMine, wanted = s ? s.lang ?? guess() : null, L = lang(words.code);
+  // The day is opened right here, before anything is drawn, so no screen ever sees yesterday's workout as a missed one.
+  const kept = demo ?? mine, today = demo ? addDays(clock, skip) : clock, s = useMemo(() => kept && openDay(kept, today), [kept, today]), setS = demo ? setDemo : setMine, wanted = s ? s.lang ?? guess() : null, L = lang(words.code);
+  const started = !!s?.began, washed = started && whereAmI(s, today) === "washed", screen: Screen = view === "trail" && washed ? "court" : view, now = useRef(screen);
+  useEffect(() => { now.current = screen; if (screen !== view) setView(screen); }, [screen, view]); // the hearing stays open until it is over
 
   useEffect(() => {
-    const scene = new Scene(woods.current!), fly = new Firefly(air.current!), size = () => { scene.size(); fly.fit(); }, again = () => setClock(dayKey());
-    scene.set({ lift: 0.1 }); setGear({ scene, fly }); setMine(load()); addEventListener("resize", size); document.addEventListener("visibilitychange", again);
-    return () => { scene.end(); fly.end(); removeEventListener("resize", size); document.removeEventListener("visibilitychange", again); };
+    const scene = new Scene(woods.current!), fly = new Firefly(air.current!), size = () => { scene.size(); fly.fit(); };
+    // back from another app or tab: is there something new, and is it still today?
+    const look = () => { if (document.hidden) return; if (busyElsewhere()) setMine(load()); if (!BUSY.has(now.current)) setClock(dayKey()); }, other = (e: StorageEvent) => { if (e.key === KEY) look(); }, every = setInterval(look, 30000);
+    scene.set({ lift: 0.1 }); setGear({ scene, fly }); setMine(openDay(load(), dayKey())); addEventListener("resize", size); addEventListener("storage", other); addEventListener("pageshow", look); document.addEventListener("visibilitychange", look);
+    return () => { scene.end(); fly.end(); clearInterval(every); removeEventListener("resize", size); removeEventListener("storage", other); removeEventListener("pageshow", look); document.removeEventListener("visibilitychange", look); };
   }, []);
   useEffect(() => { if (mine && !demo) save(mine); }, [mine, demo]);
-  useEffect(() => { setS(o => (o ? open(o, today) : o)); }, [setS, today, s?.day, s?.cases]);
+  useEffect(() => { setS(o => (o ? openDay(o, today) : o)); }, [setS, today]);
+  useEffect(() => { setQuiet(!!s?.quiet); }, [s?.quiet]);
+  const log = s?.log; useMemo(() => { if (gear) gear.scene.mine = treesOf(log ?? []); }, [gear, log]);
+  useEffect(() => { if (!gear || !log?.length) return; let stop = () => {}; const id = setTimeout(() => { stop = plant(treesOf(log)); }, 1500); return () => { clearTimeout(id); stop(); }; }, [gear, log]);
   useEffect(() => { if (!wanted) return; let on = true; void loadWords(wanted).then(dict => { if (on) setWords({ code: wanted, dict }); }); return () => { on = false; }; }, [wanted]);
   useEffect(() => { document.documentElement.lang = webCode(L.code); document.documentElement.dir = L.rtl ? "rtl" : "ltr"; if (gear) gear.scene.moon = L.rtl ? -1 : 1; }, [L, gear]); // the words start on the other side, so the moon moves over
 
-  const t = useMemo(() => makeT(words.dict, words.code), [words]), up = useCallback((f: (s: State) => State) => setS(o => (o ? f(o) : o)), [setS]);
-  const go = useCallback((to: Screen) => { setTalking(false); setView(to); }, []), say = useCallback((key: string, rate?: number) => play(line(L, key), rate), [L]);
-  const washed = !!s?.began && whereAmI(s, today) === "washed", started = !!s?.began, screen: Screen = view === "trail" && washed ? "court" : view;
-  useEffect(() => { if (screen !== view) setView(screen); }, [screen, view]); // the hearing stays open until it is over
+  const t = useMemo(() => makeT(words.dict, words.code), [words]), up = useCallback((f: (s: State) => State) => setS(o => (o ? openDay(f(openDay(o, today)), today) : o)), [setS, today]);
+  const go = useCallback((to: Screen) => { setTalking(false); setView(to); if (!BUSY.has(to)) setClock(dayKey()); }, []), say = useCallback((key: string, rate?: number) => play(line(L, key), rate), [L]);
+  useBack(() => go(screen === "cases" ? "settings" : "trail"), started && screen !== "trail" && !washed);
 
-  const show = useCallback(() => { setDemo(open(samplePerson(L.code, clock, { rain: t("old_rain"), veg: t("fact_veg") }, line(L, "old_rain")), clock)); setView("trail"); }, [L, clock, t]);
-  const ctx = useMemo<Context | null>(() => gear && s && { ...gear, s, up, today, t, L, go, say, talk: () => setTalking(true), ...(demo ? { sample: {
+  const show = useCallback(() => { setDemo(openDay(samplePerson(L.code, clock, { rain: t("old_rain"), veg: t("fact_veg") }, line(L, "old_rain")), clock)); setView("trail"); }, [L, clock, t]);
+  const ctx = useMemo<Context | null>(() => gear && s && { ...gear, s, up, today, t, L, go, say, talking, talk: () => setTalking(true), ...(demo ? { sample: {
     miss: () => { gear.scene.start = 0; setSkip(dayDiff(clock, nextPlanned(demo.days, today))); setDemo({ ...demo, day: null }); setView("trail"); },
-    leave: () => { gear.scene.start = 0; if (PREVIEW) setMine({ ...fresh(), lang: demo.lang }); setDemo(null); setSkip(0); setView("trail"); } } } : PREVIEW && started ? { sample: { show: () => { gear.scene.start = 0; show(); } } } : {}) }, [gear, s, up, today, t, L, go, say, demo, clock, show, started]);
+    leave: () => { gear.scene.start = 0; if (PREVIEW) setMine({ ...fresh(), lang: demo.lang }); setDemo(null); setSkip(0); setView("trail"); } } } : PREVIEW && started ? { sample: { show: () => { gear.scene.start = 0; show(); } } } : {}) }, [gear, s, up, today, t, L, go, say, talking, demo, clock, show, started]);
   return <div className="app">
     <canvas ref={woods} className="woods" aria-hidden="true" />
     {ctx && s && <AppContext.Provider value={ctx}>
       <main key={demo ? "demo" : "mine"}>{!started ? <Welcome onSample={show} />
-        : screen === "walk" ? <Walk /> : screen === "finish" ? <Finish /> : screen === "court" ? <Court /> : screen === "forest" ? <Forest /> : <Trail />}</main>
+        : screen === "walk" ? <Walk /> : screen === "finish" ? <Finish /> : screen === "court" ? <Court /> : screen === "forest" ? <Forest /> : screen === "settings" ? <Settings /> : screen === "cases" ? <Cases /> : <Trail />}</main>
       {talking && <Talk onClose={() => setTalking(false)} onCourt={() => go("court")} />}
     </AppContext.Provider>}
     <canvas ref={air} className="air" aria-hidden="true" />

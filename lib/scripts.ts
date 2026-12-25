@@ -11,4 +11,4 @@ export function ownScript(two: string, s: string): boolean {
 /** One look for numbers in every language: 0 to 9. */
 export const digits = (s: string) => s.replace(/\p{Nd}/gu, c => { let z = c.codePointAt(0)!; while (/\p{Nd}/u.test(String.fromCodePoint(z - 1)) && c.codePointAt(0)! - z < 9) z--; return String(c.codePointAt(0)! - z); });
 /** Some phones don't know the months in every language and write "M12 8". Then it is just 8/12. */
-export const plainDate = (written: string, d: Date, code: string) => (/[A-Za-z]/.test(written) && !code.startsWith("en") ? `${d.getDate()}/${d.getMonth() + 1}` : written);
+export const plainDate = (written: string, d: Date, code: string, year = false) => (/[A-Za-z]/.test(written) && !code.startsWith("en") ? `${d.getDate()}/${d.getMonth() + 1}${year ? `/${d.getFullYear()}` : ""}` : written);

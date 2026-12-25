@@ -7,6 +7,8 @@ export type Day = { place: Place; minutes: number; avoid: Muscle[]; resting: Mus
 export type Log = { day: string; place: Place; minutes: number; stops: { move: string; kg?: number; target: number; did: number[]; oneMore?: boolean }[] };
 
 export const USUAL: Record<Place, number> = { gym: 45, home: 15 };
+/** More than this in one day isn't wise, and at home the exercises run out. */
+export const LONGEST: Record<Place, number> = { gym: 90, home: 45 };
 const RESTED = 60; // below this a muscle is left alone
 const LOAD = 14, LOAD_ALSO = 5, HEAL = 25; // per set, per set as helper, per day
 
@@ -27,8 +29,8 @@ export function freshness(log: Log[], today: string): Record<Muscle, number> {
 
 const lastTime = (log: Log[], id: string) => { for (let i = log.length - 1; i >= 0; i--) { const s = log[i].stops.find(x => x.move === id && x.did.length); if (s) return s; } };
 
-/** What to aim for. "One more" is one rep, or five seconds, or the next weight, or the next harder version. */
-export function target(m: Move, log: Log[], oneMore: boolean): Goal {
+/** What to aim for. "One more" is one rep, or five seconds, or the next weight, or the next harder version if that one is free. */
+export function target(m: Move, log: Log[], oneMore: boolean, free: (m: Move) => boolean = () => true): Goal {
   const l = lastTime(log, m.id), kg = l?.kg ?? m.kg, base = kg === undefined ? { move: m.id } : { move: m.id, kg }, bit = m.unit === "secs" ? 5 : 1;
   if (!l) return { ...base, target: m.from + (oneMore ? bit : 0) };
   const last = Math.max(1, Math.round(l.did.reduce((a, b) => a + b, 0) / l.did.length));
@@ -36,7 +38,7 @@ export function target(m: Move, log: Log[], oneMore: boolean): Goal {
   if (last + bit <= m.to) return { ...base, target: last + bit, last };
   if (m.step && kg !== undefined) return { move: m.id, kg: kg + m.step, target: m.from, up: true };
   const next = m.harder && getMove(m.harder);
-  return next ? { ...target(next, log, false), up: true } : { ...base, target: last + bit, last };
+  return next && free(next) ? { ...target(next, log, false), up: true } : { ...base, target: last + bit, last };
 }
 
 const cost = (s: { move: string; target: number; sets: number; warm?: boolean }) => {
@@ -46,41 +48,46 @@ const cost = (s: { move: string; target: number; sets: number; warm?: boolean })
 };
 export const minutesFor = (stops: Stop[]) => stops.reduce((n, s) => n + cost(s), 0);
 
+/** The length to show. When many muscles rest there may be less to do than you asked for. */
+export const lengthOf = (d: Day) => { const real = minutesFor(d.stops); return real >= d.minutes * 0.8 ? d.minutes : Math.max(5, Math.round(real / 5) * 5); };
+
 const fits = (m: Move, place: Place) => m.place === place || m.place === "both";
-const setsFor = (m: Move, minutes: number) => (minutes <= 7 ? 1 : minutes <= 12 || (m.place === "gym" && minutes < 30) ? Math.min(2, m.sets) : m.sets);
+/** Is a muscle that is sore part of this move, even as a helper? */
+const hurts = (m: Move, avoid: Muscle[]) => avoid.includes(m.muscle) || (m.also ?? []).some(a => avoid.includes(a));
+const setsFor = (m: Move, minutes: number) => (minutes <= 7 ? 1 : minutes <= 12 || (m.place === "gym" && minutes < 30) ? Math.min(2, m.sets) : m.place !== "gym" && minutes > 30 && m.sets > 2 ? m.sets + 1 : m.sets);
 
 export function makeDay(o: { place: Place; minutes: number; avoid?: Muscle[]; log: Log[]; today: string; used?: string[]; noWarm?: boolean; noOneMore?: boolean }): Day {
-  const { place, minutes, log, today } = o, avoid = [...new Set(o.avoid ?? [])], f = freshness(log, today);
+  const { place, log, today } = o, minutes = Math.min(o.minutes, LONGEST[place]), avoid = [...new Set(o.avoid ?? [])], f = freshness(log, today);
   const tired = MUSCLES.filter(m => f[m] < RESTED), resting = MUSCLES.filter(m => avoid.includes(m) || tired.includes(m));
-  const used = new Set(o.used ?? []), stops: Stop[] = [];
+  const used = new Set(o.used ?? []), stops: Stop[] = [], most = minutes > 45 || (place === "home" && minutes > 30) ? 9 : 7;
   const put = (m: Move, warm = false) => { used.add(m.id); stops.push({ ...(warm ? { move: m.id, target: m.from } : target(m, log, false)), sets: warm ? 1 : setsFor(m, minutes), did: [], ...(warm ? { warm } : {}) }); };
   const warmups = MOVES.filter(m => m.warm && !used.has(m.id));
-
-  if (avoid.length === MUSCLES.length) { warmups.forEach(m => put(m, true)); return { place, minutes: Math.min(minutes, 5), avoid, resting, stops, gentle: true }; }
   if (!o.noWarm) { const w = warmups.find(m => !avoid.includes(m.muscle)); if (w) put(w, true); }
 
-  const allowed = (muscle: Muscle) => MOVES.filter(m => !m.warm && m.muscle === muscle && fits(m, place) && !used.has(m.id) && !(m.also ?? []).some(a => avoid.includes(a)));
   /** The first stop for a muscle is the move you know best, so you can see it grow. After that, something different. */
   const pick = (muscle: Muscle, first: boolean) => {
-    let c = allowed(muscle);
-    if (place === "gym" && minutes >= 15 && muscle !== "core") { const real = c.filter(m => m.place === "gym"); if (real.length) c = real; }
-    if (place === "gym" && minutes < 15) c = c.filter(m => m.place === "both");
+    let c = MOVES.filter(m => !m.warm && m.muscle === muscle && fits(m, place) && !used.has(m.id) && !hurts(m, avoid));
+    const only = (what: Move["place"]) => { const x = c.filter(m => m.place === what); if (x.length) c = x; };
+    if (place === "gym") { if (minutes < 15) only("both"); else if (muscle !== "core") only("gym"); } // no time to set up a machine
     const steps = new Set(c.map(m => m.harder)); // a harder version waits until the easier one has been passed
     const seen = (m: Move) => log.reduce((n, l, i) => (l.stops.some(s => s.move === m.id) ? i + 1 : n), 0);
     const known = c.filter(seen).sort((a, b) => seen(b) - seen(a)), fresh = c.filter(m => !seen(m) && !steps.has(m.id));
     return first ? known[0] ?? fresh[0] ?? c[0] : fresh[0] ?? known.at(-1) ?? c[0];
   };
   const order = MUSCLES.filter(m => m !== "core" && !avoid.includes(m)).sort((a, b) => f[b] - f[a]);
-  let focus = order.filter(m => f[m] >= RESTED).slice(0, 3); if (!focus.length) focus = order.slice(0, 1);
+  let focus = order.filter(m => f[m] >= RESTED).slice(0, place === "home" && minutes > 30 ? 5 : 3); if (!focus.length) focus = order.slice(0, 1);
   const core = !avoid.includes("core") && (minutes >= 15 || !focus.length) ? pick("core", true) : undefined, room = minutes - (core ? cost({ move: core.id, target: core.from, sets: setsFor(core, minutes) }) : 0);
   const time = () => minutesFor(stops), mains = () => stops.filter(s => !s.warm).length;
-  for (let round = 0; focus.length && mains() < 7 && round < 4; round++) for (const muscle of focus) {
-    const m = pick(muscle, round === 0); if (!m || mains() >= 7) continue;
+  for (let round = 0; focus.length && mains() < most && round < 4; round++) for (const muscle of focus) {
+    const m = pick(muscle, round === 0); if (!m || mains() >= most) continue;
     const s = { ...target(m, log, false), sets: setsFor(m, minutes) }; if (mains() && time() + cost(s) > room) continue;
     put(m);
   }
   if (core && (!mains() || time() + cost({ move: core.id, target: core.from, sets: setsFor(core, minutes) }) <= minutes * 1.05)) put(core);
+  // so much is sore that nothing fitted: whatever muscle is left, or else a gentle day of loosening up
+  if (!mains()) { const m = [...order, ...(avoid.includes("core") ? [] : ["core" as const])].map(x => pick(x, true)).find(Boolean); if (m) put(m); }
   const day: Day = { place, minutes, avoid, resting, stops };
+  if (!mains() && !o.noWarm) { const kind = warmups.filter(m => !avoid.includes(m.muscle)); stops.length = 0; (kind.length ? kind : warmups).forEach(m => put(m, true)); return { ...day, minutes: Math.min(minutes, 5), gentle: true }; }
   return o.noOneMore ? day : withOneMore(day, log);
 }
 
@@ -89,27 +96,30 @@ function withOneMore(day: Day, log: Log[]): Day {
   if (day.stops.some(s => s.oneMore)) return day;
   const open = day.stops.map((s, i) => ({ s, i, m: getMove(s.move)! })).filter(x => !x.s.warm && !x.s.did.length); if (!open.length) return day;
   const best = open.find(x => x.m.unit === "reps" && x.s.last) ?? open.find(x => x.m.unit === "reps") ?? open[0];
-  return { ...day, stops: day.stops.map((s, i) => (i === best.i ? { ...s, last: undefined, ...target(best.m, log, true), oneMore: true } : s)).map(tidy) };
+  return { ...day, stops: day.stops.map((s, i) => (i === best.i ? { ...s, last: undefined, ...target(best.m, log, true, freeOn(day, i)), oneMore: true } : s)).map(tidy) };
 }
+/** Can this move stand at stop i? Not twice on one trail, and never with a sore muscle. */
+const freeOn = (day: Day, i: number) => (m: Move) => !hurts(m, day.avoid) && !day.stops.some((s, k) => k !== i && s.move === m.id);
 const tidy = (s: Stop): Stop => { const c = { ...s }; if (c.last === undefined) delete c.last; return c; };
 
 /** Another move for the same muscle, going round the list so each tap gives something new. */
 export function swapStop(day: Day, i: number, log: Log[], _today: string): Day {
-  const now = day.stops[i], m = getMove(now.move)!, others = new Set(day.stops.filter((_, k) => k !== i).map(s => s.move));
-  const ring = MOVES.filter(x => !!x.warm === !!m.warm && x.muscle === m.muscle && fits(x, day.place) && !others.has(x.id));
-  let next = ring[(ring.findIndex(x => x.id === m.id) + 1) % Math.max(1, ring.length)];
-  if (!next || next.id === m.id) next = MOVES.find(x => !!x.warm === !!m.warm && fits(x, day.place) && !others.has(x.id) && x.id !== m.id && !day.avoid.includes(x.muscle)) ?? m;
-  const stop = tidy({ ...(now.warm ? { move: next.id, target: next.from } : target(next, log, !!now.oneMore)), sets: now.warm ? 1 : setsFor(next, day.minutes), did: [], ...(now.warm ? { warm: true } : {}), ...(now.oneMore ? { oneMore: true } : {}) });
+  const now = day.stops[i], m = getMove(now.move)!, free = freeOn(day, i), good = (x: Move) => !!x.warm === !!m.warm && fits(x, day.place) && (x.id === m.id || free(x));
+  const ring = MOVES.filter(x => x.muscle === m.muscle && good(x));
+  let next = ring[(ring.findIndex(x => x.id === m.id) + 1) % ring.length] ?? m;
+  if (next.id === m.id) next = MOVES.find(x => x.id !== m.id && good(x)) ?? m;
+  const stop = tidy({ ...(now.warm ? { move: next.id, target: next.from } : target(next, log, !!now.oneMore, free)), sets: now.warm ? 1 : setsFor(next, day.minutes), did: [], ...(now.warm ? { warm: true } : {}), ...(now.oneMore ? { oneMore: true } : {}) });
   return { ...day, stops: day.stops.map((s, k) => (k === i ? stop : s)) };
 }
 
 /** Plans the rest of the trail again and never touches what is already done. */
 export function rebuild(day: Day, change: Partial<Pick<Day, "place" | "minutes" | "avoid">>, log: Log[], today: string): Day {
-  const o = { ...day, ...change }, done = day.stops.filter(s => s.did.length);
+  const o = { ...day, ...change }, over = (s: Stop) => { const m = getMove(s.move)!; return (!s.warm && hurts(m, o.avoid)) || !fits(m, o.place); };
+  const done = day.stops.filter(s => s.did.length).map(s => (over(s) ? { ...s, sets: s.did.length } : s)); // it hurts, or the machine isn't here: the exercise ends now
   if (!done.length) return makeDay({ place: o.place, minutes: o.minutes, avoid: o.avoid, log, today });
   const left = Math.max(5, o.minutes - minutesFor(done)), hasGold = done.some(s => s.oneMore);
   const next = makeDay({ place: o.place, minutes: left, avoid: o.avoid, log, today, used: done.map(s => s.move), noWarm: true, noOneMore: hasGold });
-  return { ...next, minutes: o.minutes, stops: [...done, ...next.stops] };
+  return { ...next, minutes: Math.min(o.minutes, LONGEST[o.place]), stops: [...done, ...next.stops] };
 }
 
 /** The stop you're on: the first one with sets left. Equal to the number of stops when the trail is finished. */

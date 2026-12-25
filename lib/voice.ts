@@ -21,10 +21,11 @@ export const speaking = () => (now && meter ? loud(meter) : 0);
 
 const fetchSound = (src: string) => { let p = kept.get(src); if (!p) { p = fetch(src).then(async r => (r.ok && ac ? ac.decodeAudioData(await r.arrayBuffer()) : null)).catch(() => null); kept.set(src, p); void p.then(b => { if (!b) kept.delete(src); }); } return p; };
 export const warm = (srcs: string[]) => { if (ac) srcs.forEach(fetchSound); };
-export function hush() { const n = now; now = null; try { n?.stop(); } catch { /* already over */ } }
+let turn = 0;
+export function hush() { turn++; const n = now; now = null; try { n?.stop(); } catch { /* already over */ } }
 /** Plays a file or data link and waits until it ends. False when there was nothing to play. */
 export async function play(src: string | undefined, rate = 1): Promise<boolean> {
-  if (!src || quiet) return false; wake(); const b = ac && (await fetchSound(src)); if (!b || !ac || !out || quiet) return false;
+  if (!src || quiet) return false; wake(); const mine = ++turn, b = ac && (await fetchSound(src)); if (!b || !ac || !out || quiet || mine !== turn) return false; // something newer came along
   hush(); const s = ac.createBufferSource(); s.buffer = b; s.playbackRate.value = rate; s.connect(out); now = s;
   return new Promise(done => { s.onended = () => { if (now === s) now = null; done(true); }; s.start(); setTimeout(() => done(true), (b.duration / rate) * 1000 + 400); });
 }
@@ -42,6 +43,9 @@ export function knock(low = false, bright = false) {
   if (!ac || !out || quiet || ac.state !== "running") return; const t = ac.currentTime, o = ac.createOscillator(), g = ac.createGain();
   o.type = "sine"; o.frequency.setValueAtTime(low ? 190 : bright ? 880 : 420, t); o.frequency.exponentialRampToValueAtTime(low ? 90 : bright ? 660 : 250, t + 0.09); g.gain.setValueAtTime(0.0001, t); g.gain.exponentialRampToValueAtTime(low ? 0.34 : 0.13, t + 0.006); g.gain.exponentialRampToValueAtTime(0.0001, t + (low ? 0.24 : bright ? 0.6 : 0.16)); o.connect(g); g.connect(ac.destination); o.start(t); o.stop(t + 0.7);
 }
+
+/** A short buzz, for when the phone lies on the floor. Only some phones can. */
+export const buzz = (ms: number | number[]) => { try { navigator.vibrate?.(ms); } catch { /* not allowed here */ } };
 
 export const canRecord = () => typeof navigator !== "undefined" && !!navigator.mediaDevices?.getUserMedia && typeof MediaRecorder !== "undefined";
 export type Recording = { stop: () => void; level: () => number; done: Promise<{ blob: Blob; url: string } | null> };

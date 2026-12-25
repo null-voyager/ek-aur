@@ -1,6 +1,6 @@
 import test from "node:test"; import assert from "node:assert/strict";
 import { MOVES, getMove, MUSCLES, type Muscle } from "../lib/moves.ts";
-import { makeDay, swapStop, freshness, target, minutesFor, type Log, currentStop, moveOn } from "../lib/plan.ts";
+import { makeDay, swapStop, rebuild, freshness, target, minutesFor, lengthOf, type Log, currentStop, moveOn } from "../lib/plan.ts";
 import { FOODS, canEat, foodsFor } from "../lib/foods.ts";
 
 const T = "2026-12-25";
@@ -112,4 +112,42 @@ test("Jugnu only offers what you eat, and leaves the choice open until it knows"
   for (const v of ["vegetarian", "Pure veg", "eats vegetarian food"]) { assert.ok(!has([v], "omelette"), v); assert.ok(!has([v], "chicken"), v); assert.ok(has([v], "paneer"), v); }
   assert.ok(!has(["vegan"], "curd")); assert.ok(!has(["jain"], "eggs")); assert.ok(has(["vegetarian", "eats eggs"], "eggs")); assert.ok(!has(["vegetarian", "eats eggs"], "fish"));
   assert.ok(has(["non-vegetarian"], "chicken")); assert.ok(has(["eats non veg"], "fish")); assert.ok(!has(["doesn't eat meat"], "chicken")); assert.ok(has(["doesn't eat meat"], "eggs")); assert.ok(!has(["doesn't eat non-veg"], "eggs")); assert.ok(!has(["allergic to peanuts"], "poha"));
+});
+
+// Every mix of sore muscles, place and time. Nobody may ever stand in front of an empty trail.
+const mixes = Array.from({ length: 2 ** MUSCLES.length }, (_, n) => MUSCLES.filter((_, i) => n & (1 << i)));
+const usesSore = (move: string, avoid: Muscle[]) => { const m = getMove(move)!; return [m.muscle, ...(m.also ?? [])].some(x => avoid.includes(x)); };
+test("whatever is sore, there is always something to do", () => {
+  for (const place of ["gym", "home"] as const) for (const minutes of [5, 10, 15, 20, 30, 45, 60]) for (const avoid of mixes) {
+    const d = makeDay({ place, minutes, avoid, log: [], today: T }); assert.ok(d.stops.length, `${place} ${minutes} ${avoid}`);
+    assert.ok(d.gentle || main(d).length, `only a warm-up: ${place} ${minutes} ${avoid}`); assert.ok(main(d).every(s => !usesSore(s.move, avoid)), `${place} ${minutes} ${avoid}`);
+  }
+});
+test("a swap never brings in a muscle that is sore, not even as a helper", () => {
+  for (const place of ["gym", "home"] as const) for (const avoid of mixes) { let d = makeDay({ place, minutes: 45, avoid, log: [], today: T }); if (d.gentle) continue;
+    for (let i = 0; i < d.stops.length; i++) for (let k = 0; k < 6; k++) { d = swapStop(d, i, [], T); if (!d.stops[i].warm) assert.ok(!usesSore(d.stops[i].move, avoid), `${avoid}: ${d.stops[i].move}`); } }
+});
+test("when a muscle starts to hurt halfway through an exercise, that exercise ends there", () => {
+  const log: Log[] = []; let d = makeDay({ place: "gym", minutes: 45, log, today: T }); const i = d.stops.findIndex(s => !s.warm), m = getMove(d.stops[i].move)!;
+  d = { ...d, stops: d.stops.map((s, k) => (k < i ? { ...s, did: [s.target] } : k === i ? { ...s, did: [8] } : s)) };
+  const next = rebuild(d, { avoid: [m.muscle] }, log, T); assert.deepEqual(next.stops[i].did, [8]); assert.equal(next.stops[i].sets, 1); assert.ok(currentStop(next) > i);
+});
+test("moving home halfway leaves the machine behind and keeps the sets you did", () => {
+  let d = makeDay({ place: "gym", minutes: 45, log: [], today: T }); const i = d.stops.findIndex(s => getMove(s.move)!.place === "gym");
+  d = { ...d, stops: d.stops.map((s, k) => (k < i ? { ...s, did: Array(s.sets).fill(s.target) } : k === i ? { ...s, did: [8] } : s)) };
+  const next = rebuild(d, { place: "home", minutes: 15 }, [], T); assert.equal(next.stops[i].sets, 1); assert.ok(next.stops.slice(i + 1).every(s => getMove(s.move)!.place !== "gym"));
+});
+test("a step up never repeats an exercise that is already on the trail", () => {
+  // someone who does wall push-ups at the top of the range, and knee push-ups too
+  const full = (id: string) => ({ move: id, target: getMove(id)!.to, did: Array(3).fill(getMove(id)!.to) }), log: Log[] = [{ day: "2026-12-20", place: "home", minutes: 30, stops: [full("wall_pushup"), full("knee_pushup"), full("chair_squat"), full("squat"), full("glute_bridge"), full("single_bridge")] }];
+  for (const minutes of [15, 20, 30, 45]) for (const avoid of mixes) { const d = makeDay({ place: "home", minutes, avoid, log, today: T }); const ids = d.stops.map(s => s.move); assert.equal(new Set(ids).size, ids.length, `${minutes} ${avoid}: ${ids}`);
+    for (let i = 0; i < d.stops.length; i++) { const x = swapStop(d, i, log, T).stops.map(s => s.move); assert.equal(new Set(x).size, x.length, `swap ${i} of ${ids}: ${x}`); } }
+});
+test("a trail fills the time you have, up to what makes sense in that place", () => {
+  for (const [place, times] of [["gym", [20, 30, 45, 60, 90]], ["home", [10, 15, 20, 30, 45]]] as const) for (const minutes of times) { const d = makeDay({ place, minutes, log: [], today: T }), real = minutesFor(d.stops); assert.ok(real >= minutes * 0.72 && real <= minutes * 1.1, `${place} ${minutes}: ${real.toFixed(1)}`); }
+  assert.equal(makeDay({ place: "home", minutes: 90, log: [], today: T }).minutes, 45);
+});
+test("the title never promises more minutes than there are", () => {
+  assert.equal(lengthOf(makeDay({ place: "gym", minutes: 45, log: [], today: T })), 45);
+  const d = makeDay({ place: "home", minutes: 30, avoid: ["legs", "back", "chest", "shoulders"], log: [], today: T }); assert.ok(lengthOf(d) <= minutesFor(d.stops) + 5, `${lengthOf(d)} for ${minutesFor(d.stops)}`); assert.ok(lengthOf(d) >= 5);
 });

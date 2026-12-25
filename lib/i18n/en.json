@@ -156,5 +156,19 @@
  "leave_sample": "Start my own",
  "still": "Still {n} in a row.",
  "tree_1": "1 tree",
- "fact_veg": "vegetarian"
+ "fact_veg": "vegetarian",
+ "forest": "My forest",
+ "walk_back": "Pull down to walk back in time",
+ "sound": "Sound",
+ "mic_tip": "Tired legs? Little time? Tell me.",
+ "no_cases": "No cases yet. If you ever miss a day, the court hears you before anything breaks.",
+ "kept_here": "Your workouts stay on this phone. What you tell {jugnu} or the court goes to {sarvam}, so it can answer you.",
+ "broken": "Something went wrong. Your streak is safe.",
+ "try_again": "Try again",
+ "lost_page": "This path leads nowhere.",
+ "to_trail": "Back to the trail",
+ "last_time": "Last time: {x}",
+ "install": "Add to home screen",
+ "warm_up": "warm-up",
+ "hands_free": "Put the phone down. You'll hear the count."
 }

@@ -21,6 +21,11 @@ test("moves, muscles, places and foods we don't know are ignored", () => {
   assert.deepEqual(clean({ say, food: ["curd", "steroids", "curd", "eggs", "paneer", "dal_roti"] }, d).food, ["curd", "eggs", "paneer"]);
 });
 test("broken answers don't break the app", () => { for (const x of [null, undefined, "hi", 5, [], {}]) assert.deepEqual(clean(x, day()).do, { type: "none" }); });
+test("a day at home can't be stretched past what a home day can hold", () => {
+  const h = makeDay({ place: "home", minutes: 45, log: [], today: T }), short = makeDay({ place: "home", minutes: 15, log: [], today: T });
+  assert.deepEqual(clean({ say, act: "minutes", minutes: 90 }, short).do, { type: "minutes", n: 45 }); assert.deepEqual(clean({ say, act: "minutes", minutes: 90 }, h).do, { type: "none" });
+  assert.match(talkPrompt({ day: short, facts: [], streak: 3, language: "Hindi", at: 0 }), /at most 45/); assert.match(talkPrompt({ day: day(), facts: [], streak: 3, language: "Hindi", at: 0 }), /at most 90/);
+});
 test("minutes stay sensible", () => { const m = (minutes: unknown) => clean({ say, act: "minutes", minutes }, day()).do; assert.deepEqual(m(20), { type: "minutes", n: 20 }); assert.deepEqual(m(500), { type: "minutes", n: 90 }); assert.deepEqual(m(1), { type: "minutes", n: 5 }); assert.deepEqual(m("soon"), { type: "none" }); });
 
 test("Jugnu can swap a stop", () => { const d = day(), id = d.stops[2].move, n = applyDo(d, { type: "swap", move: id }, [], T); assert.ok(!n.stops.some(s => s.move === id)); assert.equal(n.stops.length, d.stops.length); });
