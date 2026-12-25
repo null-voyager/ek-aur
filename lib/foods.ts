@@ -39,11 +39,18 @@ export const getFood = (id: string) => BY.get(id);
 const NO = /\b(no|not|never|without|avoids?|allergic|intolerant|stopped|doesn't|don't|can't|cannot)\b/, PLAIN = new Set("eat eats eating drink drinks drinking have has take takes like likes with and the any food foods not never no without avoid avoids allergic intolerant stopped can cannot does doesn don".split(" "));
 const ALSO: Record<string, string[]> = { dairy: ["milk", "curd", "paneer", "chaas"], lactose: ["milk", "curd", "paneer", "chaas"], gluten: ["roti", "bread", "toast", "oats"], wheat: ["roti", "bread", "toast"] };
 
+/** Sorts what you told Jugnu into what you eat and what you don't. */
+function diet(facts: string[]) {
+  const all = facts.map(f => f.toLowerCase().replaceAll("’", "'")), non = /non.?veg|meat/, yes = all.filter(f => !NO.test(f)), never = all.filter(f => NO.test(f)), says = (re: RegExp) => yes.some(f => re.test(f));
+  const out = never.flatMap(f => (f.replace(/non.?veg\w*/g, "").match(/[a-z]{3,}/g) ?? []).filter(w => !PLAIN.has(w)).flatMap(w => ALSO[w] ?? [w.replace(/s$/, "")]));
+  return { vegan: all.some(f => /vegan|jain/.test(f)), veg: says(/\bveg/) && !says(non), egg: says(/\begg/), meat: says(/non.?veg|meat|chicken|fish|mutton/), noMeat: never.some(f => non.test(f)), noNonVeg: never.some(f => /non.?veg/.test(f)), out };
+}
+/** Is a food fine with what you told us? Anything goes until we know. */
+export function canEat(facts: string[]): (f: Food) => boolean {
+  const d = diet(facts); return f => (d.vegan ? f.kind === "vegan" : f.kind === "meat" ? !d.veg && !d.noMeat : f.kind === "egg" ? !d.noNonVeg && (!d.veg || d.egg) : true) && !d.out.some(w => `${f.id} ${f.name}`.toLowerCase().includes(w));
+}
 /** Three things to eat after training, new every day. Until we know what you eat, only what almost everyone eats. */
 export function foodsFor(facts: string[], today: string): Food[] {
-  const all = facts.map(f => f.toLowerCase().replaceAll("’", "'")), yes = all.filter(f => !NO.test(f)).join(" "), any = all.join(" ");
-  const kinds = ["vegan", ...(/vegan|jain/.test(any) ? [] : ["veg"]), ...(/\begg/.test(yes) ? ["egg"] : []), ...(/non.?veg|meat|chicken|fish|mutton/.test(yes) ? ["egg", "meat"] : [])];
-  const out = all.filter(f => NO.test(f)).flatMap(f => f.match(/[a-z]{3,}/g) ?? []).filter(w => !PLAIN.has(w)).flatMap(w => ALSO[w] ?? [w.replace(/s$/, "")]);
-  const list = FOODS.filter(x => !x.before && x.protein >= 6 && kinds.includes(x.kind) && !out.some(w => `${x.id} ${x.name}`.toLowerCase().includes(w))), at = Number(today.replaceAll("-", "")) * 3;
+  const d = diet(facts), ok = canEat(facts), list = FOODS.filter(f => !f.before && f.protein >= 6 && ok(f) && (f.kind !== "meat" || d.meat) && (f.kind !== "egg" || d.egg || d.meat)), at = Number(today.replaceAll("-", "")) * 3;
   return [...new Set([0, 1, 2].map(i => list[(at + i) % list.length]).filter(Boolean))];
 }

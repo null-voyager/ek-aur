@@ -1,7 +1,7 @@
 import test from "node:test"; import assert from "node:assert/strict";
 import { MOVES, getMove, MUSCLES, type Muscle } from "../lib/moves.ts";
 import { makeDay, swapStop, freshness, target, minutesFor, type Log, currentStop, moveOn } from "../lib/plan.ts";
-import { FOODS, foodsFor } from "../lib/foods.ts";
+import { FOODS, canEat, foodsFor } from "../lib/foods.ts";
 
 const T = "2026-12-25";
 const did = (day: string, place: "gym" | "home", ...stops: [string, number, number?][]): Log =>
@@ -105,4 +105,11 @@ test("food you can't or don't eat is never suggested", () => {
 });
 test("a short gym day still has at least two real exercises", () => {
   for (const minutes of [20, 25]) { const d = makeDay({ place: "gym", minutes, log: [], today: "2026-12-25" }), real = d.stops.filter(s => !s.warm && getMove(s.move)!.muscle !== "core"); assert.ok(real.length >= 2, `${minutes} minutes gave ${real.length}`); assert.ok(minutesFor(d.stops) <= minutes * 1.1, `${minutesFor(d.stops)} is too long`); }
+});
+test("Jugnu only offers what you eat, and leaves the choice open until it knows", () => {
+  const ids = (facts: string[]) => FOODS.filter(canEat(facts)).map(f => f.id), has = (facts: string[], id: string) => ids(facts).includes(id);
+  assert.equal(ids([]).length, FOODS.length);
+  for (const v of ["vegetarian", "Pure veg", "eats vegetarian food"]) { assert.ok(!has([v], "omelette"), v); assert.ok(!has([v], "chicken"), v); assert.ok(has([v], "paneer"), v); }
+  assert.ok(!has(["vegan"], "curd")); assert.ok(!has(["jain"], "eggs")); assert.ok(has(["vegetarian", "eats eggs"], "eggs")); assert.ok(!has(["vegetarian", "eats eggs"], "fish"));
+  assert.ok(has(["non-vegetarian"], "chicken")); assert.ok(has(["eats non veg"], "fish")); assert.ok(!has(["doesn't eat meat"], "chicken")); assert.ok(has(["doesn't eat meat"], "eggs")); assert.ok(!has(["doesn't eat non-veg"], "eggs")); assert.ok(!has(["allergic to peanuts"], "poha"));
 });

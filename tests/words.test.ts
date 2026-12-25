@@ -1,5 +1,5 @@
 import test from "node:test"; import assert from "node:assert/strict"; import { readFileSync, readdirSync } from "node:fs";
-import { FOODS } from "../lib/foods.ts"; import { LANGS } from "../lib/langs.ts"; import { MOVES } from "../lib/moves.ts"; import { holes, ownScript } from "../lib/scripts.ts";
+import { FOODS } from "../lib/foods.ts"; import { LANGS } from "../lib/langs.ts"; import { MOVES } from "../lib/moves.ts"; import { digits, holes, ownScript } from "../lib/scripts.ts";
 
 const dir = new URL("../lib/i18n/", import.meta.url), read = (two: string): Record<string, string> => JSON.parse(readFileSync(new URL(`${two}.json`, dir), "utf8")), en = read("en");
 const all = { ...en, ...Object.fromEntries(MOVES.flatMap(m => [[`m_${m.id}`, m.name], [`c_${m.id}`, m.cue]])), ...Object.fromEntries(FOODS.map(f => [`f_${f.id}`, f.name])) };
@@ -8,6 +8,7 @@ const others = LANGS.map(l => l.code.split("-")[0]).filter(x => x !== "en");
 test("the script check knows its letters", () => {
   assert.ok(ownScript("hi", "सेट {a}/{b}")); assert.ok(ownScript("bn", "শেষ।")); assert.ok(ownScript("ur", "ایک اور!")); assert.ok(!ownScript("hi", "Gym में")); assert.ok(!ownScript("mni", "ꯊꯦꯡక్యూ")); assert.equal(holes("{b} of {a}"), "{a},{b}");
 });
+test("numbers always look the same", () => assert.equal(digits("টানা ২৩টা, २० स्क्वाट, ۵ منٹ, ᱕ ᱢᱤᱱᱤᱴ, 7"), "টানা 23টা, 20 स्क्वाट, 5 منٹ, 5 ᱢᱤᱱᱤᱴ, 7"));
 test("every language has its file, and only words we use", () => { assert.deepEqual(readdirSync(dir).sort(), ["en", ...others].map(x => `${x}.json`).sort()); for (const l of others) for (const k of Object.keys(read(l))) assert.ok(k in all, `${l} ${k}`); });
 test("every line is in its own script and keeps its numbers and names", () => {
   for (const l of others) for (const [k, v] of Object.entries(read(l))) { assert.ok(v.trim(), `${l} ${k} is empty`); assert.ok(ownScript(l, v), `${l} ${k}: ${v}`); assert.equal(holes(v), holes(all[k]), `${l} ${k}: ${v}`); assert.ok(!/[०-९০-৯੦-੯૦-૯୦-୯௦-௯౦-౯೦-೯൦-൯]/.test(v), `${l} ${k} mixes digits: ${v}`); }

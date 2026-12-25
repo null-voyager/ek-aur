@@ -1,6 +1,7 @@
 import "server-only";
 import type { Language } from "./langs";
 import { MOVES } from "./moves";
+import { digits } from "./scripts";
 
 const BASE = "https://api.sarvam.ai";
 async function call(path: string, init: RequestInit) {
@@ -18,20 +19,28 @@ const HINTS = JSON.stringify([...MOVES.filter(m => m.place === "gym").map(m => m
 /** Saaras: speech to text. "text" is shown on screen, "meaning" is what the models read. */
 export async function hear(audio: Blob, l: Language): Promise<{ text: string; meaning: string }> {
   const type = audio.type.split(";")[0] || "audio/webm", end = type.includes("mp4") ? "mp4" : type.includes("wav") ? "wav" : type.includes("mpeg") ? "mp3" : "webm";
-  const listen = async (mode: string) => { const f = new FormData(); f.set("model", "saaras:v4"); f.set("mode", mode); f.set("language_code", l.code); f.set("keyterms", HINTS); f.set("file", new Blob([audio], { type }), `said.${end}`); return String((await call("/speech-to-text", { method: "POST", body: f })).transcript ?? "").trim(); };
+  const listen = async (mode: string) => { const f = new FormData(); f.set("model", "saaras:v4"); f.set("mode", mode); f.set("language_code", l.code); f.set("keyterms", HINTS); f.set("file", new Blob([audio], { type }), `said.${end}`); return digits(String((await call("/speech-to-text", { method: "POST", body: f })).transcript ?? "").trim()); };
   if (l.chat) { const text = await listen("codemix"); return { text, meaning: text }; }
   const [text, meaning] = await Promise.all([listen("transcribe"), listen("translate")]); return { text, meaning };
 }
 
 /** Sarvam Translate carries words into the 12 languages that 105B doesn't write well. */
-export const translate = async (text: string, from: string, to: string): Promise<string> => (text ? String((await json("/translate", { model: "sarvam-translate:v1", mode: "formal", input: text.slice(0, 2000), source_language_code: from, target_language_code: to })).translated_text ?? "").trim() : "");
+export const translate = async (text: string, from: string, to: string): Promise<string> => (text ? digits(String((await json("/translate", { model: "sarvam-translate:v1", mode: "formal", input: text.slice(0, 2000), source_language_code: from, target_language_code: to })).translated_text ?? "").trim()) : "");
 export const written = async (text: string, l: Language) => ({ text, meaning: l.chat ? text : await translate(text, l.code, "en-IN") });
 
-/** Sarvam 105B, answering only in the shape we ask for. */
-export async function converse(system: string, turns: { me: boolean; text: string }[], schema: object, max = 400): Promise<unknown> {
-  const r = await json("/v2/chat/completions", { model: "sarvam-105b-conversations", max_tokens: max, temperature: 0.4, response_format: { type: "json_schema", json_schema: schema }, messages: [{ role: "system", content: system }, ...turns.map(t => ({ role: t.me ? "user" : "assistant", content: t.text }))] });
-  try { return JSON.parse(String(r.choices?.[0]?.message?.content ?? "")); } catch { return null; }
+type Turn = { me: boolean; text: string };
+/** Sarvam 105B. Empty lines end the answer, because now and then it gets lost in them. */
+async function write(system: string, turns: Turn[], more: object): Promise<string> {
+  const r = await json("/v2/chat/completions", { model: "sarvam-105b-conversations", max_tokens: 420, temperature: 0.4, messages: [{ role: "system", content: system }, ...turns.map(t => ({ role: t.me ? "user" : "assistant", content: t.text }))], ...more });
+  return digits(String(r.choices?.[0]?.message?.content ?? ""));
 }
+/** An answer only in the shape we ask for. If it comes out broken, we ask once more. */
+export async function converse(system: string, turns: Turn[], schema: object, tries = 2): Promise<unknown> {
+  const said = await write(system, turns, { response_format: { type: "json_schema", json_schema: schema }, stop: ["\n\n", "\n \n", "\n  \n", "\n\t"] });
+  try { return JSON.parse(said); } catch { return tries > 1 ? converse(system, turns, schema, tries - 1) : null; }
+}
+/** Plain words. */
+export const compose = (system: string, said: string) => write(system, [{ me: true, text: said }], {});
 
 /** Sarvam Prism: several small questions about one text, answered with numbers. */
 export async function weigh(said: string, questions: object) {

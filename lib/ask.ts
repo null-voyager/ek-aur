@@ -34,5 +34,5 @@ export async function hearing(said: Said, o: { lang: string; streak: number; ear
   await wait(1200); const x = (said.text ?? "").toLowerCase(), ill = said.text === t("ex_fever") || /fever|ill|sick|hospital|pain|hurt|bukhar|बुखार|दर्द|अस्पताल/.test(x), n = { n: o.streak };
   const line = (who: "other" | "jugnu" | "judge", k: Parameters<T>[0]) => ({ who, text: t(k, n), voice: k === "co_jugnu" && o.streak !== 23 ? undefined : k }); // that recording says 23
   return ill ? { heard: said.text!, verdict: "dismissed", health: true, match: null, lines: [line("other", "co_other_ill"), line("jugnu", "co_jugnu_ill"), line("judge", "co_judge_ill")] }
-    : { heard: said.text ?? t("ex_rain"), verdict: "deal", health: false, match: old.length ? 0 : null, lines: [...(old.length ? [line("other", "co_other")] : []), line("jugnu", "co_jugnu"), line("judge", o.early ? "co_judge_early" : "co_judge")] };
+    : { heard: said.text ?? t("ex_rain"), verdict: "deal", health: false, match: old.length ? 0 : null, lines: [line("other", old.length ? "co_other" : "co_other_new"), line("jugnu", "co_jugnu"), line("judge", o.early ? "co_judge_early" : "co_judge")] };
 }

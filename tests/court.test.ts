@@ -1,7 +1,7 @@
 import test from "node:test"; import assert from "node:assert/strict";
 import { addDays, dayDiff, weekday } from "../lib/dates.ts";
 import { fresh, finish, settle, missedDays, nextPlanned, isPlanned, openCase, logOf, roll, whereAmI, type State } from "../lib/state.ts";
-import { decide, matched, oldExcuses } from "../lib/court.ts";
+import { courtPrompt, decide, matched, oldExcuses, sceneFrom } from "../lib/court.ts";
 import { makeGuard } from "../lib/guard.ts";
 import type { Log } from "../lib/plan.ts";
 
@@ -72,3 +72,22 @@ test("which screen today shows", () => {
   assert.equal(whereAmI(me({ streak: 0, log: [] }), SAT), "rest");
 });
 test("after a hearing on a planned day, you can still walk today's trail", () => assert.equal(whereAmI(settle(me(), { days: [FRI], on: "2026-12-28", result: "paid", text: "x" }), "2026-12-28"), "trail"));
+test("the court speaks plainer English when a machine translates it", () => {
+  const o = { language: "English", streak: 23, verdict: "deal" as const, health: false, early: false };
+  assert.match(courtPrompt({ ...o, plain: true }), /twenty squats now, and all 23 workouts stay safe/); assert.match(courtPrompt({ ...o, plain: true }), /Never write "streak"/);
+  assert.match(courtPrompt({ ...o, early: true, plain: true }), /five minutes at home today, and all 23 workouts stay safe/); assert.match(courtPrompt(o), /the streak lives/);
+});
+test("the same excuse a second time has to be a stronger one", () => {
+  assert.equal(decide({ rest: 0.03, helpless: 1.4 }), "dismissed"); assert.equal(decide({ rest: 0.03, helpless: 1.4 }, true), "deal"); // rain, again
+  assert.equal(decide({ rest: 0.03, helpless: 1.87 }, true), "dismissed"); assert.equal(decide({ rest: 0.7, helpless: 0.2 }, true), "dismissed"); assert.equal(decide({ rest: NaN, helpless: NaN }, true), "dismissed");
+  assert.equal(matched({ choice: "e0", confidence: 0.56 }, 2), null); assert.equal(matched({ choice: "e0", confidence: 0.8 }, 2), 0);
+});
+test("the court hears how we talk", () => { const p = courtPrompt({ language: "Hindi", streak: 23, verdict: "deal", health: false, early: false, tone: { other: "other one", jugnu: "jugnu one", judge: "judge one" } }); for (const x of ["other one", "jugnu one", "judge one"]) assert.ok(p.includes(x)); });
+test("the scene is read from three plain lines", () => {
+  const ok = { other: "जज साहब, पाँच मिनट भी नहीं?", jugnu: "लगातार 23 वर्कआउट।", judge: "केस ख़ारिज: आराम कीजिए।" };
+  assert.deepEqual(sceneFrom(`LAWYER: ${ok.other}\nJUGNU: ${ok.jugnu}\nJUDGE: ${ok.judge}`), ok);
+  assert.deepEqual(sceneFrom(`Here it is:\n\n**Lawyer:** "${ok.other}"\n\n**Jugnu:** “${ok.jugnu}”\n**Judge** : ${ok.judge}\n`), ok);
+  assert.equal(sceneFrom(`LAWYER: a\nJUGNU: b`), null); assert.equal(sceneFrom(""), null); assert.equal(sceneFrom("LAWYER:\nJUGNU: b\nJUDGE: c"), null);
+  assert.equal(sceneFrom(`LAWYER: ${"a".repeat(900)}\nJUGNU: b\nJUDGE: c`), null); // far too long to be a line
+  assert.match(courtPrompt({ language: "Hindi", streak: 23, verdict: "deal", health: false, early: false }), /LAWYER: .*\nJUGNU: .*\nJUDGE: /);
+});

@@ -8,3 +8,5 @@ export function ownScript(two: string, s: string): boolean {
   const own = new RegExp(`\\p{Script_Extensions=${SCRIPT[two]}}|\\p{Script=Inherited}|\\p{Script=Common}`, "u");
   return [...s.replace(/\{\w+\}/g, "")].every(c => !/[\p{L}\p{M}]/u.test(c) || own.test(c));
 }
+/** One look for numbers in every language: 0 to 9. */
+export const digits = (s: string) => s.replace(/\p{Nd}/gu, c => { let z = c.codePointAt(0)!; while (/\p{Nd}/u.test(String.fromCodePoint(z - 1)) && c.codePointAt(0)! - z < 9) z--; return String(c.codePointAt(0)! - z); });

@@ -7,7 +7,7 @@ import en from "../lib/i18n/en.json" with { type: "json" };
 import { FOODS } from "../lib/foods.ts";
 import { LANGS } from "../lib/langs.ts";
 import { MOVES } from "../lib/moves.ts";
-import { holes, ownScript } from "../lib/scripts.ts";
+import { digits, holes, ownScript } from "../lib/scripts.ts";
 
 const has = x => process.argv.includes(x), only = process.argv.find(x => x.startsWith("--only="))?.slice(7).split(",");
 const KEY = process.env.SARVAM_API_KEY ?? "";
@@ -28,7 +28,6 @@ const SETS = { words: en, moves: Object.fromEntries(MOVES.flatMap(m => [[`m_${m.
 const POLITE = { hi: "आप", bn: "আপনি", ta: "நீங்கள்", te: "మీరు", mr: "तुम्ही", gu: "તમે", kn: "ನೀವು", ml: "നിങ്ങൾ", pa: "ਤੁਸੀਂ", od: "ଆପଣ", as: "আপুনি", ur: "آپ", ne: "तपाईं", mai: "अहाँ", kok: "तुमी", doi: "तुस", sa: "भवान्", sd: "तव्हां", ks: "توٚہؠ", brx: "नोंथाङा", sat: "ᱟᱢ", mni: "ꯅꯍꯥꯛ" };
 
 const TRAIL = { hi: "रास्ता", bn: "পথ", ta: "பாதை", te: "దారి", mr: "वाट", gu: "રસ્તો", kn: "ದಾರಿ", ml: "വഴി", pa: "ਰਾਹ", od: "ବାଟ", as: "বাট", ur: "راستہ", ne: "बाटो", mai: "बाट", kok: "वाट", doi: "रस्ता", sa: "मार्गः", sd: "रस्तो", ks: "وَتھ", brx: "लामा", sat: "ᱦᱚᱨ", mni: "ꯂꯝꯕꯤ" };
-const ZEROS = "०০੦૦୦௦౦೦൦᱐꯰۰٠", digits = s => s.replace(/\p{Nd}/gu, c => { for (const z of ZEROS) { const d = c.codePointAt(0) - z.codePointAt(0); if (d >= 0 && d < 10) return String(d); } return c; });
 
 async function translate(l, two, list, again = true) {
   const system = `You are a careful translator and a native speaker of ${l.en} (${l.name}). You translate a friendly gym app for India from English into ${l.en}. People of every age read it on a phone, so write short, warm, everyday ${l.en} that sounds natural when read aloud. Translate the meaning, not the words. Never stiff or bookish.

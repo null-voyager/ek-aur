@@ -1,7 +1,7 @@
 import test from "node:test"; import assert from "node:assert/strict";
 import { makeDay } from "../lib/plan.ts";
 import { getMove } from "../lib/moves.ts";
-import { clean, applyDo, talkPrompt, remember } from "../lib/talk.ts";
+import { REPLY_SCHEMA, clean, applyDo, talkPrompt, remember } from "../lib/talk.ts";
 import { LANGS, lang, numberWord } from "../lib/langs.ts";
 
 const T = "2026-12-25", day = () => makeDay({ place: "gym", minutes: 45, log: [], today: T });
@@ -57,3 +57,20 @@ test("all 22 official languages and English are here", () => {
   for (const l of LANGS) assert.ok(l.name && l.en && l.jugnu && l.more, l.code); assert.equal(lang("xx").code, "en-IN");
 });
 test("the coach can count to twenty in every language it speaks", () => { for (const l of LANGS) if (l.voice) { const w = Array.from({ length: 20 }, (_, i) => numberWord(l.code, i + 1)); assert.equal(new Set(w).size, 20, l.code); assert.ok(w.every(Boolean), l.code); } });
+test("English that a machine will translate has no words it gets wrong", () => {
+  const o = { day: day(), facts: [], streak: 23, language: "English", at: 0 };
+  assert.match(talkPrompt({ ...o, plain: true }), /Never write "streak"/); assert.doesNotMatch(talkPrompt(o), /Never write "streak"/);
+});
+test("Jugnu hears how we talk, and acts at once on a tired muscle", () => { const p = talkPrompt({ day: day(), facts: [], streak: 23, language: "Hindi", at: 0, tone: ["easy one"] }); assert.ok(p.includes("easy one")); assert.match(p, /tired or stiff.*"skip"/); });
+test("food you don't eat is never offered, not even to the model", () => {
+  const p = talkPrompt({ day: day(), facts: ["vegetarian"], streak: 23, language: "Hindi", at: 0 }); assert.ok(!p.includes("omelette")); assert.ok(p.includes("paneer"));
+  assert.deepEqual(clean({ say, food: ["omelette", "curd"] }, day(), ["vegetarian"]).food, ["curd"]); assert.deepEqual(clean({ say, food: ["omelette", "curd"] }, day()).food, ["omelette", "curd"]);
+});
+test("it decides first and speaks last, so the words fit what it did", () => assert.equal(Object.keys(REPLY_SCHEMA.schema.properties).at(-1), "say"));
+test("how you feel today is not something to remember", () => {
+  for (const en of ["shoulders feel tired.", "legs are sore", "exhausted after work", "stiff neck"]) assert.equal(clean({ say, remember: "x", remember_en: en }, day()).remember, null, en);
+  for (const en of ["vegetarian", "eats hostel food", "trains before college"]) assert.equal(clean({ say, remember: "x", remember_en: en }, day()).remember?.en, en);
+});
+test("the prompt asks for its answers in the order of the schema", () => {
+  const p = talkPrompt({ day: day(), facts: [], streak: 23, language: "Hindi", at: 0 }), at = Object.keys(REPLY_SCHEMA.schema.properties).map(k => p.lastIndexOf(`\n${k}: `)); assert.ok(at.every((x, i) => x > (at[i - 1] ?? 0)), String(at));
+});
