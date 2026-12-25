@@ -12,7 +12,7 @@ const MAX = 15;
 const toUrl = (b: Blob) => new Promise<string>(ok => { const r = new FileReader(); r.onload = () => ok(String(r.result)); r.readAsDataURL(b); });
 
 export function ExcuseCall({ lang, streak, past, onExcuse, onSaved, onRest, onSkip }: { lang: Lang; streak: number; past: Excuse[];
-  onExcuse: (e: Omit<Excuse, "day">) => void; onSaved: () => void; onRest: () => void; onSkip: () => void }) {
+  onExcuse: (e: Omit<Excuse, "day" | "uses">) => void; onSaved: () => void; onRest: () => void; onSkip: () => void }) {
   const t = (x: T) => x[lang === "hi" ? 0 : 1];
   const [st, setSt] = useState<"idle" | "rec" | "wait" | "verdict" | "squats">("idle");
   const [left, setLeft] = useState(MAX), [res, setRes] = useState<Res | null>(null), [err, setErr] = useState(""), [typing, setTyping] = useState(false), [text, setText] = useState("");
@@ -33,7 +33,7 @@ export function ExcuseCall({ lang, streak, past, onExcuse, onSaved, onRest, onSk
       if (dead.current) return;
       if (!r.ok) throw new Error(j.error);
       setRes(j); setSt("verdict");
-      if (j.verdict !== "rest") onExcuse({ text: j.text, audio: audio && await toUrl(audio) });
+      if (j.verdict !== "rest") onExcuse({ text: j.text, verdict: j.verdict, audio: audio && await toUrl(audio) });
       if (j.verdict === "rest") say("rest", lang); else if (j.voice) playSrc(j.voice);
     } catch (e) {
       if (dead.current) return;

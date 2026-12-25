@@ -1,7 +1,7 @@
 "use client";
 import { useEffect, useState } from "react";
 import { LESSONS, UNITS, type Lesson as L, type T } from "@/lib/content";
-import { addDays, complete, dayKey, fresh, MAX_HEARTS, missedDay, refresh, saveStreak, type State } from "@/lib/state";
+import { addDays, complete, dayKey, fileExcuse, fresh, MAX_HEARTS, missedDay, refresh, saveStreak, type State } from "@/lib/state";
 import { say } from "@/lib/voice";
 import { Bell, Bolt, Flame, Gullu, Heart, Lock, Tick } from "@/components/Art";
 import { Lesson } from "@/components/Lesson";
@@ -35,7 +35,7 @@ export default function Page() {
     onHeart={n => up(o => ({ ...o, hearts: Math.max(0, Math.min(MAX_HEARTS, o.hearts + n)) }))}
     onDone={xp => { up(o => complete(o, view.l.id, xp, today)); say("done", s.lang); setView({ v: "done", xp }); }} /></div>;
   if (view.v === "excuse") return <div className="app"><ExcuseCall lang={s.lang} streak={s.streak} past={s.excuses}
-    onExcuse={e => up(o => ({ ...o, excuses: [...o.excuses, { ...e, day: today }].slice(-3) }))}
+    onExcuse={e => up(o => fileExcuse(o, { ...e, day: today, match: null }))}
     onSaved={() => { up(o => saveStreak(o, today)); home(); }} onRest={rest} onSkip={() => { up(o => ({ ...o, streak: 0 })); home(); }} /></div>;
   if (view.v === "done" || view.v === "rest") return <div className="app"><main className="lesson"><div className="mid ctr">
     <Gullu mood={view.v === "rest" ? "care" : "happy"} />
