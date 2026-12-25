@@ -1,15 +1,14 @@
 "use client";
-import { useEffect, useState, useSyncExternalStore } from "react";
+import { useState, useSyncExternalStore } from "react";
 import { oldExcuses } from "@/lib/court";
 import { canInstall, install, watchInstall } from "@/lib/install";
 import { fresh, setDays, setPlace, type Case } from "@/lib/state";
 import { Tape } from "./Court";
-import { DayPicker, Facts, Icon, LangList, Page, Sheet, TrackPicker, useApp } from "./ui";
+import { DayPicker, Facts, Icon, LangList, Page, Sheet, TrackPicker, Twice, useApp } from "./ui";
 
 /** Everything you can change, and what the app knows about you. */
 export function Settings() {
-  const { s, up, t, L, today, go } = useApp(), [langs, setLangs] = useState(false), [sure, setSure] = useState(false), offer = useSyncExternalStore(watchInstall, canInstall, () => false);
-  useEffect(() => { if (!sure) return; const id = setTimeout(() => setSure(false), 4000); return () => clearTimeout(id); }, [sure]);
+  const { s, up, t, L, today, go } = useApp(), [langs, setLangs] = useState(false), offer = useSyncExternalStore(watchInstall, canInstall, () => false);
   return <Page title={t("settings")} back="trail">
     <section><h2>{t("track")}</h2><TrackPicker value={s.place} onPick={place => up(o => (place === o.place ? o : setPlace(o, place, today)))} /></section>
     <section><h2>{t("train_days")}</h2><DayPicker value={s.days} onChange={days => up(o => setDays(o, days, today))} /><p className="sub fine">{t("days_sub")}</p></section>
@@ -21,7 +20,7 @@ export function Settings() {
     </div>{!L.voice && <p className="sub fine">{t("screen_only")}</p>}</section>
     {s.facts.length > 0 && <section><h2>{t("remembers")}</h2><Facts /></section>}
     <section className="end"><p className="sub fine">{t("kept_here")}</p>
-      <button className={`link ${sure ? "sure" : ""}`} onClick={() => { if (!sure) return setSure(true); up(() => ({ ...fresh(), lang: s.lang })); go("trail"); }}>{t(sure ? "erase_sure" : "erase")}</button></section>
+      <Twice label={t("erase")} sure={t("erase_sure")} onDo={() => { up(() => ({ ...fresh(), lang: s.lang })); go("trail"); }} /></section>
     {langs && <Sheet label={t("pick_language")} className="tall" onClose={() => setLangs(false)}>{close => <><h2>{t("pick_language")}</h2><LangList value={L.code} onPick={lang => { up(o => ({ ...o, lang })); close(); }} /></>}</Sheet>}
   </Page>;
 }

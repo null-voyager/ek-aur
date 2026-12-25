@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import type { State } from "@/lib/state";
 import type { Place } from "@/lib/moves";
@@ -62,6 +62,24 @@ export function useAwake(on = true) {
     const ask = () => { if (document.visibilityState === "visible") navigator.wakeLock.request("screen").then(l => { if (live) lock = l; else release(l); }).catch(() => {}); };
     ask(); document.addEventListener("visibilitychange", ask); return () => { live = false; document.removeEventListener("visibilitychange", ask); release(lock); };
   }, [on]);
+}
+/** A small link for things you can't take back: it asks for a second tap. */
+export function Twice({ label, sure, onDo }: { label: string; sure: string; onDo: () => void }) {
+  const [asked, setAsked] = useState(false); useEffect(() => { if (!asked) return; const id = setTimeout(() => setAsked(false), 5000); return () => clearTimeout(id); }, [asked]);
+  return <button className={`link ${asked ? "sure" : ""}`} onClick={() => { if (!asked) return setAsked(true); setAsked(false); onDo(); }}><span aria-live="polite">{asked ? sure : label}</span></button>;
+}
+/** One tap is one tap. A quick second one doesn't press the button that has just appeared under your finger. And when the button you pressed is gone, the focus moves to the page, not to nowhere. */
+export function useOneTap(page: RefObject<HTMLElement | null>) {
+  useEffect(() => {
+    let last = -1e4, x = 0, y = 0, there = new Set<Element>();
+    const tap = (e: MouseEvent) => {
+      const b = (e.target as Element).closest("button"), gap = performance.now() - last; if (!e.detail || b?.closest(".stepper")) return after(b); // from the keyboard, or plus and minus, where every tap counts
+      const again = b && Math.hypot(e.clientX - x, e.clientY - y) < 40 && (gap < 400 || (gap < 700 && !there.has(b))); last = performance.now(); x = e.clientX; y = e.clientY; if (again) { e.preventDefault(); e.stopPropagation(); return; }
+      there = new Set(document.querySelectorAll("button")); after(b);
+    };
+    const after = (b: Element | null) => { if (b) setTimeout(() => { if (!b.isConnected && document.activeElement === document.body) (document.querySelector<HTMLElement>("[role=dialog]") ?? page.current)?.focus({ preventScroll: true }); }, 100); };
+    addEventListener("click", tap, true); return () => removeEventListener("click", tap, true);
+  }, [page]);
 }
 /** The phone's back button and Escape do this while the component is on screen. */
 export function useBack(back: () => void, on = true) { const now = useRef(back); useEffect(() => { now.current = back; }); useEffect(() => (on ? onBack(() => now.current()) : undefined), [on]); }

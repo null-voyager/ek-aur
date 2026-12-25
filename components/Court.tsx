@@ -9,7 +9,7 @@ import { openCase, settle, type Case } from "@/lib/state";
 import { hush, knock, outline, play, speaking, wake } from "@/lib/voice";
 import { Speak } from "./Speak";
 import { BEAT } from "./Walk";
-import { Icon, Seat, Smooth, useApp, useAwake } from "./ui";
+import { Icon, Seat, Smooth, Twice, useApp, useAwake } from "./ui";
 
 type Step = "call" | "think" | "scene" | "verdict" | "bridge" | "across";
 /** Adalat. Nothing breaks until you've been heard. */
@@ -89,7 +89,7 @@ export function Court() {
           {h.verdict === "dismissed" ? <p className="cue">{t("still", { n: streak })}{h.health && <><br /><small className="sub">{t("see_doctor")}</small></>}</p> : <p className="cue">{t(early ? "deal_short" : "deal_squats")}</p>}</div>
         {h.verdict === "dismissed" ? <div className="row"><button className="btn" onClick={() => void leave("dismissed")}>{t("thanks")}</button></div>
           : <div><div className="row"><button className="btn" onClick={takeDeal}>{t("take_deal")}</button></div>
-            <div className="ctr">{early ? <button className="link" onClick={() => go("trail")}>{t("go_after_all")}</button> : <button className="link" onClick={() => void leave("lost")}>{t("no_deal")}</button>}</div></div>}
+            <div className="ctr">{early ? <button className="link" onClick={() => go("trail")}>{t("go_after_all")}</button> : <Twice label={t("no_deal")} sure={t("no_deal_sure")} onDo={() => void leave("lost")} />}</div></div>}
       </>}
     </Smooth>
   </div>;

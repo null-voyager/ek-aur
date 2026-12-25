@@ -6,7 +6,7 @@ import { currentStop, moveOn, swapStop } from "@/lib/plan";
 import { Rings } from "@/lib/rings";
 import { line, buzz, hush, knock, wake, warm } from "@/lib/voice";
 import { Stops, Weight, reshape } from "./Trail";
-import { Icon, Stepper, useApp, useAwake } from "./ui";
+import { Icon, Stepper, Twice, useApp, useAwake } from "./ui";
 
 type Phase = "ready" | "count" | "rest" | "walk";
 export const BEAT = 2600;               // one rep, in milliseconds
@@ -81,6 +81,7 @@ export function Walk() {
   useEffect(() => { if (phase !== "walk") return; return fly.sit(() => { const p = scene.place(Math.min(scene.start + i + 1, scene.v.p + 0.55)); return { x: p.x, y: p.y - 58 * p.s }; }); }, [phase, fly, scene, i]);
 
   if (!day || !stop || !m) return null;
+  const skip = () => { up(o => reshape(o, d => moveOn(d, i))); leave(); };
   const tapRings = () => { if (phase !== "count") return; if (n < 0) { early.current = true; return; } held.current = !held.current; setPaused(held.current); if (held.current) hush(); };
   const resting = phase === "rest" && !restless, number = phase === "count" ? Math.abs(n) : resting ? left : phase === "rest" ? stop.did.at(-1) ?? 0 : target;
   const info = [stop.sets > 1 && t("set_of", { a: Math.min(stop.sets, stop.did.length + (phase === "rest" ? 0 : 1)), b: stop.sets }), stop.kg !== undefined && phase !== "ready" && t("kg", { n: stop.kg })].filter(Boolean).join(", "), nextName = t("walking", { move: nextStop ? t.move(nextStop.move) : "" });
@@ -103,7 +104,7 @@ export function Walk() {
         {phase === "rest" && !through && <button className={`btn ${last && setsLeft <= 0 ? "" : "quiet"}`} onClick={onward}>{setsLeft > 0 ? t("skip_rest") : last ? t("finish") : nextName}</button>}
         {(phase === "ready" || (phase === "rest" && !through)) && <button className="round" aria-label={t("talk")} onClick={talk}><Icon n="mic" size={26} /></button>}
       </div>
-      {phase === "ready" ? (stop.did.length ? <button className="link" onClick={() => { up(o => reshape(o, d => moveOn(d, i))); leave(); }}>{t(last ? "finish" : "next_stop")}</button> : <button className="link" onClick={() => up(o => reshape(o, d => swapStop(d, i, o.log, today)))}>{t("swap")}</button>) : <div className="link" />}
+      {phase === "ready" ? (stop.did.length ? (last ? <Twice label={t("finish")} sure={t("enough_sure")} onDo={skip} /> : <button className="link" onClick={skip}>{t("next_stop")}</button>) : <button className="link" onClick={() => up(o => reshape(o, d => swapStop(d, i, o.log, today)))}>{t("swap")}</button>) : <div className="link" />}
     </div>
   </>;
 }

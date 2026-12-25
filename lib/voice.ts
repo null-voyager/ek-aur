@@ -1,5 +1,5 @@
 /** Everything to do with sound in the browser: playing lines, recording you, and small wooden knocks. */
-import saved from "./voices.json";
+import saved from "./voices.json" with { type: "json" };
 import type { Language } from "./langs";
 
 /** Where to find one of our own lines: saved in the repo, or made once by the server. Nothing where there is no voice. */
@@ -13,8 +13,9 @@ export let quiet = false; export const setQuiet = (q: boolean) => { quiet = q; i
 /** Phones only allow sound after a tap, so call this from the first one. */
 export function wake() {
   if (!ac) { const A = window.AudioContext ?? (window as unknown as { webkitAudioContext: typeof AudioContext }).webkitAudioContext; if (!A) return; ac = new A(); meter = ac.createAnalyser(); meter.fftSize = 512; out = ac.createGain(); out.connect(meter); meter.connect(ac.destination); }
-  if (ac.state === "suspended") void ac.resume();
+  if (ac.state !== "running") void ac.resume().catch(() => {}); // asleep before the first tap, or after a phone call
 }
+const awake = () => ac?.state === "running";
 const loud = (a: AnalyserNode) => { const b = new Uint8Array(a.fftSize); a.getByteTimeDomainData(b); let s = 0; for (const v of b) s += (v - 128) ** 2; return Math.min(1, Math.sqrt(s / b.length) / 34); };
 /** How loud the app is speaking right now, 0 to 1. */
 export const speaking = () => (now && meter ? loud(meter) : 0);
@@ -25,7 +26,9 @@ let turn = 0;
 export function hush() { turn++; const n = now; now = null; try { n?.stop(); } catch { /* already over */ } }
 /** Plays a file or data link and waits until it ends. False when there was nothing to play. */
 export async function play(src: string | undefined, rate = 1): Promise<boolean> {
-  if (!src || quiet) return false; wake(); const mine = ++turn, b = ac && (await fetchSound(src)); if (!b || !ac || !out || quiet || mine !== turn) return false; // something newer came along
+  if (!src || quiet) return false; wake(); const mine = ++turn, b = ac && (await fetchSound(src)); if (!b || !ac || !out) return false;
+  if (!awake()) await Promise.race([ac.resume().catch(() => {}), new Promise(r => setTimeout(r, 400))]); // right after the first tap the sound is still waking up
+  if (!awake() || quiet || mine !== turn) return false; // not allowed yet, or something newer came along. A line never starts late
   hush(); const s = ac.createBufferSource(); s.buffer = b; s.playbackRate.value = rate; s.connect(out); now = s;
   return new Promise(done => { s.onended = () => { if (now === s) now = null; done(true); }; s.start(); setTimeout(() => done(true), (b.duration / rate) * 1000 + 400); });
 }
@@ -52,10 +55,13 @@ export type Recording = { stop: () => void; level: () => number; done: Promise<{
 /** Records until you stop talking for a moment, tap stop, or reach the limit. */
 export async function record(maxMs = 29000): Promise<Recording> {
   wake(); hush(); const stream = await navigator.mediaDevices.getUserMedia({ audio: { echoCancellation: true, noiseSuppression: true } });
-  const type = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm"].find(t => MediaRecorder.isTypeSupported(t)), rec = new MediaRecorder(stream, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 24000 }), bits: Blob[] = [];
-  const a = ac!.createAnalyser(); a.fftSize = 512; const src = ac!.createMediaStreamSource(stream); src.connect(a);
+  const close = () => stream.getTracks().forEach(t => t.stop()), bits: Blob[] = []; let rec: MediaRecorder, a: AnalyserNode, src: MediaStreamAudioSourceNode;
+  try {
+    const type = ["audio/webm;codecs=opus", "audio/mp4", "audio/webm"].find(t => MediaRecorder.isTypeSupported(t)); rec = new MediaRecorder(stream, { ...(type ? { mimeType: type } : {}), audioBitsPerSecond: 24000 });
+    a = ac!.createAnalyser(); a.fftSize = 512; src = ac!.createMediaStreamSource(stream); src.connect(a);
+  } catch (e) { close(); throw e; } // never leave the microphone open
   let lvl = 0, heard = 0, silent = 0, t0 = performance.now(), prev = t0; const stop = () => { if (rec.state !== "inactive") rec.stop(); };
   const watch = setInterval(() => { const t = performance.now(), dt = t - prev; prev = t; lvl = loud(a); if (lvl > 0.09) { heard += dt; silent = 0; } else silent += dt; if ((heard > 350 && silent > 1700) || silent > 8000 || t - t0 > maxMs) stop(); }, 60);
-  const done = new Promise<{ blob: Blob; url: string } | null>(ok => { rec.ondataavailable = e => { if (e.data.size) bits.push(e.data); }; rec.onstop = () => { clearInterval(watch); stream.getTracks().forEach(t => t.stop()); src.disconnect(); if (heard < 250 || !bits.length) return ok(null); const blob = new Blob(bits, { type: rec.mimeType || "audio/webm" }), r = new FileReader(); r.onload = () => ok({ blob, url: String(r.result) }); r.onerror = () => ok(null); r.readAsDataURL(blob); }; });
+  const done = new Promise<{ blob: Blob; url: string } | null>(ok => { rec.ondataavailable = e => { if (e.data.size) bits.push(e.data); }; rec.onstop = () => { clearInterval(watch); close(); src.disconnect(); if (heard < 250 || !bits.length) return ok(null); const blob = new Blob(bits, { type: rec.mimeType || "audio/webm" }), r = new FileReader(); r.onload = () => ok({ blob, url: String(r.result) }); r.onerror = () => ok(null); r.readAsDataURL(blob); }; });
   rec.start(); return { stop, level: () => lvl, done };
 }

@@ -7,7 +7,7 @@ import { foodsFor } from "@/lib/foods";
 import { goldOf, setsText } from "@/lib/grove";
 import type { Key, T } from "@/lib/i18n";
 import { wake } from "@/lib/voice";
-import { Chips, Icon, Sheet, Stepper, useApp } from "./ui";
+import { Chips, Icon, Sheet, Stepper, Twice, useApp } from "./ui";
 
 export const amount = (s: Stop, t: T) => (getMove(s.move)?.unit === "secs" ? t("seconds", { n: s.target }) : t("times", { n: s.target }));
 /** Changes today's trail and keeps its date and its deal. */
@@ -62,7 +62,7 @@ export function Trail() {
         <span className="mouth" ref={mouth}>{hint && <button className="bubble" onClick={talk}>{t("mic_tip")}</button>}<button className="round" aria-label={t("talk")} onClick={talk}><Icon n="mic" size={26} /></button></span>
       </div>
       {over ? <div className="link" /> : here !== "trail" ? <button className="link" onClick={() => setGrow(true)}>{t("leaves")}</button>
-        : worked(day) ? <button className="link" onClick={() => go("finish")}>{t("enough")}</button>
+        : worked(day) ? <Twice label={t("enough")} sure={t("enough_sure")} onDo={() => go("finish")} />
         : needed(s, today) && !s.streak || day?.deal ? <div className="link" />
         : <button className="link" onClick={() => { wake(); if (needed(s, today)) go("court"); else up(o => ({ ...o, day: null })); }}>{t("not_today")}</button>}
     </div>

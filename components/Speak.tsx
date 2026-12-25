@@ -8,10 +8,11 @@ import { Icon, useApp } from "./ui";
 
 /** The microphone, with typing as the other way in. Used by Jugnu and by the court. */
 export function Speak({ onSaid, busy, berry, hint, typing: startTyping = false }: { onSaid: (s: Said & { url?: string }) => void; busy: boolean; berry?: boolean; hint: string; typing?: boolean }) {
-  const { t, fly } = useApp(), rec = useRef<Recording | null>(null), opening = useRef(false), mic = useRef<HTMLButtonElement>(null), alive = useRef(true);
+  const { t, fly } = useApp(), rec = useRef<Recording | null>(null), opening = useRef(false), drop = useRef(false), mic = useRef<HTMLButtonElement>(null), alive = useRef(true);
   const [on, setOn] = useState(false), [typing, setTyping] = useState(startTyping), [text, setText] = useState(""), [note, setNote] = useState<Key | null>(null);
   useEffect(() => { alive.current = true; return () => { alive.current = false; rec.current?.stop(); fly.mood = "rest"; fly.level = 0; }; }, [fly]);
   useEffect(() => { if (startTyping) setTyping(true); }, [startTyping]);
+  useEffect(() => { if (busy) { drop.current = true; rec.current?.stop(); } }, [busy]); // you tapped an example while the microphone was on, so that recording is not needed any more
   useEffect(() => {
     if (!on) return; let raf = 0, soft = 0; fly.mood = "listen";
     const tick = (now: number) => { raf = requestAnimationFrame(tick); const l = rec.current ? rec.current.level() : 0.3 + 0.3 * Math.sin(now / 130) * Math.sin(now / 410); soft += (l - soft) * 0.25; fly.level = soft; mic.current?.style.setProperty("--lvl", soft.toFixed(2)); };
@@ -21,11 +22,11 @@ export function Speak({ onSaid, busy, berry, hint, typing: startTyping = false }
   // the keyboard only jumps up when you asked for it, not when the court opens by itself
   const field = useRef<HTMLInputElement>(null), asked = useRef(false); useEffect(() => { if (typing && asked.current) field.current?.focus(); asked.current = false; }, [typing]);
   const tap = async () => {
-    if (busy || opening.current) return; if (on) { rec.current?.stop(); return; } setNote(null); // the phone may take a moment to open the microphone, and a second tap must not open another
-    if (PREVIEW) { opening.current = true; setOn(true); await new Promise(r => setTimeout(r, 1700)); opening.current = false; if (!alive.current) return; setOn(false); onSaid({}); return; } // a page without a server can't listen, so it plays a sample
+    if (busy || opening.current) return; if (on) { rec.current?.stop(); return; } setNote(null); drop.current = false; // the phone may take a moment to open the microphone, and a second tap must not open another
+    if (PREVIEW) { opening.current = true; setOn(true); await new Promise(r => setTimeout(r, 1700)); opening.current = false; if (!alive.current) return; setOn(false); if (!drop.current) onSaid({}); return; } // a page without a server can't listen, so it plays a sample
     if (!canRecord()) { setNote("no_mic"); setTyping(true); return; }
     let r: Recording; opening.current = true; try { r = await record(); } catch { if (alive.current) { setNote("no_mic"); setTyping(true); } return; } finally { opening.current = false; }
-    if (!alive.current) { r.stop(); return; } rec.current = r; setOn(true); const got = await r.done; rec.current = null; if (!alive.current) return; setOn(false);
+    if (!alive.current || drop.current) { r.stop(); return; } rec.current = r; setOn(true); const got = await r.done; rec.current = null; if (!alive.current) return; setOn(false); if (drop.current) return;
     if (got) onSaid({ blob: got.blob, url: got.url }); else setNote("unheard");
   };
   const send = () => { const x = text.trim(); if (!x || busy) return; setText(""); setNote(null); onSaid({ text: x.slice(0, 300) }); };

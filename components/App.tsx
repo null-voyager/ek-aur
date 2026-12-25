@@ -21,7 +21,7 @@ import { Talk } from "./Talk";
 import { Finish, Trail } from "./Trail";
 import { Walk } from "./Walk";
 import { Welcome } from "./Welcome";
-import { AppContext, useBack, type App as Context, type Screen } from "./ui";
+import { AppContext, useBack, useOneTap, type App as Context, type Screen } from "./ui";
 
 /** Your data lives in this browser only. "seen" is what we last read or wrote, so we notice when another tab was busy. */
 const KEY = "ek-aur-2"; let seen: string | null = null;
@@ -72,7 +72,7 @@ export default function App() {
 
   const t = useMemo(() => makeT(words.dict, words.code), [words]), up = useCallback((f: (s: State) => State) => setS(o => (o ? openDay(f(openDay(o, today)), today) : o)), [setS, today]);
   const go = useCallback((to: Screen) => { setTalking(false); setView(to); if (!BUSY.has(to)) setClock(dayKey()); }, []), say = useCallback((key: string, rate?: number) => play(line(L, key), rate), [L]);
-  useBack(() => go(screen === "cases" ? "settings" : "trail"), started && screen !== "trail" && !washed);
+  useOneTap(floor); useBack(() => go(screen === "cases" ? "settings" : "trail"), started && screen !== "trail" && !washed);
 
   const show = useCallback(() => { setDemo(openDay(samplePerson(L.code, clock, { rain: t("old_rain"), veg: t("fact_veg") }, line(L, "old_rain")), clock)); setView("trail"); }, [L, clock, t]);
   const ctx = useMemo<Context | null>(() => gear && s && { ...gear, s, up, today, t, L, go, say, talking, talk: () => setTalking(true), ...(demo ? { sample: {
