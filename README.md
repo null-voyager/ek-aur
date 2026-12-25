@@ -30,6 +30,10 @@ Ek Aur doesn't let that happen. **Your streak can't break until you've been hear
 
 Pain, illness and exhaustion always win, and the app never stores them.
 
+**Your forest.** Every workout grows a tree. Turn around on the trail and walk back through all of them: pines for the gym, round trees for home. Tap one to see that day again, one ring for every set.
+
+**No signal in the basement gym?** The app opens and runs the whole workout without internet. Only a real talk with Jugnu needs it.
+
 **Two tracks, one streak.** At a gym: machines and weights, about 45 minutes. At home: no equipment, about 15 minutes. You choose your days, and rest days never count against you.
 
 ## What Sarvam does

@@ -24,6 +24,7 @@ const SHRINK = 0.8, STEP = 0.1185;   // each stop further away is smaller, and c
 const FRONT = 0.1;                   // how far in front of you the tree is that you look at
 const HALF = { pine: 0.22, round: 0.34 }; // half the width of a tree, as a share of its height
 const CAMP = 0.29;                   // how far beside the trail the tent stands
+const FLAT = 0.52;                   // you look down on the ground at an angle, so a path running sideways looks about half as wide
 
 export const easeInOut = (x: number) => (x < 0.5 ? 4 * x * x * x : 1 - Math.pow(-2 * x + 2, 3) / 2);
 export const easeOut = (x: number) => 1 - Math.pow(1 - x, 3);
@@ -37,7 +38,7 @@ const ramp = (stops: [number, string][], v: number) => {
   return mix(stops.at(-1)![1], stops.at(-1)![1], 0);
 };
 const GROUND: [number, string][] = [[-1.2, "#50655a"], [0, "#475b4f"], [1.6, "#3f524c"], [3.2, "#3a4a4b"], [5.4, "#353f45"]];
-const PATH: [number, string][] = [[-1, "#d3c6aa"], [1, "#c9bd9f"], [3.4, "#a5a58d"], [5.4, "#737d74"]];
+const PATH: [number, string][] = [[-1, "#d3c6aa"], [1, "#c9bd9f"], [3.4, "#a5a58d"], [5.4, "#737d74"]], EARTH: [number, string][] = [[-1, "#b5a886"], [1, "#aca082"], [3.4, "#8e917c"], [5.4, "#6a746d"]];
 
 export class Scene {
   v: View = { p: 0, lift: 0, sky: 0.2, zoom: 1, mid: 0, pan: 0, dim: 0, flood: 0, planks: 0, camp: 0, wood: 0, pick: 0, grow: 1 };
@@ -74,8 +75,10 @@ export class Scene {
     const y0 = this.H * 0.742, far = y0 - (STEP / (1 - SHRINK)) * this.H;
     return dz < 0 ? y0 + this.H * (0.1322 * -dz + 0.062 * dz * dz) : far + (y0 - far) * this.s(dz);
   };
-  private X = (z: number, dz: number) => this.cx - Math.cos(Math.PI * z) * this.U * 0.158 * (dz < 0 ? 1 / (1 + 0.75 * dz * dz) : Math.pow(0.93, dz));
+  private X = (z: number, dz: number) => this.cx - ((Math.cos(Math.PI * z) - 0.05 * Math.cos(3 * Math.PI * z)) / 0.95) * this.U * 0.158 * (dz < 0 ? 1 / (1 + 0.75 * dz * dz) : Math.pow(0.93, dz));
   private wide = (dz: number) => 46 * (this.U / 390) * Math.pow(0.74, dz);
+  /** The middle of the trail, and one step to the side of it, measured on the ground at right angles to the way it runs. */
+  private way(z: number, dz: number) { const tx = this.X(z + 0.02, dz + 0.02) - this.X(z - 0.02, dz - 0.02), ty = (this.Y(dz + 0.02) - this.Y(dz - 0.02)) / FLAT, d = Math.hypot(tx, ty) || 1; return { x: this.X(z, dz), y: this.Y(dz), nx: -ty / d, ny: (tx / d) * FLAT }; }
   private side = (x: number) => (this.cx - x) * this.v.mid + this.v.pan * this.U;
   private eye() { return { x: this.X(this.v.p, 0), y: this.Y(0) }; }
   /** Where a point of the trail is on the screen right now. */
@@ -171,18 +174,19 @@ export class Scene {
     } c.globalAlpha = 1;
 
     // the trail
-    const pts: { x: number; y: number; w: number; dz: number; nx: number; ny: number }[] = [];
-    for (let dz = -2.9; dz <= 5.4; dz += dz < 2 ? 0.05 : 0.08) pts.push({ x: this.X(v.p + dz, dz), y: this.Y(dz), w: this.wide(dz), dz, nx: 0, ny: 0 });
-    pts.forEach((q, i) => { const a = pts[Math.max(0, i - 1)], b = pts[Math.min(pts.length - 1, i + 1)], d = Math.hypot(b.x - a.x, b.y - a.y) || 1; q.nx = -(b.y - a.y) / d; q.ny = (b.x - a.x) / d; });
-    const strip = (dy: number, f: number) => { c.beginPath(); pts.forEach((q, i) => c[i ? "lineTo" : "moveTo"](q.x + q.nx * q.w * f, q.y + q.ny * q.w * f + dy * this.s(q.dz))); for (let i = pts.length - 1; i >= 0; i--) { const q = pts[i]; c.lineTo(q.x - q.nx * q.w * f, q.y - q.ny * q.w * f + dy * this.s(q.dz)); } c.closePath(); };
+    const mids: { x: number; y: number; nx: number; ny: number; w: number; s: number }[] = []; for (let dz = -2.9; dz <= 5.4; dz += dz < 2 ? 0.05 : 0.08) mids.push({ ...this.way(v.p + dz, dz), w: this.wide(dz), s: this.s(dz) });
+    const strip = (dy: number, f: number) => {
+      const edge = (g: number) => mids.map(q => ({ x: q.x + q.nx * q.w * g, y: q.y + q.ny * q.w * g + dy * q.s })); c.beginPath();
+      for (const line of [edge(f), edge(-f).reverse()]) line.forEach((q, i) => { const n = line[i + 1]; if (!i || !n) c.lineTo(q.x, q.y); else c.quadraticCurveTo(q.x, q.y, (q.x + n.x) / 2, (q.y + n.y) / 2); }); c.closePath();
+    };
     const along = (col: (d: number) => string) => { const g = c.createLinearGradient(0, this.Y(-1), 0, this.Y(5.4)); for (const d of [-1, 0, 1, 2, 3, 4, 4.6, 5, 5.4]) g.addColorStop(Math.max(0, Math.min(1, (this.Y(-1) - this.Y(d)) / (this.Y(-1) - this.Y(5.4)))), col(d)); return g; };
     const seen = (d: number) => Math.max(0, Math.min(1, (5.3 - d) / 1.1));
     c.fillStyle = along(d => `rgba(30,38,35,${0.34 * seen(d)})`); strip(5 * k, 0.53); c.fill();
-    c.fillStyle = along(d => ramp(PATH, d).replace("rgb(", "rgba(").replace(")", `,${seen(d)})`)); strip(0, 0.5); c.fill();
-    // small things beside the trail
-    for (let i = Math.floor((v.p - 2.4) / 0.17); i < (v.p + 4.4) / 0.17; i++) { const zz = i * 0.17, dz = zz - v.p, s = this.s(dz) * k, side = rnd(i) > 0.5 ? 1 : -1, x = this.X(zz, dz) + side * (this.wide(dz) * 0.5 + (10 + rnd(i + 5) * 40) * s), y = this.Y(dz) + 4 * s;
+    for (const [tone, f] of [[EARTH, 0.5], [PATH, 0.45]] as const) { c.fillStyle = along(d => ramp(tone, d).replace("rgb(", "rgba(").replace(")", `,${seen(d)})`)); strip(0, f); c.fill(); }
+    // small things beside the trail. The names of the stops are on the inside of the bends, so nothing grows there
+    for (let i = Math.floor((v.p - 2.4) / 0.17); i < (v.p + 4.4) / 0.17; i++) { const zz = i * 0.17, dz = zz - v.p, s = this.s(dz) * k, q = this.way(zz, dz), bend = Math.round(zz), out = (zz - bend > -0.36 && zz - bend < 0.26 ? (bend % 2 ? 1 : -1) : rnd(i) > 0.5 ? 1 : -1) * (this.wide(dz) * 0.5 + (12 + rnd(i + 5) * 40) * s), x = q.x + q.nx * out, y = q.y + q.ny * out, dry = this.dry(x, y, 16 * k); if (dry <= 0) continue; c.globalAlpha = dry;
       if (rnd(i + 11) < 0.22) { c.fillStyle = ramp([[0, "#7a8478"], [4, "#4f5b58"]], dz); c.beginPath(); c.ellipse(x, y, (4 + 4 * rnd(i + 2)) * s, 3.4 * s, 0, 0, 7); c.fill(); continue; }
-      c.strokeStyle = ramp([[-1, "#6b7f66"], [1, "#566a58"], [4, "#44534f"]], dz); c.lineWidth = 1.7 * s; c.lineCap = "round"; c.beginPath(); for (const a of [-0.5, 0, 0.45]) { const b = a + Math.sin(t * 1.1 + i) * 0.07; c.moveTo(x + a * 5 * s, y); c.quadraticCurveTo(x + a * 7 * s, y - 6 * s, x + b * 17 * s, y - (10 + 5 * rnd(i + 8)) * s); } c.stroke(); }
+      c.strokeStyle = ramp([[-1, "#6b7f66"], [1, "#566a58"], [4, "#44534f"]], dz); c.lineWidth = 1.7 * s; c.lineCap = "round"; c.beginPath(); for (const a of [-0.5, 0, 0.45]) { const b = a + Math.sin(t * 1.1 + i) * 0.07; c.moveTo(x + a * 5 * s, y); c.quadraticCurveTo(x + a * 7 * s, y - 6 * s, x + b * 17 * s, y - (10 + 5 * rnd(i + 8)) * s); } c.stroke(); } c.globalAlpha = 1;
 
     if (v.flood > 0.002) this.river(t, L, R);
     if (v.camp > 0.01) this.tent(t);
@@ -193,8 +197,8 @@ export class Scene {
     const each = 0.36, rows = Math.max(1, Math.ceil(((R - L) / 2 - U * 0.4) / (U * 0.3)));
     if (v.wood < 1) for (let i = Math.floor((v.p + 5.3) / each); i >= Math.floor((v.p - 2.6) / each); i--) for (let j = 0; j < rows; j++) {
       const dz = i * each - v.p, s = this.s(dz) * k, id = i * 17 + j * 5, x = cx + ((i + j) % 2 ? 1 : -1) * U * (0.43 + j * 0.3 + rnd(id) * 0.2) * Math.pow(0.97, Math.max(0, dz)); if (x < L - 60 || x > R + 60) continue;
-      const h = (100 + 66 * rnd(id + 1)) * s, y = this.Y(dz) + (6 + 20 * rnd(id + 2)) * s, kind = rnd(id + 4) < 0.3 ? "round" : "pine", look = Math.floor(rnd(id + 6) * 4), sway = Math.sin(t * 0.55 + id) * 0.014, f = fog(dz, 0.6);
-      list.push({ dz, draw: () => { c.globalAlpha = there(dz) * (1 - v.wood); shade(x, y, h, 0.2); stand(c, dpr, kind, look, "night", x, y, h, sway, 1, flip); if (f > 0.03) stand(c, dpr, kind, look, "mist", x, y, h, sway, f, flip); } });
+      const h = (100 + 66 * rnd(id + 1)) * s, y = this.Y(dz) + (6 + 20 * rnd(id + 2)) * s, kind = rnd(id + 4) < 0.3 ? "round" : "pine", look = Math.floor(rnd(id + 6) * 4), sway = Math.sin(t * 0.55 + id) * 0.014, f = fog(dz, 0.6), dry = this.dry(x, y, 12 * k); if (dry <= 0) continue;
+      list.push({ dz, draw: () => { c.globalAlpha = there(dz) * (1 - v.wood) * dry; shade(x, y, h, 0.2); stand(c, dpr, kind, look, "night", x, y, h, sway, 1, flip); if (f > 0.03) stand(c, dpr, kind, look, "mist", x, y, h, sway, f, flip); } });
     }
     if (v.wood > 0) for (let j = 0; j < this.mine.length; j++) {
       const dz = this.away(j); if (dz < -0.2) continue; if (dz > 5.4) break;
@@ -219,23 +223,28 @@ export class Scene {
     const { c, W, H, cx } = this, r = Math.max(W, H) * 0.62, g = c.createRadialGradient(cx, H * 0.4, 0, cx, H * 0.4, r); g.addColorStop(0, "#364247"); g.addColorStop(0.55, "#2f393e"); g.addColorStop(1, "#293136"); c.globalAlpha = a; c.fillStyle = g; c.fillRect(0, 0, W, H); c.globalAlpha = 1;
   }
 
+  /** The near and the far shore of the river, on the trail. */
+  private shores(flood: number) { const mid = (RIVER[0] + RIVER[1]) / 2, half = ((RIVER[1] - RIVER[0]) / 2) * flood; return [this.Y(mid - half - this.v.p), this.Y(mid + half - this.v.p)]; }
+  private bank(x: number, y: number, ph: number, flood: number) { const k = this.U / 390, q = x - this.cx; return y + q * 0.045 + (Math.sin(q / (74 * k) + ph) * 9 + Math.sin(q / (31 * k) + ph * 3) * 3) * k * flood; }
+  /** Nothing grows in the river or right beside it. 1 on dry land, and where the water comes it goes to 0. */
+  private dry(x: number, y: number, pad: number) { const { flood } = this.v; if (flood < 0.002) return 1; const [a, b] = this.shores(1); return y > this.bank(x, b, 1.3, 1) - pad && y < this.bank(x, a, 0.2, 1) + pad ? 1 - flood : 1; }
   private river(t: number, L: number, R: number) {
-    const { c, cx, v } = this, k = this.U / 390, mid = (RIVER[0] + RIVER[1]) / 2, half = ((RIVER[1] - RIVER[0]) / 2) * v.flood, a = this.Y(mid - half - v.p), b = this.Y(mid + half - v.p);
-    const edge = (x: number, y: number, ph: number) => y + (x - cx) * 0.045 + (Math.sin((x - cx) / (74 * k) + ph) * 9 + Math.sin((x - cx) / (31 * k) + ph * 3) * 3) * k * v.flood;
+    const { c, v } = this, k = this.U / 390, [a, b] = this.shores(v.flood), edge = (x: number, y: number, ph: number) => this.bank(x, y, ph, v.flood);
     const shape = (pad: number) => { c.beginPath(); for (let x = L; x <= R + 10; x += 10) c[x === L ? "moveTo" : "lineTo"](x, edge(x, b, 1.3) - pad); for (let x = R + 10; x >= L - 10; x -= 10) c.lineTo(x, edge(x, a, 0.2) + pad); c.closePath(); };
     c.fillStyle = "#2b3735"; shape(6 * k * v.flood); c.fill();
     const g = c.createLinearGradient(0, b, 0, a); g.addColorStop(0, "#3b5360"); g.addColorStop(1, "#334955"); c.fillStyle = g; shape(0); c.fill(); c.save(); shape(0); c.clip();
-    c.lineCap = "round"; for (let i = 0; i < 15; i++) { const f = (i + 0.5) / 15, y = b + (a - b) * f, sp = 26 + 34 * rnd(i), len = (46 + 90 * rnd(i + 4)) * k, span = R - L + 260, x = L - 130 + ((rnd(i + 9) * span + t * sp) % span); c.strokeStyle = `rgba(127,187,179,${0.14 + 0.2 * rnd(i + 2)})`; c.lineWidth = (1.4 + 1.6 * f) * k;
-      c.beginPath(); for (let q = 0; q <= 8; q++) { const X = x + (q / 8) * len; c[q ? "lineTo" : "moveTo"](X, edge(X, y, 0.7) + Math.sin(q * 0.9 + t * 1.6 + i) * 2.2 * k); } c.stroke(); } c.restore();
+    for (const [y, ph, up] of [[b, 1.3, 7], [a, 0.2, -7]]) { c.strokeStyle = "rgba(127,187,179,.2)"; c.lineWidth = 2 * k; c.beginPath(); for (let x = L; x <= R + 10; x += 10) c[x === L ? "moveTo" : "lineTo"](x, edge(x, y, ph) + (up + Math.sin(x / (23 * k) + t * 0.9) * 1.6) * k * v.flood); c.stroke(); } // the water touches both banks
+    c.lineCap = "round"; for (let i = 0; i < 15; i++) { const f = (i + 0.5) / 15, y = b + (a - b) * f, sp = 26 + 34 * rnd(i), len = (46 + 90 * rnd(i + 4)) * k, span = R - L + 260, x = L - 130 + (((i * 0.618) % 1) * span + t * sp) % span; c.strokeStyle = `rgba(127,187,179,${0.14 + 0.2 * rnd(i + 2)})`; c.lineWidth = (1.4 + 1.6 * f) * k;
+      const at = (q: number) => { const X = x + (q / 8) * len; return [X, edge(X, y, 0.7) + Math.sin(q * 0.9 + t * 1.6 + i) * 2.2 * k]; }; c.beginPath(); for (let q = 0; q < 8; q++) { const [x1, y1] = at(q), [x2, y2] = at(q + 1); if (q) c.quadraticCurveTo(x1, y1, (x1 + x2) / 2, (y1 + y2) / 2); else c.moveTo(x1, y1); } c.stroke(); } c.restore();
     const n = v.planks; if (n <= 0) return;
     const seen = Math.min(PLANKS, Math.ceil(n)), box = (i: number) => { const q = this.span(i), next = this.span(i + 1); return { ...q, w: this.wide(q.dz) * 1.34, gap: q.y - next.y }; };
-    for (const pass of [0, 1]) for (let i = seen - 1; i >= 0; i--) { // shadows on the water first, then wood
+    for (const pass of [0, 1]) { c.save(); if (!pass) { shape(0); c.clip(); } for (let i = seen - 1; i >= 0; i--) { // shadows first, only on the water, then wood
       const q = box(i), f = Math.min(1, n - i), drop = pass ? (1 - easeOut(f)) * -46 * q.s : 9 * q.s, odd = (rnd(i) - 0.5) * 5 * q.s;
       c.save(); c.globalAlpha = Math.min(1, f * 1.6); c.translate(q.x + (pass ? 0 : 5 * q.s), q.y + drop); c.rotate(q.tilt * 0.5);
       if (pass) { c.fillStyle = "#7f6b49"; c.beginPath(); c.roundRect(-q.w / 2 + odd, -q.gap * 0.32, q.w, q.gap * 0.92, q.gap * 0.2); c.fill(); }
       c.fillStyle = pass ? mix("#ab9267", "#d2ba8b", rnd(i + 60)) : "rgba(24,32,36,.34)"; c.beginPath(); c.roundRect(-q.w / 2 + odd, -q.gap * 0.42, q.w, q.gap * (pass ? 0.8 : 1.1), q.gap * 0.2); c.fill();
       if (pass) { c.fillStyle = "rgba(70,58,38,.55)"; for (const e of [-0.4, 0.4]) { c.beginPath(); c.arc(q.w * e + odd, -q.gap * 0.02, Math.max(0.8, 1.3 * q.s * this.v.zoom * 0.6), 0, 7); c.fill(); } } c.restore();
-    }
+    } c.restore(); }
   }
 
   private tent(t: number) {

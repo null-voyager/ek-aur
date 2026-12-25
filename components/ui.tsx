@@ -7,6 +7,7 @@ import type { Place } from "@/lib/moves";
 import { webCode, type Key, type T } from "@/lib/i18n";
 import { onBack } from "@/lib/back";
 import { LANGS, type Language } from "@/lib/langs";
+import { curl } from "@/lib/scripts";
 import type { Scene } from "@/lib/scene";
 import type { Firefly } from "@/lib/firefly";
 
@@ -155,12 +156,12 @@ export function DayPicker({ value, onChange }: { value: number[]; onChange: (d: 
 }
 
 /** What someone said, whichever way their language runs. */
-export const Quote = ({ children }: { children: string }) => <>“<bdi>{children}</bdi>”</>;
+export const Quote = ({ children }: { children: string }) => <>“<bdi>{curl(children)}</bdi>”</>;
 
 /** What Jugnu keeps in mind about you. A tap forgets it. */
 export function Facts({ list }: { list: Fact[] }) {
   const { up, t } = useApp();
-  return <>{list.map(f => <span className="fact" key={f.en}><bdi>{f.text}</bdi><button aria-label={`${t("forget")}: ${f.text}`} onClick={() => up(o => ({ ...o, facts: o.facts.filter(x => x.en !== f.en) }))}><Icon n="close" size={16} /></button></span>)}</>;
+  return <>{list.map(f => <span className="fact" key={f.en}><bdi>{curl(f.text)}</bdi><button aria-label={`${t("forget")}: ${f.text}`} onClick={() => up(o => ({ ...o, facts: o.facts.filter(x => x.en !== f.en) }))}><Icon n="close" size={16} /></button></span>)}</>;
 }
 
 export function LangList({ value, onPick }: { value: string; onPick: (code: string) => void }) {

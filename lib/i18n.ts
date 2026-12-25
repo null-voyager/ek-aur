@@ -3,7 +3,7 @@ import { weekday, toDate } from "./dates";
 import { getFood } from "./foods";
 import { getMove, type Muscle } from "./moves";
 import { LANGS } from "./langs";
-import { plainDate } from "./scripts";
+import { curl, plainDate } from "./scripts";
 
 export type Key = keyof typeof en;
 export type Dict = Partial<Record<string, string>>;
@@ -23,11 +23,11 @@ export const webCode = (code: string) => (code === "od-IN" ? "or-IN" : code);
 
 export function makeT(dict: Dict, code: string) {
   const jugnu = LANGS.find(l => l.code === code)?.jugnu ?? "Jugnu";
-  const t = (k: Key, v: Record<string, string | number> = {}) => (dict[k] || en[k]).replace(/\{(\w+)\}/g, (_, x: string) => String(x === "jugnu" ? jugnu : x === "sarvam" ? "Sarvam AI" : v[x] ?? ""));
+  const t = (k: Key, v: Record<string, string | number> = {}) => curl(dict[k] || en[k]).replace(/\{(\w+)\}/g, (_, x: string) => String(x === "jugnu" ? jugnu : x === "sarvam" ? "Sarvam AI" : v[x] ?? ""));
   return Object.assign(t, {
-    move: (id: string) => dict[`m_${id}`] || getMove(id)?.name || id,
-    cue: (id: string) => dict[`c_${id}`] || (dict === en || !dict.hello ? getMove(id)?.cue : "") || "",
-    food: (id: string) => dict[`f_${id}`] || getFood(id)?.name || id,
+    move: (id: string) => curl(dict[`m_${id}`] || getMove(id)?.name || id),
+    cue: (id: string) => curl(dict[`c_${id}`] || (dict === en || !dict.hello ? getMove(id)?.cue : "") || ""),
+    food: (id: string) => curl(dict[`f_${id}`] || getFood(id)?.name || id),
     day: (k: string) => t(`wd${weekday(k)}` as Key),
     muscle: (m: Muscle) => t(`mu_${m}` as Key),
     /** The day and the month. Give it today as well, and a date from another year says which one. */

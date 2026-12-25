@@ -37,6 +37,6 @@ export function Speak({ onSaid, busy, berry, hint, typing: startTyping = false }
         : <button key="mic" type="button" className="round" aria-label={hint} disabled={busy} onClick={() => { setTyping(false); void tap(); }}><Icon n="mic" size={26} /></button>}
     </form> : <div className="micro"><span /><button ref={mic} className={`mic ${on ? "on" : ""} ${berry ? "berry" : ""}`} disabled={busy} aria-pressed={on} aria-label={hint} onClick={() => void tap()}><Icon n="mic" size={34} /></button>
       <button className="bare" aria-label={t("type_here")} onClick={() => { asked.current = true; setTyping(true); }}><Icon n="type" /></button></div>}
-    <p className="sub ctr" style={{ marginTop: 10, minHeight: 25, fontSize: 16 }} role="status">{note ? t(note) : on ? t("listening") : typing ? "" : hint}</p>
+    <p className="sub ctr" style={{ marginTop: 10, minHeight: 25 }} role="status">{note ? t(note) : on ? t("listening") : typing ? "" : hint}</p>
   </div>;
 }

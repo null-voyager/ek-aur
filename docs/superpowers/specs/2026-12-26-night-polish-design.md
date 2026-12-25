@@ -35,6 +35,49 @@ The trail is what's ahead of you. **The forest is the same trail when you turn a
 
 The rings of a workout are drawn like the inside of a tree: one ring for every set, and the gold one is the "one more".
 
+## Choices made while you slept
+
+Each of these can be turned around in a few minutes. Just say so.
+
+**The day and the streak**
+
+- A day ends at three in the morning, so a workout that ends after midnight still counts for the evening it began.
+- Changing your training days counts from today. The past stays as it was.
+- A workout that was finished but never closed is kept.
+- "One more" goes to an exercise that still has room to grow, so no number grows for ever.
+
+**Before something is gone for good**
+
+- Starting again from 0, stopping a workout early and erasing everything ask for a second tap on the same spot. Nothing else ever asks "are you sure?".
+- A quick second tap never presses the button that has just appeared.
+
+**During a set**
+
+- There are five seconds to get into position. A tap on the rings starts at once.
+- In a plank the coach says ten, twenty, thirty, up to sixty.
+- The screen stays awake, and the choice of sound or silence is remembered.
+- The phone can lie on its side: rings on the left, words and buttons on the right.
+
+**Jugnu**
+
+- It knows which day it is, your training days and what you did last time. All of that is counted by us, because the model got it wrong when we let it count.
+- On rest days and after the workout it talks about resting, and makes a trail only when you ask for one.
+- "At home today, only ten minutes" changes the place and the time together.
+
+**When something doesn't work**
+
+- No signal: the app opens, a whole workout runs, and the coach's voice in Hindi and English is there, in other languages the lines it has said before. Jugnu has a few answers of its own.
+- Our server or Sarvam is slow: we stop waiting after 25 seconds. A typed or tapped excuse is then judged by our own rules.
+- The court's scene can't be written: you win, unless it was only rain, because our own lines know that case.
+- Damaged data is repaired. What can't be repaired is left out, and the streak is kept.
+
+**The look**
+
+- Seven text sizes instead of seventeen, and one step of grey lighter for small words, because some were hard to read over the woods.
+- Our own letters for all 23 languages. Before this, ten scripts were drawn with whatever the phone had. The first screen loads 77 KB of letters.
+- Settings are behind the day name at the top left. "Growing back" shows which muscles are ready.
+- On short phones the finish shows one food instead of three, so the new tree has room.
+
 ## Approaches we considered for the forest
 
 | Approach | Good | Not good | |

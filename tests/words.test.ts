@@ -1,5 +1,5 @@
 import test from "node:test"; import assert from "node:assert/strict"; import { readFileSync, readdirSync } from "node:fs";
-import { FOODS } from "../lib/foods.ts"; import { LANGS } from "../lib/langs.ts"; import { MOVES } from "../lib/moves.ts"; import { digits, holes, ownScript, plainDate } from "../lib/scripts.ts";
+import { FOODS } from "../lib/foods.ts"; import { LANGS } from "../lib/langs.ts"; import { MOVES } from "../lib/moves.ts"; import { curl, digits, holes, ownScript, plainDate } from "../lib/scripts.ts";
 
 const dir = new URL("../lib/i18n/", import.meta.url), read = (two: string): Record<string, string> => JSON.parse(readFileSync(new URL(`${two}.json`, dir), "utf8")), en = read("en");
 const all = { ...en, ...Object.fromEntries(MOVES.flatMap(m => [[`m_${m.id}`, m.name], [`c_${m.id}`, m.cue]])), ...Object.fromEntries(FOODS.map(f => [`f_${f.id}`, f.name])) };
@@ -36,3 +36,8 @@ test("the list of languages needs only its own tiny letters, not every script", 
   const small = [...new Set(faces("Names").map(f => f.file))].reduce((n, f) => n + readFileSync(new URL(f.replace("./", "../app/"), import.meta.url)).length, 0); assert.ok(small > 0 && small < 80_000, `${small} bytes`);
 });
 test("a letter or a sentence mark belongs to one file, so nobody downloads two scripts", () => { for (const c of [0x964, 0x965, ..."हिবাதతગಕമਪଓᱥꯃ"].map(x => (typeof x === "string" ? x.codePointAt(0)! : x))) assert.equal(faces("Anek").filter(f => f.has(c)).length, 1, `U+${c.toString(16)}`); });
+
+test("quotes and apostrophes look like print, in every language", () => {
+  assert.equal(curl("that's 23 workouts, isn't it"), "that’s 23 workouts, isn’t it"); assert.equal(curl("ਰਾਹ 'ਤੇ ਵਾਪਸ"), "ਰਾਹ ’ਤੇ ਵਾਪਸ"); assert.equal(curl("बरखा भ' रहल"), "बरखा भ’ रहल");
+  assert.equal(curl(`Say 'I'm tired' or "one more"`), "Say ‘I’m tired’ or “one more”"); assert.equal(curl("already ‘fine’ and “good”"), "already ‘fine’ and “good”");
+});

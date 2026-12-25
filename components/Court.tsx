@@ -5,6 +5,7 @@ import { oldExcuses } from "@/lib/court";
 import type { Key } from "@/lib/i18n";
 import { makeDay } from "@/lib/plan";
 import { PLANKS } from "@/lib/scene";
+import { curl } from "@/lib/scripts";
 import { openCase, settle, type Case } from "@/lib/state";
 import { hush, knock, outline, play, speaking, wake } from "@/lib/voice";
 import { Speak } from "./Speak";
@@ -61,7 +62,7 @@ export function Court() {
   useEffect(() => { if (step !== "bridge" && step !== "across") return; return fly.sit(() => { const p = scene.plank(step === "across" ? PLANKS + 3 : scene.v.planks); return { x: p.x, y: p.y - 34 * p.s }; }); }, [step, fly, scene]);
 
   if (step === "bridge" || step === "across") return <div className="col shade">
-    <div className="ctr" style={{ marginTop: "2vh" }}>{step === "bridge" ? <><p className="big tick" key={n} role="timer" style={{ fontSize: 96 }}>{n}</p><p className="sub">{paused ? t("paused") : t("bridge")}</p></> : <><p className="logo">{t("crossed")}</p><p className="sub">{t("still", { n: streak })}</p></>}</div>
+    <div className="ctr" style={{ marginTop: "2vh" }}>{step === "bridge" ? <><p className="big tick" key={n} role="timer">{n}</p><p className="sub">{paused ? t("paused") : t("bridge")}</p></> : <><p className="logo">{t("crossed")}</p><p className="sub">{t("still", { n: streak })}</p></>}</div>
     <div className="gap" />
     {step === "bridge" ? <div className="row"><button className="btn quiet" onClick={() => hurry.current?.()}>{t("done")}</button><button className="round" aria-label={t(paused ? "keep_going" : "paused")} onClick={() => { held.current = !held.current; setPaused(held.current); }}><Icon n={paused ? "play" : "pause"} size={26} /></button></div>
       : <div className="row"><button className="btn" onClick={() => { scene.start = 2; go("trail"); }}>{t("walk_on")}</button></div>}
@@ -82,10 +83,10 @@ export function Court() {
       {step === "think" && <div className="mid" style={{ minHeight: 260 }}><Seat size={1.6} /><p className="reply sub" style={{ marginTop: 40 }}>{t("thinking")}</p></div>}
       {step === "scene" && h && <div className="scroll" ref={roll} aria-live="polite">
         {!h.health && h.heard && <div className={`line ${shown > 0 ? "old" : ""}`}><small>{t("you")}</small><p><Quote>{h.heard}</Quote></p></div>}
-        {h.lines.slice(0, shown).map((l, i) => <div key={l.who} className={`line ${l.who} ${i < shown - 1 ? "old" : ""}`}><small>{who[l.who]}{l.who === "jugnu" && i === shown - 1 && <Seat size={0.8} className="beside" />}</small><p>{l.text}</p>{l.who === "other" && again && <Tape c={again} />}</div>)}
+        {h.lines.slice(0, shown).map((l, i) => <div key={l.who} className={`line ${l.who} ${i < shown - 1 ? "old" : ""}`}><small>{who[l.who]}{l.who === "jugnu" && i === shown - 1 && <Seat size={0.8} className="beside" />}</small><p>{curl(l.text)}</p>{l.who === "other" && again && <Tape c={again} />}</div>)}
       </div>}
       {step === "verdict" && h && judge && <>
-        <div className="scroll"><div className="line judge"><small>{who.judge}</small><p>{judge.text}</p></div>
+        <div className="scroll"><div className="line judge"><small>{who.judge}</small><p>{curl(judge.text)}</p></div>
           {h.verdict === "dismissed" ? <p className="cue">{t("still", { n: streak })}{h.health && <><br /><small className="sub">{t("see_doctor")}</small></>}</p> : <p className="cue">{t(early ? "deal_short" : "deal_squats")}</p>}</div>
         {h.verdict === "dismissed" ? <div className="row"><button className="btn" onClick={() => void leave("dismissed")}>{t("thanks")}</button></div>
           : <div><div className="row"><button className="btn" onClick={takeDeal}>{t("take_deal")}</button></div>

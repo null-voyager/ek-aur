@@ -17,3 +17,5 @@ export function cut(s: string, n: number): string {
   if (s.length <= n) return s; const end = Math.max(0, ...[...s.matchAll(/[.!?।॥۔؟᱾꯫]["”’]?(?=\s)/g)].map(m => m.index + m[0].length).filter(i => i <= n)); if (end > n / 3) return s.slice(0, end);
   const part = s.slice(0, n), space = part.lastIndexOf(" "); return `${part.slice(0, space > 0 ? space : n - 1).replace(/[\s,;:]+$/, "")}…`;
 }
+/** Straight quotes and apostrophes, the way a printer would set them. Only for the screen: a voice reads the plain ones. */
+export const curl = (s: string) => s.replace(/"([^"]*)"/g, "“$1”").replace(/(^|[\s(“])'(?=[A-Za-z](?:[^']|'(?=[A-Za-z]))*'(?![A-Za-z]))/g, "$1‘").replace(/'/g, "’");

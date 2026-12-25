@@ -17,12 +17,15 @@ A walk through quiet woods in the evening. Warm, slow and a little bit magic. Th
 | Today's workout | A trail |
 | An exercise | A stop on the trail |
 | A rep | A ring in a tree |
-| A workout you finished | A tree in your forest |
+| A workout you finished | A tree in your forest. Pines for the gym, round trees for home |
+| Everything you've done so far | The same trail when you turn around |
 | A muscle that is resting | Leaves growing back |
 | A rest day | A camp |
 | A missed day | A river over the trail |
 | Making up for it | A bridge, one plank per squat |
 | Your buddy | A firefly |
+
+**The trail lies on the ground.** Its width is measured there, so it looks narrower where it runs sideways and its bends stay round. It has a darker edge of earth. Grass and stones stand beside it, never on it, and never behind the names of the stops. Nothing stands in the river.
 
 ## Colour
 
@@ -30,52 +33,67 @@ Built on the Everforest palette. Evening colours: low contrast for the scene, hi
 
 | Name | Hex | Used for |
 |---|---|---|
-| Night | `#232a2e` | Behind everything, sheets |
+| Night | `#232a2e` | Behind everything |
 | Dusk | `#2d353b` | Sky, text on bright buttons |
-| Pine | `#343f44` | Cards |
 | Moss | `#425047` | The ground |
 | Leaf | `#a7c080` | Go. The main button, the current stop, reps |
 | Moonlight | `#dbbc7f` | One more. Jugnu. Nothing else is gold |
 | Paper | `#e6dcc3` | Words that matter |
 | Bark | `#d3c6aa` | The trail, other words |
-| Mist | `#a3ad9f` | Small words |
+| Mist | `#b1bbad` | Small words |
 | River | `#7fbbb3` | Water, rest |
-| Berry | `#e67e80` | Adalat. Nowhere else |
+| Berry | `#e67e80` | Adalat, and the second tap before something is gone for good |
 
-Gold is rare on purpose. If two things on a screen are gold, one of them is wrong.
+Things you can touch come closer to the light in four steps: sheet `#2f383d`, card `#3b464b`, chip `#414c51`, quiet button `#4a565a`.
+
+- **Gold is rare on purpose.** If two things on a screen are gold, one of them is wrong.
+- **Every word stands out from what is behind it,** at least 4.5 to 1. That includes words over the woods, in every language.
 
 ## Type
 
 - **Figtree** for Latin letters and all numbers. Friendly, clear from far away.
 - **Anek** for Indian scripts. It's one family drawn for ten scripts, so Tamil and Hindi look like the same app.
 - **Noto** for Urdu, Kashmiri, Santali and Manipuri.
-- Sizes: 15, 17, 21, 28, 40, and one huge number per screen.
-- Sentence case everywhere. No capitals for labels.
+- We bring our own letters for all 23 languages, so the app looks the same on every phone. Each file holds one script and loads only when it's needed. The list of languages has tiny files with only the letters of the names.
+- Seven sizes: 15, 17, 19, 21, 24, 30, 40, and one huge number per screen.
+- Sentence case everywhere. No capitals for labels. Quotes and apostrophes are curly, in every language.
 
 ## Shape and space
 
-- Round, but not perfect. Rings and hills are drawn by hand-like curves. Buttons are full pills, cards have 28px corners.
-- Touch targets are at least 52px. In a gym your hands are sweaty.
+- Round, but not perfect. Rings and hills are drawn by hand-like curves. Buttons are full pills, cards have 28px corners, small cards 22px, sheets 34px.
+- What you tap during a workout is 52px or more on most phones, and nothing is ever smaller than 44px. In a gym your hands are sweaty.
 - 24px from the edge of the screen. If it feels too empty, it's right.
+- Every screen works from 320 × 568 up. On its side, a set has the rings on the left and the words and buttons on the right. While you type, only what you need stays.
+
+## Touch
+
+- **One tap is one tap.** A quick second one never presses the button that has just appeared.
+- **What can't be taken back asks for a second tap,** on the same spot, in berry: erasing everything, starting again from 0, stopping early.
+- **Everything else can be undone** or done again, so it never asks.
+- Everything you can say can also be tapped.
+- Back closes one thing at a time: the sheet, then the page, then the app.
 
 ## Motion
 
 - You don't change pages, you walk. The trail stays behind every screen, and the view moves along it.
-- Jugnu leads. It flies to whatever is next, and it draws each ring by flying around it.
-- Walking takes 1.6s, a ring 0.45s, a sheet 0.4s. Everything eases out.
-- With reduced motion on, things fade in place.
+- Jugnu leads. It flies to whatever is next, and it draws each ring by flying around it. When a sheet is open, that's where it sits.
+- Walking to the next stop takes 1.7s, a sheet 0.5s. A ring takes as long as the rep, 2.6s. Everything eases out.
+- With reduced motion on, things are simply there.
 
 ## Voice
 
 | | Write | Don't write |
 |---|---|---|
 | Start | Start | Begin your workout journey |
-| Good set | Eleven. One more than Tuesday. | Crushed it! |
-| Missed day | The trail washed out. | You broke your streak. |
-| Illness | Case dismissed. Rest well. | Get well soon so you can get back on track! |
+| Good set | One more than last time | Crushed it! |
+| Missed day | The trail washed out | You broke your streak |
+| Illness | Case dismissed. Go and rest | Get well soon so you can get back on track! |
+| Something broke | Something went wrong. Your streak is safe | Error 500 |
 
 Jugnu talks like a friend who trains with you: warm, short, a little cheeky. It teases excuses and never people.
 
 ## Never
 
-People drawn as figures, mascots with faces, pixel art, trophies, confetti, red warning badges, guilt, jokes about bodies.
+People drawn as figures, mascots with faces, pixel art, trophies, confetti, warning badges, guilt, jokes about bodies.
+
+`tests/look.test.ts` checks the sizes, the gold, the berry and the tap targets, so they can't slip by accident.

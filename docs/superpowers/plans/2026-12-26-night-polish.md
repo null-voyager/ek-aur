@@ -26,53 +26,74 @@
 
 ## Task 1: the bugs, each one proven first
 
-- [ ] "Done" at the last rep writes the set down twice
-- [ ] "Thank you" tapped twice in court writes two cases
-- [ ] A rest day that becomes a training day shows "0 minutes" and no trail
-- [ ] A training day added in settings is held against you for the past
-- [ ] An old tab writes over newer data
-- [ ] Midnight in the middle of a workout ends the workout
-- [ ] The coach talks over Jugnu and into the microphone
-- [ ] The microphone tapped twice records, and pays, twice
-- [ ] The screen falls asleep after switching apps
-- [ ] "Undo" on a rest day leaves a trail behind
-- [ ] Everything done but not finished: "Keep going" adds a set
-- [ ] "Not today" on a day off opens a court case
-- [ ] A swap can use a muscle that is sore
-- [ ] The same exercise can stand on a trail twice
-- [ ] Many sore muscles and little time give an empty trail
-- [ ] Half of a deal done at midnight is not written down
-- [ ] The forest stops growing at 400 trees
-- [ ] Damaged data leaves an empty screen forever
+- [x] "Done" at the last rep writes the set down twice
+- [x] "Thank you" tapped twice in court writes two cases
+- [x] A rest day that becomes a training day shows "0 minutes" and no trail
+- [x] A training day added in settings is held against you for the past
+- [x] An old tab writes over newer data
+- [x] Midnight in the middle of a workout ends the workout
+- [x] The coach talks over Jugnu and into the microphone
+- [x] The microphone tapped twice records, and pays, twice
+- [x] The screen falls asleep after switching apps
+- [x] "Undo" on a rest day leaves a trail behind
+- [x] Everything done but not finished: "Keep going" adds a set
+- [x] "Not today" on a day off opens a court case
+- [x] A swap can use a muscle that is sore
+- [x] The same exercise can stand on a trail twice
+- [x] Many sore muscles and little time give an empty trail
+- [x] Half of a deal done at midnight is not written down
+- [x] The forest stops growing at 400 trees
+- [x] Damaged data leaves an empty screen forever
 
 ## Task 2: trees and the forest
 
-- [ ] `lib/trees.ts`: `stand(c, kind, look, tone, x, y, h, sway, alpha)`, drawn once and kept in three sizes
-- [ ] The side trees and the new tree use it on every screen
-- [ ] `lib/grove.ts` with tests: `treeOf(log)`, `ringsOf(log)`, `summary(log)`
-- [ ] The forest page: pull to walk, tap a tree, keys, wheel, Jugnu leads
-- [ ] The workout sheet: rings, sets, weights
+- [x] `lib/trees.ts`: `stand(c, kind, look, tone, x, y, h, sway, alpha)`, drawn once and kept in three sizes
+- [x] The side trees and the new tree use it on every screen
+- [x] `lib/grove.ts` with tests: `treeOf(log)`, `ringsOf(log)`, `summary(log)`
+- [x] The forest page: pull to walk, tap a tree, keys, wheel, Jugnu leads
+- [x] The workout sheet: rings, sets, weights
 
 ## Task 3: pages
 
-- [ ] Settings, Your cases, Growing back on rest days and in "Change today"
-- [ ] `error.tsx`, `global-error.tsx`, `not-found.tsx`
+- [x] Settings, Your cases, Growing back on rest days and in "Change today"
+- [x] `error.tsx`, `global-error.tsx`, `not-found.tsx`
 
 ## Task 4: polish
 
-- [ ] Five seconds to get into position, and a tap to start at once
-- [ ] Sound choice is remembered
-- [ ] The new tree stands beside the trail, not on it
-- [ ] The first time, Jugnu tells you what it's for
-- [ ] Every screen looked at on small and big phones, a tablet and a laptop
+- [x] Five seconds to get into position, and a tap to start at once
+- [x] Sound choice is remembered
+- [x] The new tree stands beside the trail, not on it
+- [x] The first time, Jugnu tells you what it's for
+- [x] Every screen looked at on small and big phones, a tablet and a laptop
 
 ## Task 5: no internet, less battery
 
-- [ ] The app opens and works offline
-- [ ] The woods draw fewer pictures when nothing moves
+- [x] The app opens and works offline
+- [x] The woods draw fewer pictures when nothing moves
 
 ## Task 6: words, tests, docs
 
-- [ ] New words in 22 languages, one batch
-- [ ] Walk-throughs of every flow, layout check for every screen, language and size
+- [x] New words in 22 languages, one batch
+- [x] Walk-throughs of every flow, layout check for every screen, language and size
 - [ ] README, design language, preview, review doc
+
+## Task 7: found while testing
+
+Every one of these was seen in the running app first, then fixed, and kept away by a test or a check.
+
+- [x] A double tap pressed the button that had just appeared. It skipped rests and finished all 20 squats at once
+- [x] When the court's scene couldn't be written, the judge talked about rain, whatever the reason was
+- [x] An example tapped while the microphone listened gave two answers, and cost twice
+- [x] The coach's first line was sometimes played much later, on top of the next one
+- [x] After erasing the sample, everything you did next was gone when you closed the app
+- [x] On a rest day Jugnu made a trail for tired shoulders, and named the wrong next day
+- [x] A swap could bring another exercise than the one Jugnu had named
+- [x] "One more" could grow for ever
+- [x] A slow server could keep the app waiting for ever
+- [x] Ten scripts were drawn with the phone's own letters, and the first screen loaded 1.3 MB of ours
+- [x] Small grey words were hard to read over the woods
+- [x] With the keyboard open on a small phone, the answer was hidden
+- [x] With the phone on its side, "Go" was out of sight
+- [x] A very long answer ended in the middle of a word
+- [x] An English quote in an Urdu app had its marks on the wrong side
+- [x] Seventeen text sizes. Now there are seven, and a test keeps it that way
