@@ -34,8 +34,8 @@ export function missedDays(s: State, today: string): string[] {
 export const openCase = (s: State, today: string): { days: string[] } | null => { const days = missedDays(s, today); return days.length ? { days } : null; };
 
 export function settle(s: State, c: Case): State {
-  const { audio, health, ...rest } = c;
-  const kept: Case = health ? { ...rest, text: "", health } : audio ? { ...rest, audio } : rest; // health is private
+  const { audio, health, ...rest } = c; // when it was about health we keep no words, no recording, and not even that it was about health
+  const kept: Case = health ? { ...rest, text: "" } : audio ? { ...rest, audio } : rest;
   const cases = [...s.cases, kept]; let n = 0;
   for (let i = cases.length - 1; i >= 0; i--) if (cases[i].audio && ++n > MAX_RECORDINGS) { const { audio: _, ...x } = cases[i]; cases[i] = x; }
   return { ...s, cases, best: Math.max(s.best, s.streak), streak: c.result === "lost" ? 0 : s.streak };

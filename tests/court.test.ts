@@ -29,6 +29,10 @@ test("only turning the deal down resets it", () => { const s = settle(me(), { da
 test("telling the court today means tomorrow has no case", () => {
   const s = settle(me(), { days: [FRI], on: FRI, result: "dismissed", text: "fever", health: true }); assert.equal(openCase(s, "2026-12-26"), null);
 });
+test("nothing on the phone says that a case was about health", () => {
+  const s = settle(me(), { days: [FRI], on: FRI, result: "dismissed", text: "I had a fever", audio: "data:x", health: true });
+  assert.deepEqual(s.cases, [{ days: [FRI], on: FRI, result: "dismissed", text: "" }]); assert.deepEqual(oldExcuses(s.cases), []);
+});
 test("health reasons keep the streak but leave no words or recording behind", () => {
   const s = settle(me(), { days: [FRI], on: FRI, result: "dismissed", text: "I had a fever", audio: "data:x", health: true });
   assert.equal(s.cases[0].text, ""); assert.equal(s.cases[0].audio, undefined); assert.deepEqual(oldExcuses(s.cases), []);

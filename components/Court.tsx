@@ -32,15 +32,15 @@ export function Court() {
     wake(); setNote(null); setStep("think"); setMine(said.url); fly.mood = "think";
     const a = await hearing(said, { lang: L.code, streak, early, cases: s.cases, when: old.map(c => t.date(c.on)) }, t, local); if (!alive.current) return; fly.mood = "rest";
     if ("error" in a) { setNote(a.error); if (a.error !== "unheard") setLocal(true); setStep("call"); return; } // our own rules can hear a typed case when the server can't
-    setH(a); setShown(0); setStep("scene"); await pauseFor(900); let rush = false;
+    setH(a); setShown(0); setStep("scene"); await pauseFor(900);
     for (let i = 0; i < a.lines.length; i++) {
-      if (!alive.current) return; const l = a.lines[i], long = 900 + l.text.length * 48; setShown(i + 1); if (l.who === "jugnu") fly.sparkle(12); if (l.who === "judge") knock(true);
+      if (!alive.current) return; let next = false; const l = a.lines[i], long = 900 + l.text.length * 48; setShown(i + 1); if (l.who === "jugnu") fly.sparkle(12); if (l.who === "judge") knock(true);
       const speak = async () => { let raf = 0; if (l.who === "jugnu") { fly.mood = "talk"; const g = () => { fly.level = speaking(); raf = requestAnimationFrame(g); }; g(); }
         const ok = l.voice ? await (/^data:/.test(l.voice) ? play(l.voice) : say(l.voice)) : false; cancelAnimationFrame(raf); fly.mood = "rest"; fly.level = 0; if (!ok) await pauseFor(long);
-        if (l.who === "other" && a.match !== null && old[a.match]?.audio && !rush) { await play(old[a.match].audio); await pauseFor(300); } };
-      if (!rush) await Promise.race([speak(), new Promise<void>(r => { hurry.current = () => { rush = true; hush(); r(); }; })]);
+        if (l.who === "other" && a.match !== null && old[a.match]?.audio && !next) { await play(old[a.match].audio); await pauseFor(300); } };
+      await Promise.race([speak(), new Promise<void>(r => { hurry.current = () => { next = true; hush(); r(); }; })]); // a tap goes on to the next line
     }
-    hurry.current = null; if (alive.current) { await pauseFor(rush ? 0 : 500); setStep("verdict"); }
+    hurry.current = null; if (alive.current) { await pauseFor(500); setStep("verdict"); }
   };
   const close = (result: Case["result"]) => up(o => { const x = settle(o, { days, on: today, result, text: h?.heard ?? "", ...(mine ? { audio: mine } : {}), ...(h?.health ? { health: true } : {}) }); return early ? { ...x, day: null } : x; });
   const takeDeal = () => {

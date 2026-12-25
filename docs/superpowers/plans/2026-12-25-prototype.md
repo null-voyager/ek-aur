@@ -35,19 +35,19 @@
 - `makeDay({ place, minutes, avoid?, log, today }): Day` where `Day = { place, minutes, avoid, stops: Stop[] }`
 - `swapStop(day, i, log, today): Day`, `freshness(log, today): Record<Muscle, number>`, `target(move, log, oneMore)`
 
-- [ ] Tests: fits the time; only moves for the place; skips sore muscles; exactly one `oneMore`; one more rep than last time; weight goes up and reps drop at the top of the range; home moves climb to a harder version; swap keeps the muscle; all muscles sore still gives a trail
-- [ ] Implement, all tests pass, commit
+- [x] Tests: fits the time; only moves for the place; skips sore muscles; exactly one `oneMore`; one more rep than last time; weight goes up and reps drop at the top of the range; home moves climb to a harder version; swap keeps the muscle; all muscles sore still gives a trail
+- [x] Implement, all tests pass, commit
 
 ## Task 2: Streak and court
 
-**Files:** `lib/streak.ts`, `lib/court.ts`, `tests/court.test.ts`
+**Files:** `lib/state.ts`, `lib/court.ts`, `tests/court.test.ts`
 
 **Produces:**
 - `missedDays({ days, began, log, cases, today }): string[]`, `nextPlanned(days, from): string`, `finish(state, log)`, `settle(state, result)`
 - `decide({ rest, helpless }): "dismissed" | "deal"`, `matched(answer, count): number | null`
 
-- [ ] Tests: rest days never count as missed; three weeks away is one case and the streak is kept; the day you join is never missed; dismissed and paid keep the streak; only turning the deal down resets it; unsure means dismissed; health is never filed
-- [ ] Implement, all tests pass, commit
+- [x] Tests: rest days never count as missed; three weeks away is one case and the streak is kept; the day you join is never missed; dismissed and paid keep the streak; only turning the deal down resets it; unsure means dismissed; health is never filed
+- [x] Implement, all tests pass, commit
 
 ## Task 3: Jugnu's actions
 
@@ -55,28 +55,28 @@
 
 **Produces:** `REPLY_SCHEMA`, `talkPrompt(ctx): string`, `clean(raw, day): Reply`, `applyDo(day, act, log, today): Day`
 
-- [ ] Tests: unknown moves, muscles and foods are dropped; minutes are kept between 5 and 90; swapping, skipping a muscle, changing time and place change the trail; finished stops are never removed
-- [ ] Implement, all tests pass, commit
+- [x] Tests: unknown moves, muscles and foods are dropped; minutes are kept between 5 and 90; swapping, skipping a muscle, changing time and place change the trail; finished stops are never removed
+- [x] Implement, all tests pass, commit
 
 ## Task 4: The woods
 
-**Files:** `lib/scene.ts`, `lib/firefly.ts`, `components/Rings.tsx`, `app/globals.css`, `app/fonts.css`
+**Files:** `lib/scene.ts`, `lib/firefly.ts`, `lib/rings.ts`, `app/globals.css`, `app/fonts.css`
 
-- [ ] Trail, hills, trees, moon; walking; diving into a stop; river, planks; Jugnu flying, listening, talking
-- [ ] Looked at on 390×844 and 1280×800
+- [x] Trail, hills, trees, moon; walking; diving into a stop; river, planks; Jugnu flying, listening, talking
+- [x] Looked at on 390×844 and 1280×800
 
 ## Task 5: Screens
 
 **Files:** `components/App.tsx`, `Welcome.tsx`, `Trail.tsx`, `Walk.tsx`, `Talk.tsx`, `Court.tsx`, `Forest.tsx`, `ui.tsx`
 
-- [ ] Every flow in the spec can be tapped through with sample answers
+- [x] Every flow in the spec can be tapped through with sample answers
 
 ## Task 6: Sarvam and languages
 
-**Files:** `lib/langs.ts`, `lib/i18n/*.json`, `lib/sarvam.ts`, `app/api/talk`, `app/api/court`, `app/api/say`, `scripts/translate.mjs`, `scripts/voices.mjs`
+**Files:** `lib/langs.ts`, `lib/i18n/*.json`, `lib/sarvam.ts`, `lib/desk.ts`, `lib/guard.ts`, `app/api/talk`, `app/api/court`, `app/api/say`, `scripts/words.mjs`, `scripts/voices.mjs`
 
-- [ ] 23 languages load; live talk and court tried once each; limits hold
+- [x] 23 languages load; live talk and court tried once each; limits hold
 
 ## Task 7: Check and share
 
-- [ ] Script walks every flow at 360×640, 390×844 and 1280×800 with no errors; pushed to `main`; private preview page
+- [x] Script walks every flow at 360×640, 390×844 and 1280×800 with no errors; pushed to `main`; private preview page

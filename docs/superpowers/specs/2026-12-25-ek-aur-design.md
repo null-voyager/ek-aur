@@ -15,7 +15,7 @@ People in India who train at a gym, and people who train at home with nothing. B
 ## Core principles
 
 1. **Two tracks, one streak.** Gym uses machines and weights, about 45 minutes. Home uses a floor, a wall and a chair, about 15 minutes. You can switch for a day and the streak carries on.
-2. **The streak counts planned days only.** You pick your days. Rest days never hurt it.
+2. **The streak counts planned days only.** You pick your days. Rest days never hurt it. An extra workout on a rest day grows a tree in your forest, but the streak doesn't move.
 3. **Nothing breaks until you've been heard.** A case waits until you come back, however long that takes.
 4. **If the judge isn't sure, you win.** Pain, illness, injury and exhaustion always win. You lose a streak only by turning down the deal.
 5. **One "one more" a day.** Every workout has exactly one small step past last time.
@@ -39,11 +39,13 @@ People in India who train at a gym, and people who train at home with nothing. B
 
 Each squat lays one plank of a bridge over the river.
 
+Two details: saying "Not today" early can never reset the streak, because the day isn't over. And the same excuse a second time has to be a stronger one.
+
 ## Jugnu
 
 One buddy runs through the whole app: plans, counts, talks food, defends you. No face and no cartoon, only a small warm light. Jugnu means firefly, and takes the local word in other languages, such as Minmini in Tamil and Jonaki in Bengali.
 
-You can discuss anything with Jugnu. It remembers simple facts you tell it, kept on your device. It chooses exercises and food from lists we have checked, so the model does the talking and our rules do the choosing. Pain or illness gets rest and "see a doctor", never treatment.
+You can discuss anything with Jugnu. It remembers simple facts you tell it, kept on your device. It chooses exercises and food from lists we have checked, so the model does the talking and our rules do the choosing. It offers only food you eat, and it only says it changed the trail when the trail really changed. Pain or illness gets rest and "see a doctor", never treatment.
 
 ## Approaches we considered
 
@@ -67,7 +69,8 @@ All 22 official Indian languages and English. Sarvam can hear and translate all 
 | Talk as Jugnu, write the court's lines | Sarvam 105B |
 | Weigh the reason: need rest, couldn't help it, used before | Sarvam Prism |
 | Speak as Jugnu, the other side and the judge | Bulbul v4 Flash |
-| Screens and replies in languages 105B doesn't cover | Sarvam Translate |
+| Replies in the 12 languages 105B doesn't write well | Sarvam Translate |
+| The words on the screens, made once and saved in the repo | Sarvam 105B |
 
 ## Limits we accept in the prototype
 

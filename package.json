@@ -9,7 +9,8 @@
     "start": "next start",
     "test": "node --experimental-strip-types --no-warnings --test tests/*.test.ts",
     "words": "node --experimental-strip-types --no-warnings scripts/words.mjs",
-    "voices": "node --experimental-strip-types --no-warnings scripts/voices.mjs"
+    "voices": "node --experimental-strip-types --no-warnings scripts/voices.mjs",
+    "preview": "node scripts/preview.mjs"
   },
   "dependencies": {
     "next": "16.5.3",

@@ -48,7 +48,7 @@ Gold is rare on purpose. If two things on a screen are gold, one of them is wron
 
 - **Figtree** for Latin letters and all numbers. Friendly, clear from far away.
 - **Anek** for Indian scripts. It's one family drawn for ten scripts, so Tamil and Hindi look like the same app.
-- **Noto** for Urdu, Kashmiri, Sindhi, Santali and Manipuri.
+- **Noto** for Urdu, Kashmiri, Santali and Manipuri.
 - Sizes: 15, 17, 21, 28, 40, and one huge number per screen.
 - Sentence case everywhere. No capitals for labels.
 

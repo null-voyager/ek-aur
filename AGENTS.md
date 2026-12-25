@@ -42,6 +42,7 @@ The owner likes quick rounds. Show a rough version early, then improve it togeth
     npm run dev      the app, on sample answers unless a key is set
     npm test         the rules
     npm run build    must pass before pushing
+    npm run preview  the app as plain files in .preview, with no server and no key
 
 Push to `main`. No pull requests unless asked.
 
