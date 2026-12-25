@@ -29,3 +29,10 @@ test("every script gets our own letters: files of one font family must name the 
   const faces = [...readFileSync(new URL("../app/fonts.css", import.meta.url), "utf8").matchAll(/font-family:"([^"]+)";font-weight:([\d ]+);/g)].map(m => [m[1], m[2]]); assert.ok(faces.length > 12);
   for (const family of new Set(faces.map(f => f[0]))) assert.equal(new Set(faces.filter(f => f[0] === family).map(f => f[1])).size, 1, family);
 });
+/** The faces of one family, and which letters each one is for. */
+const faces = (family: string) => [...readFileSync(new URL("../app/fonts.css", import.meta.url), "utf8").matchAll(/font-family:"([^"]+)";[^}]*url\(([^)]+)\)[^}]*unicode-range:([^}]+)\}/g)].filter(m => m[1] === family).map(m => ({ file: m[2], has: (c: number) => m[3].split(",").some(r => { const [a, b = a] = r.trim().slice(2).split("-").map(x => parseInt(x, 16)); return c >= a && c <= b; }) }));
+test("the list of languages needs only its own tiny letters, not every script", () => {
+  for (const l of LANGS) for (const ch of l.name) { const c = ch.codePointAt(0)!; if (c > 0x7f) assert.equal(faces("Names").filter(f => f.has(c)).length, 1, `${l.en}: ${ch}`); }
+  const small = [...new Set(faces("Names").map(f => f.file))].reduce((n, f) => n + readFileSync(new URL(f.replace("./", "../app/"), import.meta.url)).length, 0); assert.ok(small > 0 && small < 80_000, `${small} bytes`);
+});
+test("a letter or a sentence mark belongs to one file, so nobody downloads two scripts", () => { for (const c of [0x964, 0x965, ..."हिবাதతગಕമਪଓᱥꯃ"].map(x => (typeof x === "string" ? x.codePointAt(0)! : x))) assert.equal(faces("Anek").filter(f => f.has(c)).length, 1, `U+${c.toString(16)}`); });
