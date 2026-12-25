@@ -1,7 +1,7 @@
 /* Trail. See docs/design-language.md for what each colour means. */
 :root {
   --night: #232a2e; --dusk: #2d353b; --pine: #343f44; --moss: #425047; --leaf: #a7c080; --moon: #dbbc7f;
-  --paper: #e6dcc3; --bark: #d3c6aa; --mist: #a3ad9f; --river: #7fbbb3; --berry: #e67e80;
+  --paper: #e6dcc3; --bark: #d3c6aa; --mist: #b1bbad; --river: #7fbbb3; --berry: #e67e80;
   --line: rgba(211, 198, 170, .14); --soft: rgba(211, 198, 170, .1);
   --out: cubic-bezier(.16, 1, .3, 1); --edge: 24px; --lh: 1.4;
 }
@@ -29,7 +29,7 @@ svg { display: block; flex: none; }
 .col { position: absolute; inset: 0; margin: 0 auto; width: 100%; max-width: 480px; display: flex; flex-direction: column;
   padding: max(20px, env(safe-area-inset-top)) var(--edge) max(12px, env(safe-area-inset-bottom)); pointer-events: none; animation: appear .7s var(--out) both; }
 .col > * { pointer-events: auto; }
-.shade::before { content: ""; position: absolute; inset: 0 -50vw auto; height: 230px; background: linear-gradient(rgba(42, 50, 55, .94), rgba(42, 50, 55, .7) 55%, transparent); pointer-events: none; } .shade > * { position: relative; }
+.shade::before { content: ""; position: absolute; inset: 0 -50vw auto; height: 230px; background: linear-gradient(rgba(42, 50, 55, .94), rgba(42, 50, 55, .84) 62%, transparent); pointer-events: none; } .shade > * { position: relative; }
 .gap { flex: 1; pointer-events: none !important; }
 @keyframes appear { from { opacity: 0; } }
 .seat { display: block; width: 0; height: 0; } .perch { position: absolute; top: -20px; inset-inline-end: 38px; }
@@ -89,7 +89,7 @@ svg { display: block; flex: none; }
 @keyframes ripple { from { transform: scale(1); opacity: .65; } 70%, to { transform: scale(1.55); opacity: 0; } }
 .tag { position: absolute; top: 46px; left: calc(58px + 46px * var(--s, 1)); width: max-content; max-width: calc(172px / (.62 + .38 * var(--s, 1))); transform: translateY(-50%) scale(calc(.62 + .38 * var(--s, 1))); transform-origin: left center; font-weight: 700; font-size: 20px; line-height: calc(var(--lh) - .22); color: var(--paper); text-shadow: 0 1px 8px rgba(35, 42, 46, .75); text-wrap: balance; }
 .right .tag { left: auto; right: calc(58px + 46px * var(--s, 1)); transform-origin: right center; text-align: left; } /* a second line starts at the far side, where the trail isn't in the way */
-.tag em, .tag small { display: block; font-style: normal; font-size: 16px; font-weight: 700; color: var(--moon); } .tag small { color: var(--mist); font-weight: 600; }
+.tag em, .tag small { display: block; font-style: normal; font-size: 16px; font-weight: 700; color: var(--moon); } .tag small { color: var(--paper); font-weight: 500; }
 .stop:focus-visible { outline: none; } .stop:focus-visible .disc { outline: 3px solid var(--paper); outline-offset: 4px; }
 
 /* Sheets */
@@ -142,7 +142,7 @@ svg { display: block; flex: none; }
 .reply { text-align: center; font-size: 24px; line-height: calc(var(--lh) - .08); font-weight: 600; text-wrap: balance; animation: appear .6s both; } .reply.long { font-size: 21px; }
 .mid { flex: 1; min-height: 0; overflow: auto; scrollbar-width: none; display: flex; flex-direction: column; align-items: center; gap: 16px; } .mid > * { flex: none; max-width: 100%; } .mid > :first-child { margin-top: auto; } .mid > :last-child { margin-bottom: auto; }
 .mid .chips { justify-content: center; }
-.changed { display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 18px; border-radius: 28px; background: rgba(167, 192, 128, .16); color: var(--leaf); font-weight: 600; }
+.changed { display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 18px; border-radius: 28px; background: rgba(167, 192, 128, .12); color: var(--leaf); font-weight: 600; }
 .changed button { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 22px; color: var(--paper); }
 .micro { display: grid; grid-template-columns: 1fr auto 1fr; align-items: center; justify-items: center; }
 .mic { width: 84px; height: 84px; border-radius: 50%; background: var(--leaf); color: var(--dusk); display: grid; place-items: center; position: relative; transition: transform .25s var(--out), background .3s; box-shadow: 0 10px 34px rgba(20, 26, 28, .4); }
@@ -165,7 +165,7 @@ svg { display: block; flex: none; }
 .line { display: flex; flex-direction: column; gap: 3px; transition: opacity .5s; animation: appear .6s both; }
 .line small { color: var(--mist); font-weight: 600; }
 .line p { font-size: 18px; } .line.old { opacity: .55; }
-.line.other small { color: var(--berry); } .line.jugnu small { color: var(--moon); }
+.line.other small { color: #ec9293; } .line.jugnu small { color: var(--moon); }
 .line.judge p { font-size: 23px; font-weight: 700; line-height: calc(var(--lh) - .08); text-wrap: balance; }
 .tape { display: flex; align-items: center; gap: 14px; margin-top: 8px; padding: 10px 16px 10px 10px; border-radius: 22px; background: rgba(230, 126, 128, .13); text-align: start; width: 100%; }
 .tape .disk { width: 48px; height: 48px; flex: none; border-radius: 50%; background: var(--berry); color: var(--dusk); display: grid; place-items: center; }
@@ -180,7 +180,7 @@ svg { display: block; flex: none; }
 .langb b { font-size: 19px; font-weight: 700; line-height: calc(var(--lh) - .1); } .langb small { color: var(--mist); font: 500 14px/1.3 "Figtree"; }
 .langb[dir=rtl] small { text-align: right; }
 .langb[aria-pressed=true], .track[aria-pressed=true] { background: var(--leaf); color: var(--dusk); }
-.langb[aria-pressed=true] small, .track[aria-pressed=true] small { color: #46543f; }
+.langb[aria-pressed=true] small, .track[aria-pressed=true] small { color: #37432f; }
 .tracks { display: flex; flex-direction: column; gap: 12px; }
 .track { display: flex; align-items: center; gap: 16px; padding: 18px; border-radius: 28px; background: #3b464b; text-align: start; transition: background .2s, color .2s; }
 .track b { display: block; font-size: 20px; line-height: calc(var(--lh) - .1); } .track small { color: var(--mist); display: block; }

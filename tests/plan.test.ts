@@ -1,7 +1,8 @@
 import test from "node:test"; import assert from "node:assert/strict";
 import { MOVES, getMove, MUSCLES, type Muscle } from "../lib/moves.ts";
-import { makeDay, swapStop, rebuild, freshness, target, minutesFor, lengthOf, type Log, currentStop, moveOn } from "../lib/plan.ts";
+import { makeDay, swapStop, rebuild, freshness, target, minutesFor, lengthOf, type Log, currentStop, moveOn, type Day } from "../lib/plan.ts";
 import { FOODS, canEat, foodsFor } from "../lib/foods.ts";
+import { addDays } from "../lib/dates.ts";
 
 const T = "2026-12-25";
 const did = (day: string, place: "gym" | "home", ...stops: [string, number, number?][]): Log =>
@@ -39,6 +40,27 @@ test("there is exactly one 'one more', even for someone new", () => {
 });
 test("one more means one more rep than last time, at the same weight", () => {
   assert.deepEqual(target(getMove("lat_pulldown")!, [did("2026-12-22", "gym", ["lat_pulldown", 10, 35])], true), { move: "lat_pulldown", kg: 35, target: 11, last: 10 });
+});
+test("'one more' goes to an exercise that can still grow", () => {
+  // split squats and back lifts are at the top of their range, with no heavier weight and no harder version
+  const log = [did("2026-12-20", "home", ["split_squat", 12], ["back_lift", 12], ["wall_pushup", 9])], d = makeDay({ place: "home", minutes: 15, log, today: T }), gold = d.stops.find(s => s.oneMore)!;
+  assert.ok(d.stops.some(s => s.move === "split_squat") && d.stops.some(s => s.move === "back_lift")); assert.deepEqual([gold.move, gold.target, gold.last], ["wall_pushup", 10, 9]);
+});
+test("when nothing can grow inside its range, the one closest to its top goes past it", () => {
+  const log = [did("2026-12-20", "home", ["split_squat", 18], ["back_lift", 13], ["pushup", 21], ["bird_dog", 16])], gold = makeDay({ place: "home", minutes: 15, log, today: T }).stops.find(s => s.oneMore)!;
+  assert.deepEqual([gold.move, gold.target, gold.last], ["back_lift", 14, 13]);
+});
+test("planning the rest again never brings back an exercise you have already done today", () => {
+  // knee push-ups are at the top, so "one more" would be a real push-up. But those are already done
+  const log = [did("2026-12-20", "home", ["knee_pushup", 12], ["pushup", 8])], day: Day = { place: "home", minutes: 45, avoid: [], resting: [], stops: [{ move: "arm_circles", target: 10, sets: 1, did: [10], warm: true }, { move: "pushup", target: 8, last: 8, sets: 3, did: [8, 8, 8] }] };
+  for (const change of [{ avoid: ["legs", "shoulders"] as Muscle[] }, { minutes: 20 }, { minutes: 45 }]) { const ids = rebuild(day, change, log, T).stops.map(s => s.move); assert.equal(new Set(ids).size, ids.length, ids.join(", ")); }
+});
+test("two perfect years at home, and still nobody is asked for a silly number", () => {
+  const log: Log[] = []; let day = "2026-01-01"; for (let k = 0; k < 365; k++, day = addDays(day, 2)) {
+    const d = makeDay({ place: "home", minutes: 15, log, today: day }); assert.equal(d.stops.filter(s => s.oneMore).length, 1);
+    for (const s of d.stops) assert.ok(s.target <= getMove(s.move)!.to * 2, `workout ${k + 1}: ${s.target} ${s.move}`);
+    log.push({ day, place: "home", minutes: 15, stops: d.stops.map(s => ({ move: s.move, target: s.target, did: Array.from({ length: s.sets }, () => s.target), ...(s.oneMore ? { oneMore: true } : {}) })) });
+  }
 });
 test("other stops repeat last time", () => {
   assert.deepEqual(target(getMove("lat_pulldown")!, [did("2026-12-22", "gym", ["lat_pulldown", 10, 35])], false), { move: "lat_pulldown", kg: 35, target: 10, last: 10 });

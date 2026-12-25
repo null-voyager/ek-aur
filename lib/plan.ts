@@ -88,15 +88,19 @@ export function makeDay(o: { place: Place; minutes: number; avoid?: Muscle[]; lo
   if (!mains()) { const m = [...order, ...(avoid.includes("core") ? [] : ["core" as const])].map(x => pick(x, true)).find(Boolean); if (m) put(m); }
   const day: Day = { place, minutes, avoid, resting, stops };
   if (!mains() && !o.noWarm) { const kind = warmups.filter(m => !avoid.includes(m.muscle)); stops.length = 0; (kind.length ? kind : warmups).forEach(m => put(m, true)); return { ...day, minutes: Math.min(minutes, 5), gentle: true }; }
-  return o.noOneMore ? day : withOneMore(day, log);
+  return o.noOneMore ? day : withOneMore(day, log, o.used);
 }
 
-/** Exactly one stop a day goes one step past last time: the first one you've done before, or else the first real one. */
-function withOneMore(day: Day, log: Log[]): Day {
+/** Is there a next step inside the range: another rep, the next weight, or a harder version? */
+const canGrow = (m: Move, last: number, free: (m: Move) => boolean) => last + (m.unit === "secs" ? 5 : 1) <= m.to || !!m.step || (!!m.harder && free(getMove(m.harder)!));
+/** Exactly one stop a day goes one step past last time: the first one you've done before that can still grow. If they are all at the top, the one that went past it the least. On your first day it's the first real one. */
+function withOneMore(day: Day, log: Log[], used: string[] = []): Day {
   if (day.stops.some(s => s.oneMore)) return day;
   const open = day.stops.map((s, i) => ({ s, i, m: getMove(s.move)! })).filter(x => !x.s.warm && !x.s.did.length); if (!open.length) return day;
-  const best = open.find(x => x.m.unit === "reps" && x.s.last) ?? open.find(x => x.m.unit === "reps") ?? open[0];
-  return { ...day, stops: day.stops.map((s, i) => (i === best.i ? { ...s, last: undefined, ...target(best.m, log, true, freeOn(day, i)), oneMore: true } : s)).map(tidy) };
+  const free = (i: number) => { const f = freeOn(day, i); return (m: Move) => f(m) && !used.includes(m.id); }; // what you did earlier today doesn't come back
+  const known = open.filter(x => x.s.last), grow = known.filter(x => canGrow(x.m, x.s.last!, free(x.i))), past = (x: typeof open[number]) => x.s.last! / x.m.to, reps = (l: typeof open) => l.find(x => x.m.unit === "reps") ?? l[0];
+  const best = reps(grow) ?? known.sort((a, b) => past(a) - past(b))[0] ?? reps(open);
+  return { ...day, stops: day.stops.map((s, i) => (i === best.i ? { ...s, last: undefined, ...target(best.m, log, true, free(i)), oneMore: true } : s)).map(tidy) };
 }
 /** Can this move stand at stop i? Not twice on one trail, and never with a sore muscle. */
 const freeOn = (day: Day, i: number) => (m: Move) => !hurts(m, day.avoid) && !day.stops.some((s, k) => k !== i && s.move === m.id);

@@ -211,7 +211,7 @@ export class Scene {
     c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0);
     // tiny green lights far away
     for (let i = 0; i < 9; i++) { const a = Math.sin(t * (0.5 + rnd(i) * 0.6) + i * 2.4); if (a < 0) continue; c.globalAlpha = a * 0.5; c.fillStyle = "#a7c080"; c.beginPath(); c.arc(cx + (rnd(i + 20) - 0.5) * W + Math.sin(t * 0.3 + i) * 16, H * (0.42 + rnd(i + 40) * 0.36) + Math.cos(t * 0.4 + i) * 12, 1.4, 0, 7); c.fill(); } c.globalAlpha = 1;
-    const foot = c.createLinearGradient(0, H * 0.74, 0, H); foot.addColorStop(0, "rgba(35,42,46,0)"); foot.addColorStop(1, "rgba(35,42,46,.86)"); c.fillStyle = foot; c.fillRect(0, H * 0.74, W, H * 0.26);
+    const foot = c.createLinearGradient(0, H * 0.74, 0, H); foot.addColorStop(0, "rgba(35,42,46,0)"); foot.addColorStop(0.72, "rgba(35,42,46,.82)"); foot.addColorStop(1, "rgba(35,42,46,.92)"); c.fillStyle = foot; c.fillRect(0, H * 0.74, W, H * 0.26);
     if (v.dim > 0.002) this.clearing(v.dim);
   }
   /** Nothing but soft evening light, so numbers and words can be read from far away. */

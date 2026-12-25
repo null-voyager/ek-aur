@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useRef, useState } from "react";
+import { webCode } from "@/lib/i18n";
 import { getMove } from "@/lib/moves";
 import { currentStop, moveOn, swapStop } from "@/lib/plan";
 import { Rings } from "@/lib/rings";
@@ -31,7 +32,7 @@ export function Walk() {
     alive.current = true; const r = new Rings(canvas.current!); rings.current = r; addEventListener("resize", r.fit);
     return () => { alive.current = false; r.end(); removeEventListener("resize", r.fit); hush(); };
   }, []);
-  useEffect(() => { warm([...Array.from({ length: 12 }, (_, k) => `n${k + 1}`), "v_go", "v_one_more", "v_rest"].map(k => line(L, k)).filter(x => x !== undefined)); }, [L]); // so no number comes late
+  useEffect(() => { warm([...Array.from({ length: 12 }, (_, k) => `n${k + 1}`), "n20", "n30", "v_go", "v_one_more", "v_rest"].map(k => line(L, k)).filter(x => x !== undefined)); }, [L]); // so no number comes late
 
   // Move close to the stop, until its rings fill a calm clearing.
   useEffect(() => { if (phase === "walk") return; const b = canvas.current!.getBoundingClientRect(); void scene.to({ p: scene.start + i, zoom: 3.1, mid: 1, pan: 0, wood: 0, lift: (b.top + b.height / 2) / scene.H - 0.742, dim: 1, camp: 0, grow: 1 }, 1100); }, [scene, i, phase]);
@@ -93,7 +94,7 @@ export function Walk() {
       </button>
       <div className="under">
         {phase === "ready" && <>{stop.kg !== undefined && <Weight i={i} />}<p className="cue">{t.cue(stop.move)}</p></>}
-        {phase === "count" && (gold ? <p className="onemore" lang={L.code}>{L.more}</p> : <p className="sub">{paused ? t("paused") : n < 0 ? t(!i && !stop.did.length && L.voice && !s.quiet ? "hands_free" : "get_set") : n < 4 ? t("tap_pause") : ""}</p>)}
+        {phase === "count" && (gold ? <p className="onemore" lang={webCode(L.code)}>{L.more}</p> : <p className="sub">{paused ? t("paused") : n < 0 ? t(!i && !stop.did.length && L.voice && !s.quiet ? "hands_free" : "get_set") : n < 4 ? t("tap_pause") : ""}</p>)}
         {phase === "rest" && !through && <><p className="sub">{t("you_did")}</p><Stepper label={t("you_did")} value={stop.did.at(-1) ?? 0} step={secs ? 5 : 1} min={1} onChange={v => up(o => reshape(o, d => ({ ...d, stops: d.stops.map((x, k) => (k === i ? { ...x, did: [...x.did.slice(0, -1), v] } : x)) })))} /></>}
       </div>
       <div className="row">

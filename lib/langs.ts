@@ -41,4 +41,9 @@ const COUNT: Record<string, string> = {
   "pa-IN": "ਇੱਕ ਦੋ ਤਿੰਨ ਚਾਰ ਪੰਜ ਛੇ ਸੱਤ ਅੱਠ ਨੌਂ ਦਸ ਗਿਆਰਾਂ ਬਾਰਾਂ ਤੇਰਾਂ ਚੌਦਾਂ ਪੰਦਰਾਂ ਸੋਲਾਂ ਸਤਾਰਾਂ ਅਠਾਰਾਂ ਉੱਨੀ ਵੀਹ",
   "od-IN": "ଏକ ଦୁଇ ତିନି ଚାରି ପାଞ୍ଚ ଛଅ ସାତ ଆଠ ନଅ ଦଶ ଏଗାର ବାର ତେର ଚଉଦ ପନ୍ଦର ଷୋହଳ ସତର ଅଠର ଉଣେଇଶ କୋଡ଼ିଏ",
 };
-export const numberWord = (code: string, n: number): string => (COUNT[code] ?? "").split(" ")[n - 1] ?? "";
+/** Thirty, forty, fifty and sixty, for a plank. */
+const TENS: Record<string, string> = {
+  "hi-IN": "तीस चालीस पचास साठ", "en-IN": "thirty forty fifty sixty", "bn-IN": "ত্রিশ চল্লিশ পঞ্চাশ ষাট", "ta-IN": "முப்பது நாற்பது ஐம்பது அறுபது", "te-IN": "ముప్పై నలభై యాభై అరవై", "mr-IN": "तीस चाळीस पन्नास साठ",
+  "gu-IN": "ત્રીસ ચાલીસ પચાસ સાઠ", "kn-IN": "ಮೂವತ್ತು ನಲವತ್ತು ಐವತ್ತು ಅರವತ್ತು", "ml-IN": "മുപ്പത് നാൽപ്പത് അമ്പത് അറുപത്", "pa-IN": "ਤੀਹ ਚਾਲੀ ਪੰਜਾਹ ਸੱਠ", "od-IN": "ତିରିଶ ଚାଳିଶ ପଚାଶ ଷାଠିଏ",
+};
+export const numberWord = (code: string, n: number): string => (n > 20 ? (n % 10 ? "" : (TENS[code] ?? "").split(" ")[n / 10 - 3]) : (COUNT[code] ?? "").split(" ")[n - 1]) ?? "";

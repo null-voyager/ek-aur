@@ -2,7 +2,7 @@ import test from "node:test"; import assert from "node:assert/strict";
 import { makeDay } from "../lib/plan.ts";
 import { getMove } from "../lib/moves.ts";
 import { REPLY_SCHEMA, clean, applyDo, talkPrompt, remember } from "../lib/talk.ts";
-import { LANGS, lang, numberWord } from "../lib/langs.ts";
+import { LANGS, lang, numberWord } from "../lib/langs.ts"; import { lineFor } from "../lib/lines.ts";
 
 const T = "2026-12-25", day = () => makeDay({ place: "gym", minutes: 45, log: [], today: T });
 const say = "ok";
@@ -62,6 +62,10 @@ test("all 22 official languages and English are here", () => {
   for (const l of LANGS) assert.ok(l.name && l.en && l.jugnu && l.more, l.code); assert.equal(lang("xx").code, "en-IN");
 });
 test("the coach can count to twenty in every language it speaks", () => { for (const l of LANGS) if (l.voice) { const w = Array.from({ length: 20 }, (_, i) => numberWord(l.code, i + 1)); assert.equal(new Set(w).size, 20, l.code); assert.ok(w.every(Boolean), l.code); } });
+test("in a plank the coach also says thirty, forty, fifty and sixty", () => {
+  for (const l of LANGS) if (l.voice) { const w = [10, 20, 30, 40, 50, 60].map(n => numberWord(l.code, n)); assert.ok(w.every(Boolean), l.code); assert.equal(new Set(w).size, 6, l.code); assert.equal(numberWord(l.code, 35), ""); }
+  for (const n of [30, 40, 50, 60]) assert.ok(lineFor(`n${n}`, lang("hi-IN"), {}, "जुगनू")?.text, `n${n}`); assert.equal(lineFor("n70", lang("hi-IN"), {}, "जुगनू"), null);
+});
 test("English that a machine will translate has no words it gets wrong", () => {
   const o = { day: day(), facts: [], streak: 23, language: "English", at: 0 };
   assert.match(talkPrompt({ ...o, plain: true }), /Never write "streak"/); assert.doesNotMatch(talkPrompt(o), /Never write "streak"/);

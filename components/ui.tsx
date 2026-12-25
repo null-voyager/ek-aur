@@ -3,7 +3,7 @@ import { createContext, useContext, useEffect, useRef, useState, type ReactNode 
 import { createPortal } from "react-dom";
 import type { State } from "@/lib/state";
 import type { Place } from "@/lib/moves";
-import type { Key, T } from "@/lib/i18n";
+import { webCode, type Key, type T } from "@/lib/i18n";
 import { onBack } from "@/lib/back";
 import { LANGS, type Language } from "@/lib/langs";
 import type { Scene } from "@/lib/scene";
@@ -143,5 +143,5 @@ export function LangList({ value, onPick }: { value: string; onPick: (code: stri
   const list = useRef<HTMLDivElement>(null);
   // your language is in view when the list opens, even if it is the last one
   useEffect(() => { const el = list.current, me = el?.querySelector<HTMLElement>("[aria-pressed=true]"); if (el && me && me.offsetTop + me.offsetHeight > el.clientHeight) el.scrollTop = me.offsetTop - el.clientHeight / 2; }, []);
-  return <div className="langs" ref={list}>{LANGS.map(l => <button key={l.code} lang={l.code} dir={l.rtl ? "rtl" : "ltr"} className="langb" aria-pressed={value === l.code} onClick={() => onPick(l.code)}><b>{l.name}</b>{l.name !== l.en && <small lang="en" dir="ltr">{l.en}</small>}</button>)}</div>;
+  return <div className="langs" ref={list}>{LANGS.map(l => <button key={l.code} lang={webCode(l.code)} dir={l.rtl ? "rtl" : "ltr"} className="langb" aria-pressed={value === l.code} onClick={() => onPick(l.code)}><b>{l.name}</b>{l.name !== l.en && <small lang="en" dir="ltr">{l.en}</small>}</button>)}</div>;
 }

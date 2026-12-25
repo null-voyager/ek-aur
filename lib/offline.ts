@@ -3,7 +3,7 @@ import type { Language } from "./langs";
 import { line } from "./voice";
 
 /** What the coach says during a workout. Talking needs the internet anyway. */
-const COACH = [...Array.from({ length: 20 }, (_, i) => `n${i + 1}`), "v_go", "v_set", "v_last", "v_rest", "v_one_more", "v_done"];
+const COACH = [...Array.from({ length: 20 }, (_, i) => `n${i + 1}`), "n30", "n40", "n50", "n60", "v_go", "v_set", "v_last", "v_rest", "v_one_more", "v_done"];
 /** Lets the app open without internet. The worker in public/sw.js keeps what this page has loaded, and the coach's voice if it is one of our own files. */
 export async function keepOnPhone(l: Language) {
   if (process.env.NODE_ENV !== "production" || PREVIEW || !("serviceWorker" in navigator)) return;

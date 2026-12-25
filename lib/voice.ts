@@ -19,7 +19,7 @@ const loud = (a: AnalyserNode) => { const b = new Uint8Array(a.fftSize); a.getBy
 /** How loud the app is speaking right now, 0 to 1. */
 export const speaking = () => (now && meter ? loud(meter) : 0);
 
-const fetchSound = (src: string) => { let p = kept.get(src); if (!p) { p = fetch(src).then(async r => (r.ok && ac ? ac.decodeAudioData(await r.arrayBuffer()) : null)).catch(() => null); kept.set(src, p); void p.then(b => { if (!b) kept.delete(src); }); } return p; };
+const fetchSound = (src: string) => { let p = kept.get(src); if (!p) { p = fetch(src, { signal: AbortSignal.timeout?.(10000) }).then(async r => (r.ok && ac ? ac.decodeAudioData(await r.arrayBuffer()) : null)).catch(() => null); kept.set(src, p); void p.then(b => { if (!b) kept.delete(src); }); } return p; };
 export const warm = (srcs: string[]) => { if (ac) srcs.forEach(fetchSound); };
 let turn = 0;
 export function hush() { turn++; const n = now; now = null; try { n?.stop(); } catch { /* already over */ } }
