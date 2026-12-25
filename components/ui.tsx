@@ -14,7 +14,7 @@ export type App = {
   go: (to: Screen) => void; talk: () => void;
   /** Says one of our own lines in the person's language. Quietly does nothing where there is no voice. */
   say: (key: string, rate?: number) => Promise<boolean>;
-  sample?: { miss: () => void; leave: () => void };
+  sample?: { miss?: () => void; leave?: () => void; show?: () => void };
 };
 export const AppContext = createContext<App | null>(null);
 export const useApp = () => useContext(AppContext)!;

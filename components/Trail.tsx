@@ -43,7 +43,7 @@ export function Trail() {
   return <>
     {day && <Stops day={day} at={at} onPick={i => { wake(); setPick(i); }} />}
     <div className={`col ${open ? "away" : ""}`}>
-      {sample && <div className="note">{here === "trail" && !begun && <button onClick={sample.miss}>{t("miss_day")}</button>}<button onClick={sample.leave}>{t("leave_sample")}</button></div>}
+      {sample && <div className="note">{sample.show && <button onClick={sample.show}>{t("sample")}</button>}{sample.miss && here === "trail" && !begun && <button onClick={sample.miss}>{t("miss_day")}</button>}{sample.leave && <button onClick={sample.leave}>{t("leave_sample")}</button>}</div>}
       <div className="head"><span>{t.day(today)}</span><button className="streak" onClick={() => go("forest")} aria-label={`${t("in_a_row", { n: s.streak })}. ${t("my_forest")}`}><Icon n="tree" size={22} />{s.streak ? t("in_a_row", { n: s.streak }) : t("my_forest")}</button></div>
       {day ? <button className="plan" onClick={() => setTune(true)} aria-label={`${title}. ${rest ? t("resting", { muscles: rest }) : ""} ${t("change_today")}`}><Head title={title} sub={rest && !day.gentle ? t("resting", { muscles: rest }) : ""} /><Icon n="tune" size={24} /></button>
         : <div className="plan"><Head title={title} sub={next} /></div>}

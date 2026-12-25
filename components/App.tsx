@@ -1,5 +1,6 @@
 "use client";
 import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { PREVIEW } from "@/lib/ask";
 import { dayDiff, dayKey, addDays } from "@/lib/dates";
 import { Firefly } from "@/lib/firefly";
 import { loadWords, makeT, webCode, type Dict } from "@/lib/i18n";
@@ -22,8 +23,9 @@ const KEY = "ek-aur-2";
 export const newTrail = (s: State, today: string): Today => ({ ...makeDay({ place: s.place, minutes: USUAL[s.place], log: s.log, today }), date: today });
 /** A new day starts here: yesterday is written down, and today's trail is made. */
 const open = (s: State, today: string): State => { const r = roll(s, today); return r.began && whereAmI(r, today) === "trail" && r.day?.date !== today ? { ...r, day: newTrail(r, today) } : r; };
-const load = (): State => { try { const x = JSON.parse(localStorage.getItem(KEY) ?? "null"); if (x?.v === 2) return { ...fresh(), ...x }; } catch { /* nothing saved, or not readable */ } return fresh(); };
-const save = (s: State) => { try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { try { localStorage.setItem(KEY, JSON.stringify({ ...s, cases: s.cases.map(c => ({ ...c, audio: undefined })) })); } catch { /* private window */ } } };
+/** The preview page is there to show the app, so it keeps nothing and every visit starts at the very beginning. */
+const load = (): State => { if (PREVIEW) return fresh(); try { const x = JSON.parse(localStorage.getItem(KEY) ?? "null"); if (x?.v === 2) return { ...fresh(), ...x }; } catch { /* nothing saved, or not readable */ } return fresh(); };
+const save = (s: State) => { if (PREVIEW) return; try { localStorage.setItem(KEY, JSON.stringify(s)); } catch { try { localStorage.setItem(KEY, JSON.stringify({ ...s, cases: s.cases.map(c => ({ ...c, audio: undefined })) })); } catch { /* private window */ } } };
 const guess = () => { for (const l of navigator.languages ?? []) { const two = l.toLowerCase().split("-")[0], hit = LANGS.find(x => x.code.split("-")[0] === (two === "or" ? "od" : two)); if (hit) return hit.code; } return "en-IN"; };
 
 export default function App() {
@@ -47,13 +49,14 @@ export default function App() {
   const washed = !!s?.began && whereAmI(s, today) === "washed", started = !!s?.began, screen: Screen = view === "trail" && washed ? "court" : view;
   useEffect(() => { if (screen !== view) setView(screen); }, [screen, view]); // the hearing stays open until it is over
 
+  const show = useCallback(() => { setDemo(open(samplePerson(L.code, clock, { rain: t("old_rain"), veg: t("fact_veg") }, line(L, "old_rain")), clock)); setView("trail"); }, [L, clock, t]);
   const ctx = useMemo<Context | null>(() => gear && s && { ...gear, s, up, today, t, L, go, say, talk: () => setTalking(true), ...(demo ? { sample: {
     miss: () => { gear.scene.start = 0; setSkip(dayDiff(clock, nextPlanned(demo.days, today))); setDemo({ ...demo, day: null }); setView("trail"); },
-    leave: () => { gear.scene.start = 0; setDemo(null); setSkip(0); setView("trail"); } } } : {}) }, [gear, s, up, today, t, L, go, say, demo, clock]);
+    leave: () => { gear.scene.start = 0; if (PREVIEW) setMine({ ...fresh(), lang: demo.lang }); setDemo(null); setSkip(0); setView("trail"); } } } : PREVIEW && started ? { sample: { show: () => { gear.scene.start = 0; show(); } } } : {}) }, [gear, s, up, today, t, L, go, say, demo, clock, show, started]);
   return <div className="app">
     <canvas ref={woods} className="woods" aria-hidden="true" />
     {ctx && s && <AppContext.Provider value={ctx}>
-      <main key={demo ? "demo" : "mine"}>{!started ? <Welcome onSample={() => { setDemo(open(samplePerson(L.code, clock, { rain: t("old_rain"), veg: t("fact_veg") }, line(L, "old_rain")), clock)); setView("trail"); }} />
+      <main key={demo ? "demo" : "mine"}>{!started ? <Welcome onSample={show} />
         : screen === "walk" ? <Walk /> : screen === "finish" ? <Finish /> : screen === "court" ? <Court /> : screen === "forest" ? <Forest /> : <Trail />}</main>
       {talking && <Talk onClose={() => setTalking(false)} onCourt={() => go("court")} />}
     </AppContext.Provider>}
