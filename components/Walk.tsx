@@ -16,7 +16,7 @@ const REST = { gym: 75, home: 30 };     // seconds
 /** One stop after another: get ready, count, rest, walk on. */
 export function Walk() {
   const { s, up, t, L, today, scene, fly, go, say, talk, talking } = useApp(), day = s.day;
-  const canvas = useRef<HTMLCanvasElement>(null), rings = useRef<Rings | null>(null), alive = useRef(true), held = useRef(false), early = useRef(false), silent = useRef(talking);
+  const canvas = useRef<HTMLCanvasElement>(null), title = useRef<HTMLDivElement>(null), rings = useRef<Rings | null>(null), alive = useRef(true), held = useRef(false), early = useRef(false), silent = useRef(talking);
   const [i, setI] = useState(() => (day ? Math.min(currentStop(day), day.stops.length - 1) : 0)), [phase, setPhase] = useState<Phase>("ready");
   const [n, setN] = useState(0), [left, setLeft] = useState(0), [paused, setPaused] = useState(false), [gold, setGold] = useState(false);
   const stop = day?.stops[i], m = stop && getMove(stop.move), secs = m?.unit === "secs", target = stop?.target ?? 1, more = !!stop?.oneMore;
@@ -39,7 +39,8 @@ export function Walk() {
 
   const endSet = (did: number) => { setGold(false); setPaused(false); held.current = false; if (did < 1) return setPhase("ready"); up(o => reshape(o, d => ({ ...d, stops: d.stops.map((x, k) => (k === i ? { ...x, did: [...x.did, did] } : x)) }))); setLeft(REST[day?.place ?? "gym"]); setPhase("rest"); };
   const walkOn = async () => {
-    setPhase("walk"); await scene.to({ zoom: 1, mid: 0, lift: 0, dim: 0 }, 850); if (!alive.current) return;
+    setPhase("walk"); await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame); const words = title.current; // the new title is there now, and the moon stays under it
+    await scene.to({ zoom: 1, mid: 0, lift: 0, sky: Math.max(0.2, ((words?.offsetTop ?? 0) + (words?.offsetHeight ?? 0) + 44) / scene.H), dim: 0 }, 850); if (!alive.current) return;
     await scene.to({ p: scene.start + i + 1 }, 1700); if (!alive.current) return; setI(i + 1); setPhase("ready");
   };
   const leave = () => { if (last) go("finish"); else void walkOn(); };
@@ -86,7 +87,7 @@ export function Walk() {
     <Stops day={day} at={i} />
     <div className={`col set on-${phase}`} inert={talking}>
       <div className="top"><button className="bare" aria-label={t("close")} onClick={() => go("trail")}><Icon n="close" /></button><button className="bare" aria-label={t(s.quiet ? "sound_on" : "sound_off")} onClick={() => { wake(); up(o => ({ ...o, quiet: !o.quiet })); }}><Icon n={s.quiet ? "quiet" : "sound"} /></button></div>
-      <div className="name">{phase === "walk" ? <h1 key="next">{nextName}</h1> : <><h1>{t.move(stop.move)}</h1><p className="sub">{resting ? t("rest") : info || " "}</p></>}</div>
+      <div className="name" ref={title}>{phase === "walk" ? <h1 key="next">{nextName}</h1> : <><h1>{t.move(stop.move)}</h1><p className="sub">{resting ? t("rest") : info || "\u00a0"}</p></>}</div>
       <button className="ringbox" onClick={tapRings} disabled={phase !== "count"} aria-label={n < 0 ? t("go") : paused ? t("keep_going") : t("tap_pause")}>
         <canvas ref={canvas} aria-hidden="true" /><span key={phase === "count" ? n : phase} className={`big ${phase === "count" && n ? "tick" : ""} ${phase === "count" && n < 0 ? "soon" : ""}`} role="timer">{number}{(secs && phase !== "rest" && !(phase === "count" && n < 0)) || resting ? <i>s</i> : null}</span>
       </button>

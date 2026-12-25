@@ -24,8 +24,8 @@ export function Court() {
   useEffect(() => { alive.current = true; if (!early) void say("v_summons"); return () => { alive.current = false; hush(); fly.mood = "rest"; fly.level = 0; }; }, [early, fly, say]);
   useEffect(() => {
     if (!early) scene.start = 0;
-    if (step === "bridge" || step === "across") void scene.to({ p: 0, zoom: 1.85, mid: 0.8, pan: 0, wood: 0, lift: 0.05, dim: 0, flood: 1, camp: 0, grow: 1 }, 1100);
-    else void scene.to(early ? { zoom: 1, mid: 0, pan: 0, wood: 0, lift: -0.3, dim: 0.2, camp: 0, grow: 1 } : { p: 0, zoom: 1.12, mid: 0.5, pan: 0, wood: 0, lift: -0.2, dim: 0, flood: 1, camp: 0, grow: 1 }, 1500);
+    if (step === "bridge" || step === "across") void scene.to({ p: 0, zoom: 1.85, mid: 0.8, pan: 0, wood: 0, lift: 0.05, sky: -0.15, dim: 0, flood: 1, camp: 0, grow: 1 }, 1100);
+    else void scene.to(early ? { zoom: 1, mid: 0, pan: 0, wood: 0, lift: -0.3, sky: -0.15, dim: 0.2, camp: 0, grow: 1 } : { p: 0, zoom: 1.12, mid: 0.5, pan: 0, wood: 0, lift: -0.2, sky: -0.15, dim: 0, flood: 1, camp: 0, grow: 1 }, 1500);
   }, [scene, early, step]);
   useEffect(() => { roll.current?.scrollTo({ top: 1e5, behavior: "smooth" }); }, [shown, step]);
 

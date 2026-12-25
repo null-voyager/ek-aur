@@ -24,3 +24,8 @@ test("a date falls back to numbers when the phone doesn't know the month's name"
   assert.equal(plainDate("8 December", d, "en-IN"), "8 December");
   assert.equal(plainDate("2026 M12 8", d, "sat-IN", true), "8/12/2026", "and it keeps the year of an old workout");
 });
+
+test("every script gets our own letters: files of one font family must name the same weights, or the browser uses only some of them", () => {
+  const faces = [...readFileSync(new URL("../app/fonts.css", import.meta.url), "utf8").matchAll(/font-family:"([^"]+)";font-weight:([\d ]+);/g)].map(m => [m[1], m[2]]); assert.ok(faces.length > 12);
+  for (const family of new Set(faces.map(f => f[0]))) assert.equal(new Set(faces.filter(f => f[0] === family).map(f => f[1])).size, 1, family);
+});

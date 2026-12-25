@@ -1,5 +1,6 @@
 import test from "node:test"; import assert from "node:assert/strict";
-import { Stroll, ringPath, ringsOf, setsText, treeOf, treesOf } from "../lib/grove.ts";
+import { Stroll, ringPath, ringsOf, setsText, treeOf, treesOf, goldOf } from "../lib/grove.ts";
+import { MOVES } from "../lib/moves.ts";
 import type { Log } from "../lib/plan.ts";
 
 const day = (day: string, place: "gym" | "home", ...stops: Log["stops"]): Log => ({ day, place, minutes: 45, stops });
@@ -40,4 +41,14 @@ test("a step takes you exactly one tree further, also when you tap quickly", () 
 });
 test("a ring is a closed line around the middle, and no two are the same", () => {
   const nums = (p: string) => p.match(/-?\d+(\.\d+)?/g)!.map(Number); for (const r of [4, 20, 60]) { const n = nums(ringPath(2, r)); for (let i = 0; i < n.length; i += 2) assert.ok(Math.abs(Math.hypot(n[i], n[i + 1]) - r) < r * 0.09); } assert.match(ringPath(1, 9), /^M.*Z$/); assert.notEqual(ringPath(1, 9), ringPath(2, 9));
+});
+
+test("the finish says how today's one more compares with last time", () => {
+  const w = (day: string, stops: Log["stops"]): Log => ({ day, place: "gym", minutes: 45, stops }), x = (move: string, target: number, did: number[], kg?: number) => ({ move, target, did, oneMore: true, ...(kg === undefined ? {} : { kg }) });
+  assert.deepEqual(goldOf([w("2026-12-01", [x("squat", 9, [9, 9, 9])])]), { move: "squat", key: "one_more" }); // the first time there is nothing to compare with
+  assert.deepEqual(goldOf([w("2026-12-01", [x("squat", 8, [8])]), w("2026-12-03", [x("squat", 9, [9])])]), { move: "squat", key: "one_more_than" });
+  assert.deepEqual(goldOf([w("2026-12-01", [x("leg_press", 12, [12], 20)]), w("2026-12-03", [x("leg_press", 8, [8], 25)])]), { move: "leg_press", key: "step_up" });
+  assert.equal(goldOf([w("2026-12-01", [x("squat", 9, [8, 8])])]), null); // it wasn't reached, so nothing is claimed
+  assert.equal(goldOf([w("2026-12-01", [{ move: "squat", target: 9, did: [9] }])]), null); assert.equal(goldOf([]), null);
+  const easy = MOVES.find(m => m.harder)!; assert.deepEqual(goldOf([w("2026-12-01", [x(easy.id, 12, [12])]), w("2026-12-03", [x(easy.harder!, 8, [8])])]), { move: easy.harder, key: "step_up" });
 });

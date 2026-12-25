@@ -1,5 +1,6 @@
 "use client";
 import { createContext, useContext, useEffect, useRef, useState, type ReactNode } from "react";
+import { createPortal } from "react-dom";
 import type { State } from "@/lib/state";
 import type { Place } from "@/lib/moves";
 import type { Key, T } from "@/lib/i18n";
@@ -79,13 +80,14 @@ export function Sheet({ label, onClose, children, className = "" }: { label: str
     el.focus({ preventScroll: true }); addEventListener("keydown", key);
     return () => { removeEventListener("keydown", key); before?.focus?.({ preventScroll: true }); };
   }, []);
-  return <div className={`veil ${out ? "out" : ""}`} onPointerDown={e => { if (e.target === e.currentTarget) close(); }}>
+  // it lies over the whole app, so it stays put when the page under it scrolls
+  return createPortal(<div className={`veil ${out ? "out" : ""}`} onPointerDown={e => { if (e.target === e.currentTarget) close(); }}>
     <section ref={box} className={`sheet ${className}`} role="dialog" aria-modal="true" aria-label={label} tabIndex={-1}>
       <Seat className="perch" />
       <button className="x" aria-label={t("close")} onClick={close}><Icon n="close" /></button>
       {typeof children === "function" ? children(close) : children}
     </section>
-  </div>;
+  </div>, document.querySelector(".app")!);
 }
 
 /** A page to read and change things, in a calm clearing. */

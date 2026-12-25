@@ -61,9 +61,9 @@ svg { display: block; flex: none; }
 .tiny { width: 48px; height: 48px; min-height: 0; box-shadow: none; }
 
 /* Trail */
-.head { display: flex; align-items: center; justify-content: space-between; gap: 12px; min-height: 48px; }
-.today { display: flex; align-items: center; gap: 10px; min-height: 48px; margin-inline-start: -8px; padding: 4px 12px 4px 8px; color: var(--mist); font-weight: 600; border-radius: 24px; } .today svg { color: var(--bark); }
-.streak { display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 16px 4px 12px; border-radius: 24px; background: rgba(66, 80, 71, .72); color: var(--paper); font-weight: 700; font-size: 16px; }
+.head { display: flex; align-items: center; justify-content: space-between; gap: 6px; min-height: 48px; }
+.today { display: flex; align-items: center; gap: 10px; min-height: 48px; margin-inline-start: -8px; padding: 4px 12px 4px 8px; color: var(--mist); font-weight: 600; border-radius: 24px; min-width: 0; } .today span { min-width: 0; padding-inline: 4px; margin-inline: -4px; overflow: hidden; white-space: nowrap; text-overflow: ellipsis; } .today svg { color: var(--bark); }
+.streak { flex: none; white-space: nowrap; display: flex; align-items: center; gap: 8px; min-height: 44px; padding: 4px 16px 4px 12px; border-radius: 24px; background: rgba(66, 80, 71, .72); color: var(--paper); font-weight: 700; font-size: 16px; }
 [dir=rtl] .streak { padding: 4px 12px 4px 16px; }
 .streak svg { color: var(--leaf); }
 .plan { align-self: flex-start; text-align: start; margin-top: 4px; max-width: 78%; min-height: 52px; border-radius: 14px; }
@@ -87,8 +87,8 @@ svg { display: block; flex: none; }
 .now .disc::before { content: ""; position: absolute; inset: -5px; border-radius: 50%; border: 3px solid var(--leaf); animation: ripple 3s var(--out) infinite; }
 .now.gold .disc::before { border-color: var(--moon); }
 @keyframes ripple { from { transform: scale(1); opacity: .65; } 70%, to { transform: scale(1.55); opacity: 0; } }
-.tag { position: absolute; top: 46px; left: calc(58px + 46px * var(--s, 1)); width: max-content; max-width: 172px; transform: translateY(-50%) scale(calc(.62 + .38 * var(--s, 1))); transform-origin: left center; font-weight: 700; font-size: 20px; line-height: calc(var(--lh) - .22); color: var(--paper); text-shadow: 0 1px 8px rgba(35, 42, 46, .75); text-wrap: balance; }
-.right .tag { left: auto; right: calc(58px + 46px * var(--s, 1)); transform-origin: right center; text-align: right; }
+.tag { position: absolute; top: 46px; left: calc(58px + 46px * var(--s, 1)); width: max-content; max-width: calc(172px / (.62 + .38 * var(--s, 1))); transform: translateY(-50%) scale(calc(.62 + .38 * var(--s, 1))); transform-origin: left center; font-weight: 700; font-size: 20px; line-height: calc(var(--lh) - .22); color: var(--paper); text-shadow: 0 1px 8px rgba(35, 42, 46, .75); text-wrap: balance; }
+.right .tag { left: auto; right: calc(58px + 46px * var(--s, 1)); transform-origin: right center; text-align: left; } /* a second line starts at the far side, where the trail isn't in the way */
 .tag em, .tag small { display: block; font-style: normal; font-size: 16px; font-weight: 700; color: var(--moon); } .tag small { color: var(--mist); font-weight: 600; }
 .stop:focus-visible { outline: none; } .stop:focus-visible .disc { outline: 3px solid var(--paper); outline-offset: 4px; }
 
@@ -136,11 +136,11 @@ svg { display: block; flex: none; }
 
 /* Talking to Jugnu */
 .tall { height: 88%; } .tall .langs { flex: 1; }
-.talk { min-height: min(640px, 86%); max-height: 95%; }
+.talk { min-height: min(640px, 86%); max-height: 95%; overflow: hidden; } /* long answers scroll, the microphone stays */
 .lamp { flex: none; height: 96px; display: grid; place-items: center; }
 .heard { color: var(--mist); text-align: center; font-size: 17px; text-wrap: balance; }
 .reply { text-align: center; font-size: 24px; line-height: calc(var(--lh) - .08); font-weight: 600; text-wrap: balance; animation: appear .6s both; } .reply.long { font-size: 21px; }
-.mid { flex: 1 0 auto; display: flex; flex-direction: column; align-items: center; justify-content: center; gap: 16px; }
+.mid { flex: 1; min-height: 0; overflow: auto; scrollbar-width: none; display: flex; flex-direction: column; align-items: center; gap: 16px; } .mid > * { flex: none; max-width: 100%; } .mid > :first-child { margin-top: auto; } .mid > :last-child { margin-bottom: auto; }
 .mid .chips { justify-content: center; }
 .changed { display: flex; align-items: center; gap: 6px; padding: 4px 6px 4px 18px; border-radius: 28px; background: rgba(167, 192, 128, .16); color: var(--leaf); font-weight: 600; }
 .changed button { display: flex; align-items: center; gap: 6px; min-height: 44px; padding: 0 14px; border-radius: 22px; color: var(--paper); }
@@ -210,10 +210,13 @@ svg { display: block; flex: none; }
 .lost h1 { max-width: 420px; font-size: 26px; } .lost .row { width: 100%; max-width: 420px; flex-wrap: wrap; } .lost .btn { text-decoration: none; flex: 1 1 180px; }
 .glow { width: 150px; height: 150px; margin-bottom: -20px; border-radius: 50%; background: radial-gradient(circle, #fff6dc 0 4%, rgba(235, 205, 140, .72) 8%, rgba(219, 188, 127, .2) 32%, transparent 68%); animation: breathe 3s ease-in-out infinite alternate; } @keyframes breathe { to { transform: scale(1.14); } }
 
+@media (max-width: 380px) { .today, .streak { font-size: 15px; } }
+@media (max-width: 350px) { :root { --edge: 18px; } .today, .streak { font-size: 14px; } .dayb { font-size: 15px; } }
 @media (max-height: 700px) {
   .col { padding-top: max(12px, env(safe-area-inset-top)); padding-bottom: 6px; }
   h1 { font-size: 26px; } .name h1 { font-size: 25px; } .btn, .round { min-height: 54px; height: 54px; } .round { width: 54px; } .link { min-height: 42px; }
   .under { min-height: 96px; gap: 8px; padding-bottom: 8px; } .under .cue { font-size: 16px; } .stepper button { width: 46px; height: 46px; } .onemore { font-size: 32px; }
   .court { padding-top: 20px; } .inner { gap: 12px; max-height: calc(80dvh - 36px); } .mic { width: 74px; height: 74px; } .lamp { height: 70px; } .reply { font-size: 21px; } .tracks { gap: 10px; } .track { padding: 13px 16px; }
 }
+@media (max-height: 640px) { .food + .food { display: none; } .logo { font-size: 34px; } } /* the new tree needs the room */
 @media (prefers-reduced-motion: reduce) { *, *::before, *::after { animation-duration: .01s !important; transition-duration: .01s !important; animation-iteration-count: 1 !important; } }

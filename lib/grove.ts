@@ -19,6 +19,14 @@ export const treesOf = (log: Log[]): Tree[] => log.map(treeOf).reverse();
 export const ringsOf = (l: Log): boolean[] => l.stops.flatMap(s => s.did.map((_, i) => !!s.oneMore && i === s.did.length - 1));
 export const setsText = (did: number[]) => (did.length > 1 && did.every(n => n === did[0]) ? `${did.length} × ${did[0]}` : did.join(", "));
 
+/** Today's "one more", if it was reached, and how it compares with last time. */
+export function goldOf(log: Log[]): { move: string; key: "one_more" | "one_more_than" | "step_up" } | null {
+  const x = log.at(-1)?.stops.find(s => s.oneMore && s.did.some(n => n >= s.target)); if (!x) return null;
+  const past = log.slice(0, -1).flatMap(l => l.stops).filter(s => s.did.length), same = past.filter(s => s.move === x.move).at(-1);
+  if (same) return { move: x.move, key: (x.kg ?? 0) > (same.kg ?? 0) ? "step_up" : "one_more_than" };
+  return { move: x.move, key: past.some(s => getMove(s.move)?.harder === x.move) ? "step_up" : "one_more" };
+}
+
 /** A ring as an SVG path, a little uneven, like the rings inside a real tree. */
 export function ringPath(i: number, r: number): string {
   const n = 28, at = (k: number) => { const a = (k / n) * Math.PI * 2, d = r * (1 + 0.035 * Math.sin(3 * a + 0.7 * i) + 0.02 * Math.sin(5 * a + i)); return [Math.cos(a) * d, Math.sin(a) * d]; }, f = (x: number) => x.toFixed(2);

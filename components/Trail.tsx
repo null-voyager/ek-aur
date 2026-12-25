@@ -4,7 +4,7 @@ import { MUSCLES, getMove } from "@/lib/moves";
 import { currentStop, freshness, lengthOf, rebuild, swapStop, type Day, type Stop } from "@/lib/plan";
 import { complete, needed, newTrail, nextPlanned, whereAmI, worked, type State } from "@/lib/state";
 import { foodsFor } from "@/lib/foods";
-import { setsText } from "@/lib/grove";
+import { goldOf, setsText } from "@/lib/grove";
 import type { Key, T } from "@/lib/i18n";
 import { wake } from "@/lib/voice";
 import { Chips, Icon, Sheet, Stepper, useApp } from "./ui";
@@ -32,12 +32,14 @@ export function Stops({ day, at, onPick }: { day: Day; at: number; onPick?: (i: 
 export function Trail() {
   const { s, up, t, L, today, scene, fly, go, talk, talking, sample } = useApp();
   const here = whereAmI(s, today), day = here === "trail" && s.day?.date === today ? s.day : null, at = day ? Math.min(currentStop(day), day.stops.length - 1) : 0;
-  const [pick, setPick] = useState<number | null>(null), [tune, setTune] = useState(false), [grow, setGrow] = useState(false), open = tune || pick !== null || grow;
+  const [pick, setPick] = useState<number | null>(null), [tune, setTune] = useState(false), [grow, setGrow] = useState(false), [room, setRoom] = useState(0), mouth = useRef<HTMLSpanElement>(null), open = tune || pick !== null || grow;
   const begun = !!day?.stops.some(x => x.did.length), over = !!day && currentStop(day) >= day.stops.length, camp = here === "rest" || here === "excused", done = here === "done", hint = here === "trail" && !begun && !s.met;
   useEffect(() => {
     if (done) scene.turn(); // you stand in your forest, and the new tree is right in front of you
-    void scene.to({ ...(done ? { ...scene.facing(0), wood: 1 } : { p: scene.start + at, pan: 0, wood: 0 }), zoom: 1, mid: 0, lift: open ? -0.24 : hint ? -0.045 : done ? -0.03 : 0, dim: 0, ...(scene.start ? {} : { flood: 0, planks: 0 }), camp: camp ? 1 : 0, grow: 1 }, open ? 700 : scene.start && scene.v.p < scene.start ? 2600 : 1200);
-  }, [scene, at, done, camp, open, hint]);
+    void scene.to({ ...(done ? { ...scene.facing(0), wood: 1 } : { p: scene.start + at, pan: 0, wood: 0 }), zoom: 1, mid: 0, lift: open ? -0.24 : hint ? room : done ? -0.03 : 0, sky: open ? -0.15 : 0.2, dim: 0, ...(scene.start ? {} : { flood: 0, planks: 0 }), camp: camp ? 1 : 0, grow: 1 }, open ? 700 : scene.start && scene.v.p < scene.start ? 2600 : 1200);
+  }, [scene, at, done, camp, open, hint, room]);
+  // the first stop makes room for what Jugnu says beside the microphone
+  useEffect(() => { const m = mouth.current, tip = m?.querySelector<HTMLElement>(".bubble"); if (!hint || !tip) return; const see = new ResizeObserver(() => setRoom(scene.above(m!.getBoundingClientRect().top - 12 - tip.offsetHeight))); see.observe(tip); see.observe(document.body); return () => see.disconnect(); }, [scene, hint]);
   // Jugnu waits above the stop you're on, by the fire on rest days, or beside your new tree.
   useEffect(() => fly.sit(() => { if (camp) return scene.fire(); const q = done ? scene.tree(0) : null; if (q) return { x: q.x - q.side * q.h * (q.half + 0.05), y: q.y - q.h * 0.5 }; const p = scene.stop(at), k = p.s; return { x: p.x + (at % 2 ? -58 : 58) * k, y: p.y - 62 * k }; }), [fly, scene, at, done, camp]);
   const rest = (day?.resting ?? []).slice(0, 2).map((m, i) => (i ? t.muscle(m).toLocaleLowerCase(L.code) : t.muscle(m))).join(", "), next = t("next_trail", { day: t.day(nextPlanned(s.days, today)) });
@@ -47,7 +49,7 @@ export function Trail() {
     {day && <Stops day={day} at={at} onPick={i => { wake(); setPick(i); }} />}
     <div className={`col ${open ? "away" : ""}`} inert={open || talking}>
       {sample && <div className="note">{sample.show && <button onClick={sample.show}>{t("sample")}</button>}{sample.miss && here === "trail" && !begun && <button onClick={sample.miss}>{t("miss_day")}</button>}{sample.leave && <button onClick={sample.leave}>{t("leave_sample")}</button>}</div>}
-      <div className="head"><button className="today" aria-label={`${t.day(today)}. ${t("settings")}`} onClick={() => go("settings")}><Icon n="tune" />{t.day(today)}</button><button className="streak" onClick={() => go("forest")} aria-label={`${s.streak ? `${t("in_a_row", { n: s.streak })}. ` : ""}${t("my_forest")}`}><Icon n="tree" size={22} />{s.streak ? t("in_a_row", { n: s.streak }) : t("forest")}</button></div>
+      <div className="head"><button className="today" aria-label={`${t.day(today)}. ${t("settings")}`} onClick={() => go("settings")}><Icon n="tune" /><span>{t.day(today)}</span></button><button className="streak" onClick={() => go("forest")} aria-label={`${s.streak ? `${t("in_a_row", { n: s.streak })}. ` : ""}${t("my_forest")}`}><Icon n="tree" size={22} />{s.streak ? t("in_a_row", { n: s.streak }) : t("forest")}</button></div>
       {day ? <button className="plan" onClick={() => setTune(true)} aria-label={`${title}. ${sub ? `${sub}. ` : ""}${t("change_today")}`}><h1><span className="can">{title}<Icon n="down" size={22} /></span>{sub && <small>{sub}</small>}</h1></button>
         : <div className="plan"><h1>{title}<small>{next}</small></h1></div>}
       <div className="gap" />
@@ -56,7 +58,7 @@ export function Trail() {
           : here === "trail" ? <button className="btn" onClick={() => { wake(); go("walk"); }}>{begun ? t("keep_going") : t("start")}</button>
           : done ? <button className="btn quiet" onClick={() => go("forest")}>{t("my_forest")}</button>
           : <button className="btn quiet" onClick={() => up(o => ({ ...o, day: newTrail(o, today) }))}>{t("train_anyway")}</button>}
-        <span className="mouth">{hint && <button className="bubble" onClick={talk}>{t("mic_tip")}</button>}<button className="round" aria-label={t("talk")} onClick={talk}><Icon n="mic" size={26} /></button></span>
+        <span className="mouth" ref={mouth}>{hint && <button className="bubble" onClick={talk}>{t("mic_tip")}</button>}<button className="round" aria-label={t("talk")} onClick={talk}><Icon n="mic" size={26} /></button></span>
       </div>
       {over ? <div className="link" /> : here !== "trail" ? <button className="link" onClick={() => setGrow(true)}>{t("leaves")}</button>
         : worked(day) ? <button className="link" onClick={() => go("finish")}>{t("enough")}</button>
@@ -113,17 +115,16 @@ function Growing({ onClose }: { onClose: () => void }) {
 
 /** The trail is finished: the workout is written down, and a tree grows. */
 export function Finish() {
-  const { s, up, t, today, scene, fly, go, say } = useApp(), [foods] = useState(() => foodsFor(s.facts.map(f => f.en), today)), begun = useRef(false), saved = !s.day, l = s.log.at(-1);
-  const gold = saved ? l?.stops.find(x => x.oneMore && x.did.some(n => n >= x.target)) : undefined, before = gold && s.log.slice(0, -1).some(o => o.stops.some(x => x.move === gold.move));
+  const { s, up, t, today, scene, fly, go, say } = useApp(), [foods] = useState(() => foodsFor(s.facts.map(f => f.en), today)), begun = useRef(false), saved = !s.day, gold = saved ? goldOf(s.log) : null;
   useEffect(() => { up(complete); }, [up]);
   useEffect(() => {
     if (!saved || begun.current) return; begun.current = true;
-    void (async () => { scene.turn(); scene.set({ grow: 0 }); await scene.to({ ...scene.facing(0), wood: 1, zoom: 1, mid: 0, lift: -0.135, dim: 0, flood: 0, planks: 0, camp: 0 }, 1500); void say("v_done"); fly.sparkle(24); await scene.to({ grow: 1 }, 1800, "spring"); fly.sparkle(24); })();
+    void (async () => { scene.turn(); scene.set({ grow: 0 }); await scene.to({ ...scene.facing(0), wood: 1, zoom: 1, mid: 0, lift: -0.135, sky: -0.15, dim: 0, flood: 0, planks: 0, camp: 0 }, 1500); void say("v_done"); fly.sparkle(24); await scene.to({ grow: 1 }, 1800, "spring"); fly.sparkle(24); })();
   }, [saved, scene, fly, say]);
   // Jugnu circles the new tree while it grows, then rests beside it.
   useEffect(() => { const t0 = performance.now(); return fly.sit(() => { const q = scene.tree(0); if (!saved || !q) return null; const full = q.h / Math.max(0.05, scene.v.grow), a = (performance.now() - t0) / 1000, w = Math.max(0, 1 - a / 5); return { x: q.x + Math.cos(a * 2.6) * full * 0.36 * w - q.side * full * (q.half + 0.05) * (1 - w), y: q.y - q.h * Math.min(0.5, 0.1 + a / 9) + Math.sin(a * 2.6) * full * 0.08 * w }; }, { size: 1.25 }); }, [fly, scene, saved]);
   return <div className="col shade">
-    <div className="ctr proud"><h1 className="logo">{t("in_a_row", { n: s.streak })}</h1><p className="sub">{t("new_tree")}</p>{gold && <p className="goldw">{t.move(gold.move)}: {t(before ? "one_more_than" : "one_more")}</p>}</div>
+    <div className="ctr proud"><h1 className="logo">{t("in_a_row", { n: s.streak })}</h1><p className="sub">{t("new_tree")}</p>{gold && <p className="goldw">{t.move(gold.move)}: {t(gold.key)}</p>}</div>
     <div className="gap" />
     <div className="foods"><h2>{t("eat_now")}</h2>{foods.map(f => <div className="food" key={f.id}><span>{t.food(f.id)}</span><small>{t("protein", { n: f.protein })}</small></div>)}</div>
     <div className="row" style={{ marginTop: 16 }}><button className="btn" onClick={() => go("forest")}>{t("my_forest")}</button></div>

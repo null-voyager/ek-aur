@@ -3,7 +3,7 @@ export type Mood = "rest" | "listen" | "think" | "talk";
 type Spot = { x: number; y: number };
 export class Firefly {
   mood: Mood = "rest"; level = 0; x = -40; y = 200;
-  private c: CanvasRenderingContext2D; private raf = 0; private last = 0; private dpr = 1; private W = 1; private H = 1; private size = 1; private vx = 0; private vy = 0; private glow = 0; private tail: { x: number; y: number; a: number }[] = []; private calm = false;
+  private c: CanvasRenderingContext2D; private raf = 0; private last = 0; private dpr = 1; private W = 1; private H = 1; private size = 1; private vx = 0; private vy = 0; private glow = 0; private tail: { x: number; y: number; a: number }[] = []; private calm = false; private busy = true;
   private spots: { get: () => Spot | null; hard: boolean; size: number }[] = [];
   constructor(private el: HTMLCanvasElement) { this.c = el.getContext("2d")!; this.calm = matchMedia("(prefers-reduced-motion: reduce)").matches; this.fit(); this.raf = requestAnimationFrame(this.tick); }
   end() { cancelAnimationFrame(this.raf); }
@@ -12,7 +12,7 @@ export class Firefly {
   sit(get: () => Spot | null, { hard = false, size = 1 } = {}) { const s = { get, hard, size }; this.spots.push(s); return () => { this.spots = this.spots.filter(x => x !== s); }; }
   sparkle(n = 14) { for (let i = 0; i < n; i++) this.tail.push({ x: this.x + (Math.random() - 0.5) * 46, y: this.y + (Math.random() - 0.5) * 46, a: 1 }); }
   private tick = (now: number) => {
-    this.raf = requestAnimationFrame(this.tick); if (document.hidden) return;
+    this.raf = requestAnimationFrame(this.tick); if (document.hidden || (!this.busy && now - this.last < 30)) return; // breathing softly needs fewer pictures than flying
     const dt = Math.min(0.05, (now - this.last) / 1000 || 0.016), t = now / 1000; this.last = now;
     let to: Spot | null = null, hard = false; for (let i = this.spots.length - 1; i >= 0 && !to; i--) { const s = this.spots[i]; to = s.get(); hard = s.hard; if (to) this.size += (s.size - this.size) * Math.min(1, dt * 5); }
     if (to) {
@@ -22,6 +22,7 @@ export class Firefly {
     this.glow += ((this.mood === "rest" ? 0.1 + 0.08 * Math.sin(t * 2.1) : this.mood === "think" ? 0.3 : 0.25 + this.level) - this.glow) * Math.min(1, dt * 12);
     if (!this.calm && (hard || Math.hypot(this.vx, this.vy) > 40)) this.tail.push({ x: this.x, y: this.y, a: 0.8 });
     this.tail = this.tail.filter(p => (p.a -= dt * 1.5) > 0).slice(-60);
+    this.busy = hard || this.mood !== "rest" || this.tail.length > 0 || Math.hypot(this.vx, this.vy) > 30;
     const c = this.c; c.setTransform(this.dpr, 0, 0, this.dpr, 0, 0); c.clearRect(0, 0, this.W, this.H); if (!to) return;
     for (const p of this.tail) { c.globalAlpha = p.a * 0.5; c.fillStyle = "#dbbc7f"; c.beginPath(); c.arc(p.x, p.y, 2.6 * p.a * this.size, 0, 7); c.fill(); } c.globalAlpha = 1;
     const R = (30 + 46 * this.glow) * this.size, g = c.createRadialGradient(this.x, this.y, 0, this.x, this.y, R); g.addColorStop(0, "rgba(255,238,190,.95)"); g.addColorStop(0.12, "rgba(235,205,140,.72)"); g.addColorStop(0.4, "rgba(219,188,127,.2)"); g.addColorStop(1, "rgba(219,188,127,0)"); c.fillStyle = g; c.fillRect(this.x - R, this.y - R, R * 2, R * 2);
