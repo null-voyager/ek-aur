@@ -1,0 +1,12 @@
+{
+ "start":["चलो, शुरू करते हैं!","Let's go!"],
+ "right":["एकदम सही!","Exactly right!"],
+ "wrong":["अरे नहीं यार! कोई बात नहीं।","Oh no! Never mind."],
+ "two":["बस दो और!","Just two more!"],
+ "done":["शाबाश! आज का काम हो गया।","Well done! That's today sorted."],
+ "missed":["अरे! कल कहाँ थे? बोलो, सुन रहा हूँ।","Hey! Where were you? Go on, I'm listening."],
+ "rest":["आज आराम करो। तुम्हारी स्ट्रीक सुरक्षित है।","Rest today. Your streak is safe."],
+ "saved":["सज़ा पूरी! स्ट्रीक बच गई।","Sentence served! Your streak is saved."],
+ "n1":["एक!","One!"],"n2":["दो!","Two!"],"n3":["तीन!","Three!"],"n4":["चार!","Four!"],"n5":["पाँच!","Five!"],
+ "n6":["छह!","Six!"],"n7":["सात!","Seven!"],"n8":["आठ!","Eight!"],"n9":["नौ!","Nine!"],"n10":["दस!","Ten!"]
+}
