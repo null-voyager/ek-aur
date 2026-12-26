@@ -18,11 +18,10 @@ const small = (l: Log) => l.stops.map(s => !!s.oneMore);
 
 /** You turn round on the trail, and there they are: one tree for every workout, the newest one closest to you. */
 export function Forest() {
-  const { s, t, today, scene, fly, go } = useApp(), n = s.log.length, [at, setAt] = useState(0), [open, setOpen] = useState<number | null>(null), [walked, setWalked] = useState(false);
+  const { s, t, today, scene, fly, go, wide } = useApp(), n = s.log.length, [at, setAt] = useState(0), [open, setOpen] = useState<number | null>(null), [walked, setWalked] = useState(false);
   const walk = useMemo(() => new Stroll(Math.max(1, n), 1), [n]), raf = useRef(0), prev = useRef(0), way = useRef<HTMLDivElement>(null), touch = useRef<{ x: number; y: number; from: number; t: number; far: boolean } | null>(null), wheel = useRef<ReturnType<typeof setTimeout>>(undefined);
-  const lift = open === null ? 0.035 : -0.19;
-  useEffect(() => { scene.turn(); void scene.to({ ...scene.facing(walk.at), wood: 1, zoom: 1, mid: 0, dim: 0, flood: 0, planks: 0, camp: 0, grow: 1 }, 1300); }, [scene, walk]);
-  useEffect(() => { void scene.to({ lift, sky: open === null ? 0.158 : -0.15 }, open === null ? 900 : 600); }, [scene, lift, open]);
+  useEffect(() => { scene.turn(); void scene.to({ ...scene.facing(walk.at), wood: 1, zoom: 1, mid: 0, dim: 0, flood: 0, planks: 0, camp: 0, grow: 1 }, 1300); }, [scene, walk, wide]);
+  useEffect(() => { const far = open === null; void scene.to(scene.low ? { lift: 0, sky: 0.1 } : { lift: far ? 0.035 : -0.19, sky: far ? 0.158 : -0.15 }, far ? 900 : 600); }, [scene, open, wide]);
   useEffect(() => () => { cancelAnimationFrame(raf.current); clearTimeout(wheel.current); }, []);
 
   const step = (now: number) => {

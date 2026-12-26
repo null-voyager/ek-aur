@@ -43,7 +43,7 @@ const PATH: [number, string][] = [[-1, "#d3c6aa"], [1, "#c9bd9f"], [3.4, "#a5a58
 
 export class Scene {
   v: View = { p: 0, lift: 0, sky: 0.2, zoom: 1, mid: 0, pan: 0, dim: 0, flood: 0, planks: 0, camp: 0, wood: 0, pick: 0, grow: 1 };
-  W = 1; H = 1; U = 1; cx = 0;
+  W = 1; H = 1; U = 1; cx = 0; low = false; front = 0.742; private half = 0; private step = STEP;
   private watchers = new Set<() => void>();
   mine: Tree[] = []; // your forest, the newest tree first
   moon = 1;    // which side of the sky it is on
@@ -60,7 +60,9 @@ export class Scene {
   watch(f: () => void) { this.watchers.add(f); return () => { this.watchers.delete(f); }; }
   size = () => {
     const r = this.el.getBoundingClientRect(); this.dpr = Math.min(this.sharp, devicePixelRatio || 1); this.stale = true;
-    this.W = r.width; this.H = r.height; this.U = Math.min(this.W, Math.max(330, this.H * 0.56), 480); this.cx = this.W / 2;
+    this.W = r.width; this.H = r.height; this.U = Math.min(this.W, Math.max(330, this.H * 0.56), 480);
+    // a phone on its side: the words take one half, and the picture stands in the middle of the other and gets the whole height
+    this.low = this.H <= 480 && this.W >= 560; this.cx = this.W * (this.low ? 0.5 + 0.235 * this.moon : 0.5); this.half = Math.min(this.cx, this.W - this.cx); this.front = this.low ? 0.8 : 0.742; this.step = this.low ? 0.178 : STEP;
     this.el.width = Math.round(this.W * this.dpr); this.el.height = Math.round(this.H * this.dpr);
   };
   set(v: Partial<View>) { this.tw = this.tw.filter(t => { const hit = t.k in v; if (hit) t.done(); return !hit; }); Object.assign(this.v, v); this.stale = true; }
@@ -73,7 +75,7 @@ export class Scene {
   /** The trail seen from above the path: y goes up and shrinks with distance, x swings from side to side. */
   private s = (dz: number) => Math.pow(SHRINK, dz);
   private Y = (dz: number) => {
-    const y0 = this.H * 0.742, far = y0 - (STEP / (1 - SHRINK)) * this.H;
+    const y0 = this.H * this.front, far = y0 - (this.step / (1 - SHRINK)) * this.H;
     return dz < 0 ? y0 + this.H * (0.1322 * -dz + 0.062 * dz * dz) : far + (y0 - far) * this.s(dz);
   };
   private X = (z: number, dz: number) => this.cx - ((Math.cos(Math.PI * z) - 0.05 * Math.cos(3 * Math.PI * z)) / 0.95) * this.U * 0.158 * (dz < 0 ? 1 / (1 + 0.75 * dz * dz) : Math.pow(0.93, dz));
@@ -88,11 +90,11 @@ export class Scene {
     return { x: e.x + (x - e.x) * k + this.side(e.x), y: e.y + (y - e.y) * k + this.v.lift * this.H, s: this.s(dz) * k * (this.U / 390), dz, side: Math.round(z) % 2 ? 1 : -1, fade: Math.max(0, Math.min(1, (5.6 - dz) * 2)) * Math.max(0, Math.min(1, (dz + 1) * 3)) };
   }
   /** The lift that brings the far end of the trail just below this height, so words above it stay easy to read. */
-  under(y: number) { return Math.max(-0.2, Math.min(0.12, (y + 16) / this.H - 0.327)); }
+  under(y: number) { return this.low ? 0 : Math.max(-0.2, Math.min(0.12, (y + 16) / this.H - 0.327)); }
   /** The lift that keeps the stop in front of you above this height. */
-  above(y: number) { return Math.max(-0.12, Math.min(0, (y - 72 * (this.U / 390)) / this.H - 0.742)); }
+  above(y: number) { return this.low ? 0 : Math.max(-0.12, Math.min(0, (y - 72 * (this.U / 390)) / this.H - this.front)); }
   /** A height for the moon under whatever ends at top, and over the far hills. Where there is no room for it, it stays out of sight. */
-  moonUnder(top: number, lift = 0) { const k = this.U / 390, r = 27 * k, high = top + r + 8, y = Math.min(Math.max(0.2 * this.H, high), this.Y(5.45) + lift * this.H - 26 * k - r); return y < high - 4 ? -0.15 : y / this.H; }
+  moonUnder(top: number, lift = 0) { if (this.low) return 0.1; const k = this.U / 390, r = 27 * k, high = top + r + 8, y = Math.min(Math.max(0.2 * this.H, high), this.Y(5.45) + lift * this.H - 26 * k - r); return y < high - 4 ? -0.15 : y / this.H; }
   /** Where today's nth stop is on the screen. */
   stop(i: number) { return this.place(this.start + i); }
   /** The bridge is one straight line between the two ends of the trail, before the camera is applied. */
@@ -108,14 +110,14 @@ export class Scene {
   private get gap() { return Math.max(0.12, Math.min(0.36, 4.6 / Math.max(1, this.mine.length))); }
   /** Where a tree stands before the camera is applied: always beside the trail, so it never hides the way. */
   private spot(m: Tree, dz: number) {
-    const k = this.U / 390, s = this.s(dz) * k, clear = this.U * 0.158 * Math.pow(0.93, Math.max(0, dz)) + this.wide(dz) * 0.5 + (m.kind === "pine" ? 34 : 50) * s, room = Math.max(10, Math.min(this.U * 1.1, this.W / 2 + 14 * k - clear));
+    const k = this.U / 390, s = this.s(dz) * k, clear = this.U * 0.158 * Math.pow(0.93, Math.max(0, dz)) + this.wide(dz) * 0.5 + (m.kind === "pine" ? 34 : 50) * s, room = Math.max(10, Math.min(this.U * 1.1, this.half + 14 * k - clear));
     return { dz, s, x: this.cx + m.side * (clear + room * Math.pow(m.off, 1.5)), y: this.Y(dz) + (m.off - 0.4) * 9 * s };
   }
   private away = (j: number) => this.home + FRONT + j * this.gap - this.v.p;
   private height = (m: Tree, j: number) => (150 + 92 * m.tall) * (1 + 0.14 * Math.max(0, 1 - Math.abs(j - this.v.pick))) * (j ? 1 : this.v.grow);
   /** The view that brings your jth tree in front of you. Between two trees it is halfway between the two views. */
   facing(j: number) {
-    const lean = (i: number) => { const m = this.mine[Math.max(0, Math.min(this.mine.length - 1, i))]; if (!m) return 0; const q = this.spot(m, FRONT), x = q.x - this.cx, edge = Math.max(0, this.W / 2 - (150 + 92 * m.tall) * 1.14 * q.s * HALF[m.kind] - 12); return (Math.sign(x) * Math.min(Math.abs(x), edge) - x) / this.U; }, i = Math.floor(j);
+    const lean = (i: number) => { const m = this.mine[Math.max(0, Math.min(this.mine.length - 1, i))]; if (!m) return 0; const q = this.spot(m, FRONT), x = q.x - this.cx, edge = Math.max(0, this.half - (150 + 92 * m.tall) * 1.14 * q.s * HALF[m.kind] - 12); return (Math.sign(x) * Math.min(Math.abs(x), edge) - x) / this.U; }, i = Math.floor(j);
     return { p: this.home + j * this.gap, pick: j, pan: lean(i) + (lean(i + 1) - lean(i)) * (j - i) };
   }
   /** Where your jth tree is on the screen, and how tall it is there. */
@@ -126,7 +128,7 @@ export class Scene {
   /** A good place beside the camp fire. */
   fire() { const e = this.eye(), z = this.v.zoom, k = this.U / 390, x = this.cx + this.U * CAMP - 134 * k, y = this.Y(0.02) - 46 * k; return { x: e.x + (x - e.x) * z + this.side(e.x), y: e.y + (y - e.y) * z + this.v.lift * this.H }; }
   /** How many of your trees go by for one pixel of pulling. */
-  get stride() { return 0.62 / (STEP * this.H) / this.gap; }
+  get stride() { return 0.62 / (this.step * this.H) / this.gap; }
   /** The tree under a finger, the closest one first. */
   treeAt(x: number, y: number): number | null {
     for (let j = 0; j < this.mine.length; j++) { const q = this.tree(j)!; if (q.dz < 0) continue; if (q.dz > 5) break; if (Math.abs(x - q.x) < Math.max(18, q.h * q.half) && y < q.y + 12 && y > q.y - Math.max(44, q.h)) return j; }
@@ -153,7 +155,7 @@ export class Scene {
     // stars
     c.fillStyle = "#d3c6aa"; for (let i = 0; i < 46; i++) { const x = rnd(i) * W, y = rnd(i + 90) * H * 0.3 + up * 0.25; c.globalAlpha = 0.1 + 0.24 * rnd(i + 7) * (0.6 + 0.4 * Math.sin(t * 0.8 + i)); c.beginPath(); c.arc(x, y, 0.7 + rnd(i + 3) * 0.7, 0, 7); c.fill(); } c.globalAlpha = 1;
     // moon
-    const mx = cx + U * 0.315 * this.moon, my = H * v.sky, mr = 27 * k, halo = c.createRadialGradient(mx, my, mr * 0.8, mx, my, mr * 5); halo.addColorStop(0, "rgba(230,220,195,.17)"); halo.addColorStop(1, "rgba(230,220,195,0)"); c.fillStyle = halo; c.fillRect(mx - mr * 5, my - mr * 5, mr * 10, mr * 10);
+    const mx = cx + U * (this.low ? 0.46 : 0.315) * this.moon, my = H * v.sky, mr = 27 * k, halo = c.createRadialGradient(mx, my, mr * 0.8, mx, my, mr * 5); halo.addColorStop(0, "rgba(230,220,195,.17)"); halo.addColorStop(1, "rgba(230,220,195,0)"); c.fillStyle = halo; c.fillRect(mx - mr * 5, my - mr * 5, mr * 10, mr * 10);
     c.fillStyle = "#ddd2b6"; c.beginPath(); c.arc(mx, my, mr, 0, 7); c.fill(); c.fillStyle = "rgba(120,120,100,.16)"; for (const [a, b, r] of [[-0.3, -0.25, 0.2], [0.32, 0.12, 0.27], [-0.12, 0.42, 0.15]]) { c.beginPath(); c.arc(mx + a * mr, my + b * mr, r * mr, 0, 7); c.fill(); }
 
     // the camera: zoom towards the stop in front of you

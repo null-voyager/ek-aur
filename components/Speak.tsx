@@ -30,13 +30,13 @@ export function Speak({ onSaid, busy, berry, hint, typing: startTyping = false }
     if (got) onSaid({ blob: got.blob, url: got.url }); else setNote("unheard");
   };
   const send = () => { const x = text.trim(); if (!x || busy) return; if (matchMedia("(pointer: coarse)").matches) field.current?.blur(); setText(""); /* on a phone the keyboard makes room for the answer */ setNote(null); onSaid({ text: x.slice(0, 300) }); };
-  return <div>
+  return <div className="speak">
     {typing ? <form className="typed" onSubmit={e => { e.preventDefault(); send(); }}>
       <input ref={field} value={text} onChange={e => setText(e.target.value)} maxLength={300} placeholder={t("type_here")} aria-label={t("type_here")} enterKeyHint="send" autoComplete="off" />
       {text.trim() ? <button key="send" className="round" aria-label={t("send")} disabled={busy} style={{ background: berry ? "var(--berry)" : "var(--leaf)", color: "var(--dusk)" }}><Icon n="send" /></button>
         : <button key="mic" type="button" className="round" aria-label={hint} disabled={busy} onClick={() => { setTyping(false); void tap(); }}><Icon n="mic" size={26} /></button>}
     </form> : <div className="micro"><span /><button ref={mic} className={`mic ${on ? "on" : ""} ${berry ? "berry" : ""}`} disabled={busy} aria-pressed={on} aria-label={hint} onClick={() => void tap()}><Icon n="mic" size={34} /></button>
       <button className="bare" aria-label={t("type_here")} onClick={() => { asked.current = true; setTyping(true); }}><Icon n="type" /></button></div>}
-    <p className="sub ctr" style={{ marginTop: 10, minHeight: 25 }} role="status">{note ? t(note) : on ? t("listening") : typing ? "" : hint}</p>
+    <p className={`sub ctr hintline ${note ? "says" : ""}`} role="status">{note ? t(note) : on ? t("listening") : typing ? "" : hint}</p>
   </div>;
 }

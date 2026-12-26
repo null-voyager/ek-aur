@@ -44,6 +44,6 @@ export function Talk({ onClose, onCourt }: { onClose: () => void; onCourt: () =>
     </div>
     <Speak onSaid={x => void ask(x)} busy={busy} hint={t("tap_talk")} />
     {s.facts.length > 0 && !reply && <div className="facts"><span>{t("remembers")}</span><Facts list={s.facts.slice(-3)} /></div>}
-    {!L.voice && !reply && <p className="sub ctr" style={{ fontSize: 15 }}>{t("screen_only")}</p>}
+    {!L.voice && !reply && <p className="sub ctr writes">{t("screen_only")}</p>}
   </Sheet>;
 }

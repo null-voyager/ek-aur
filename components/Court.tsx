@@ -15,7 +15,7 @@ import { Icon, Quote, Seat, Smooth, Twice, useApp, useAwake } from "./ui";
 type Step = "call" | "think" | "scene" | "verdict" | "bridge" | "across";
 /** Adalat. Nothing breaks until you've been heard. */
 export function Court() {
-  const { s, up, t, L, today, scene, fly, go, say } = useApp(), alive = useRef(true), hurry = useRef<(() => void) | null>(null), roll = useRef<HTMLDivElement>(null);
+  const { s, up, t, L, today, scene, fly, go, say, wide } = useApp(), alive = useRef(true), hurry = useRef<(() => void) | null>(null), roll = useRef<HTMLDivElement>(null);
   const [missed] = useState(() => openCase(s, today)?.days ?? null), early = !missed, days = missed ?? [today], [streak] = useState(s.streak), [old] = useState(() => oldExcuses(s.cases).slice(0, 4));
   const [step, setStep] = useState<Step>("call"), [h, setH] = useState<Heard | null>(null), [mine, setMine] = useState<string | undefined>(), [shown, setShown] = useState(0), [note, setNote] = useState<Key | null>(null), [local, setLocal] = useState(false), [n, setN] = useState(0), [paused, setPaused] = useState(false), held = useRef(false), over = useRef(false);
   const leave = async (result: Case["result"]) => { if (over.current) return; over.current = true; close(result); if (!early) await scene.to({ flood: 0 }, 1300); go("trail"); }; // one case ends once, however often you tap
@@ -24,10 +24,10 @@ export function Court() {
 
   useEffect(() => { alive.current = true; if (!early) void say("v_summons"); return () => { alive.current = false; hush(); fly.mood = "rest"; fly.level = 0; }; }, [early, fly, say]);
   useEffect(() => {
-    if (!early) scene.start = 0;
-    if (step === "bridge" || step === "across") void scene.to({ p: 0, zoom: 1.85, mid: 0.8, pan: 0, wood: 0, lift: 0.05, sky: -0.15, dim: 0, flood: 1, camp: 0, grow: 1 }, 1100);
-    else void scene.to(early ? { zoom: 1, mid: 0, pan: 0, wood: 0, lift: -0.3, sky: -0.15, dim: 0.2, camp: 0, grow: 1 } : { p: 0, zoom: 1.12, mid: 0.5, pan: 0, wood: 0, lift: -0.2, sky: -0.15, dim: 0, flood: 1, camp: 0, grow: 1 }, 1500);
-  }, [scene, early, step]);
+    if (!early) scene.start = 0; const lift = (x: number) => (scene.low ? 0 : x);
+    if (step === "bridge" || step === "across") void scene.to({ p: 0, zoom: 1.85, mid: 0.8, pan: 0, wood: 0, lift: lift(0.05), sky: -0.15, dim: 0, flood: 1, camp: 0, grow: 1 }, 1100);
+    else void scene.to(early ? { zoom: 1, mid: 0, pan: 0, wood: 0, lift: lift(-0.3), sky: -0.15, dim: 0.2, camp: 0, grow: 1 } : { p: 0, zoom: 1.12, mid: 0.5, pan: 0, wood: 0, lift: lift(-0.2), sky: -0.15, dim: 0, flood: 1, camp: 0, grow: 1 }, 1500);
+  }, [scene, early, step, wide]);
   useEffect(() => { roll.current?.scrollTo({ top: 1e5, behavior: "smooth" }); }, [shown, step]);
 
   const tell = async (said: Said & { url?: string }) => {

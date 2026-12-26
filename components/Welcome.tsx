@@ -6,12 +6,12 @@ import { DayPicker, Icon, LangList, TrackPicker, useApp, useBack } from "./ui";
 
 /** Three questions: your language, your track, your days. Then the first trail. */
 export function Welcome({ onSample }: { onSample: () => void }) {
-  const { s, up, t, L, today, scene, fly, go } = useApp(), [step, setStep] = useState(0), words = useRef<HTMLDivElement>(null);
+  const { s, up, t, L, today, scene, fly, go, wide } = useApp(), [step, setStep] = useState(0), words = useRef<HTMLDivElement>(null);
   useBack(() => setStep(step - 1), step > 0);
   // the trail begins where the words end, however long they are in your language
-  useEffect(() => { const el = words.current!, see = new ResizeObserver(() => void scene.to({ p: step * 0.5, zoom: 1, mid: 0, lift: scene.under(el.offsetTop + el.offsetHeight), sky: step ? 30 / scene.H : -0.15, pan: 0, wood: 0, dim: 0, flood: 0, camp: 0, grow: 1 }, 1500)); see.observe(el); return () => see.disconnect(); }, [scene, step]);
+  useEffect(() => { const el = words.current!, see = new ResizeObserver(() => void scene.to({ p: step * 0.5, zoom: 1, mid: 0, lift: scene.under(el.offsetTop + el.offsetHeight), sky: step ? 30 / scene.H : -0.15, pan: 0, wood: 0, dim: 0, flood: 0, camp: 0, grow: 1 }, 1500)); see.observe(el); return () => see.disconnect(); }, [scene, step, wide]);
   // Jugnu waits by the name first, and then leads the way down the trail.
-  useEffect(() => fly.sit(() => { if (!step) return { x: scene.cx + (Math.min(scene.W / 2, 240) - 62) * (L.rtl ? -1 : 1), y: 74 }; const p = scene.place(step === 1 ? 1.5 : 2.5); return { x: p.x + 34 * p.s, y: p.y - 40 * p.s }; }, { size: 1.5 }), [fly, scene, step, L.rtl]);
+  useEffect(() => fly.sit(() => { if (!step) return { x: scene.W / 2 + (Math.min(scene.W / 2, 240) - 62) * (L.rtl ? -1 : 1), y: 74 }; const p = scene.place(step === 1 ? 1.5 : 2.5); return { x: p.x + 34 * p.s, y: p.y - 40 * p.s }; }, { size: 1.5 }), [fly, scene, step, L.rtl]);
   const start = () => { wake(); up(o => ({ ...o, lang: L.code, began: today, day: newTrail(o, today) })); go("trail"); };
   return <div className="col" key={step}>
     <div className="top">{step ? <button className="bare" aria-label={t("back")} onClick={() => setStep(step - 1)}><Icon n="back" /></button> : <span />}</div>

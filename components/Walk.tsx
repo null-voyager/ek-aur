@@ -16,7 +16,7 @@ const REST = { gym: 75, home: 30 };     // seconds
 
 /** One stop after another: get ready, count, rest, walk on. */
 export function Walk() {
-  const { s, up, t, L, today, scene, fly, go, say, talk, talking } = useApp(), day = s.day;
+  const { s, up, t, L, today, scene, fly, go, say, talk, talking, wide } = useApp(), day = s.day;
   const canvas = useRef<HTMLCanvasElement>(null), title = useRef<HTMLDivElement>(null), rings = useRef<Rings | null>(null), alive = useRef(true), held = useRef(false), early = useRef(false), silent = useRef(talking);
   const [i, setI] = useState(() => (day ? Math.min(currentStop(day), day.stops.length - 1) : 0)), [phase, setPhase] = useState<Phase>("ready");
   const [n, setN] = useState(0), [left, setLeft] = useState(0), [paused, setPaused] = useState(false), [gold, setGold] = useState(false);
@@ -35,7 +35,7 @@ export function Walk() {
   useEffect(() => { warm([...Array.from({ length: 12 }, (_, k) => `n${k + 1}`), "n20", "n30", "v_go", "v_one_more", "v_rest"].map(k => line(L, k)).filter(x => x !== undefined)); }, [L]); // so no number comes late
 
   // Move close to the stop, until its rings fill a calm clearing.
-  useEffect(() => { if (phase === "walk") return; const b = canvas.current!.getBoundingClientRect(); void scene.to({ p: scene.start + i, zoom: 3.1, mid: 1, pan: 0, wood: 0, lift: (b.top + b.height / 2) / scene.H - 0.742, dim: 1, camp: 0, grow: 1 }, 1100); }, [scene, i, phase]);
+  useEffect(() => { if (phase === "walk") return; const b = canvas.current!.getBoundingClientRect(); void scene.to({ p: scene.start + i, zoom: 3.1, mid: 1, pan: 0, wood: 0, lift: (b.top + b.height / 2) / scene.H - scene.front, dim: 1, camp: 0, grow: 1 }, 1100); }, [scene, i, phase, wide]);
   useEffect(() => { const r = rings.current; if (!r) return; r.total = secs ? Math.max(1, Math.round(target / 5)) : target; r.gold = more; if (phase === "ready" || phase === "walk") { r.done = 0; r.rest = 0; } }, [phase, secs, target, more]);
 
   const endSet = (did: number) => { setGold(false); setPaused(false); held.current = false; if (did < 1) return setPhase("ready"); up(o => reshape(o, d => ({ ...d, stops: d.stops.map((x, k) => (k === i ? { ...x, did: [...x.did, did] } : x)) }))); setLeft(REST[day?.place ?? "gym"]); setPhase("rest"); };
