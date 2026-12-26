@@ -49,7 +49,7 @@ export default function App() {
   const was = useRef(screen); useEffect(() => { if (was.current !== screen) floor.current?.focus({ preventScroll: true }); was.current = screen; }, [screen]);
 
   useEffect(() => {
-    const scene = new Scene(woods.current!), fly = new Firefly(air.current!), size = () => { scene.size(); fly.fit(); setWide(innerWidth); };
+    const scene = new Scene(woods.current!), fly = new Firefly(air.current!), size = () => { scene.size(); fly.fit(); setWide(scene.low ? -innerWidth : innerWidth); };
     // back from another app or tab: is there something new, and is it still today?
     const look = () => { if (document.hidden) return; if (busyElsewhere()) setMine(load()); if (!BUSY.has(now.current)) setClock(dayKey()); }, other = (e: StorageEvent) => { if (e.key === KEY) look(); }, every = setInterval(look, 30000);
     scene.set({ lift: 0.1 }); setGear({ scene, fly }); setMine(openDay(load(), dayKey())); addEventListener("resize", size); addEventListener("storage", other); addEventListener("pageshow", look); document.addEventListener("visibilitychange", look);

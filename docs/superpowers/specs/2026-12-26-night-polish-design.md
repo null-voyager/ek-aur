@@ -28,7 +28,7 @@ The trail is what's ahead of you. **The forest is the same trail when you turn a
 | Trail | home | today |
 | Forest | the tree button on the trail | everything you've done |
 | A workout | tap a tree | its rings, what you lifted, every set |
-| Settings | the button at the top of the trail | track, days, language, sound, what Jugnu remembers, erase |
+| Settings | the button at the top of the trail | gym or home, days, language, sound, what Jugnu remembers, erase |
 | Your cases | settings | every hearing, with your old excuses in your own voice |
 | Growing back | "Change today", and every rest day | which muscles are ready. On a rest day this is what rest is for |
 | Something broke, Nothing here | when it happens | a way back to the trail |
@@ -56,7 +56,6 @@ Each of these can be turned around in a few minutes. Just say so.
 - There are five seconds to get into position. A tap on the rings starts at once.
 - In a plank the coach says ten, twenty, thirty, up to sixty.
 - The screen stays awake, and the choice of sound or silence is remembered.
-- The phone can lie on its side: rings on the left, words and buttons on the right.
 
 **Jugnu**
 
@@ -77,6 +76,19 @@ Each of these can be turned around in a few minutes. Just say so.
 - Our own letters for all 23 languages. Before this, ten scripts were drawn with whatever the phone had. The first screen loads 77 KB of letters.
 - Settings are behind the day name at the top left. "Growing back" shows which muscles are ready.
 - On short phones the finish shows one food instead of three, so the new tree has room.
+- The trail lies on the ground like a real path, with round bends and an edge of earth. The river has banks and ripples.
+- The forest grows up to the horizon. Trees too far away to see one by one stand on the hills, so ninety look like many more than twenty-three.
+- The moon rises over the hills and never crosses words. Jugnu waits beside the trail, where no name ever is.
+- The phone can lie on its side, on every screen: words and buttons on one half, the picture on the other. The installed app turns with the phone.
+- A link to the app shows a picture when you share it.
+
+**The words**
+
+- Every line was read again by hand in all 23 languages, with the names of the exercises and foods and every tip. 935 older lines changed. Some had the wrong food, the wrong body part or uncooked rice.
+- "Gym or home" instead of "Track", because nobody calls it a track.
+- "Not today" offers reasons in the present: "it's raining", not "it was raining".
+- Day letters, months and commas are ours in every language, because browsers know only half of them.
+- The smaller languages were corrected from what we know, not by native speakers: Kashmiri, Bodo, Santali, Manipuri, Dogri, Konkani, Maithili, Sindhi and Sanskrit. Please let someone who speaks them have a look.
 
 ## Approaches we considered for the forest
 

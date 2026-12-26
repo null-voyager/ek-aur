@@ -25,7 +25,9 @@ A walk through quiet woods in the evening. Warm, slow and a little bit magic. Th
 | Making up for it | A bridge, one plank per squat |
 | Your buddy | A firefly |
 
-**The trail lies on the ground.** Its width is measured there, so it looks narrower where it runs sideways and its bends stay round. It has a darker edge of earth. Grass and stones stand beside it, never on it, and never behind the names of the stops. Nothing stands in the river.
+**The trail lies on the ground.** Its width is measured there, so it looks narrower where it runs sideways and its bends stay round. It has a darker edge of earth. Grass and stones stand beside it, never on it, and never behind the names of the stops. Nothing stands in the river. Jugnu waits beside the trail, where no name ever is.
+
+**The woods go on to the horizon.** Trees too far away to see one by one stand on the hills. The moon rises behind those hills and never crosses words.
 
 ## Colour
 
@@ -57,13 +59,15 @@ Things you can touch come closer to the light in four steps: sheet `#2f383d`, ca
 - We bring our own letters for all 23 languages, so the app looks the same on every phone. Each file holds one script and loads only when it's needed. The list of languages has tiny files with only the letters of the names.
 - Seven sizes: 15, 17, 19, 21, 24, 30, 40, and one huge number per screen.
 - Sentence case everywhere. No capitals for labels. Quotes and apostrophes are curly, in every language.
+- Days, months and commas are written the way each language writes them. We bring these words ourselves, because browsers know only half of our languages.
 
 ## Shape and space
 
 - Round, but not perfect. Rings and hills are drawn by hand-like curves. Buttons are full pills, cards have 28px corners, small cards 22px, sheets 34px.
 - What you tap during a workout is 52px or more on most phones, and nothing is ever smaller than 44px. In a gym your hands are sweaty.
 - 24px from the edge of the screen. If it feels too empty, it's right.
-- Every screen works from 320 × 568 up. On its side, a set has the rings on the left and the words and buttons on the right. While you type, only what you need stays.
+- Every screen works from 320 × 568 up. With the phone on its side, words and buttons take one half and the picture the other. While you type, only what you need stays.
+- Urdu and Kashmiri run from right to left, and so does the picture: the moon, the words and the buttons change sides.
 
 ## Touch
 

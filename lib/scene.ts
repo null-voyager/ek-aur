@@ -60,9 +60,9 @@ export class Scene {
   watch(f: () => void) { this.watchers.add(f); return () => { this.watchers.delete(f); }; }
   size = () => {
     const r = this.el.getBoundingClientRect(); this.dpr = Math.min(this.sharp, devicePixelRatio || 1); this.stale = true;
-    this.W = r.width; this.H = r.height; this.U = Math.min(this.W, Math.max(330, this.H * 0.56), 480);
+    this.W = r.width; this.H = r.height;
     // a phone on its side: the words take one half, and the picture stands in the middle of the other and gets the whole height
-    this.low = this.H <= 480 && this.W >= 560; this.cx = this.W * (this.low ? 0.5 + 0.235 * this.moon : 0.5); this.half = Math.min(this.cx, this.W - this.cx); this.front = this.low ? 0.8 : 0.742; this.step = this.low ? 0.178 : STEP;
+    this.low = this.H <= 480 && this.W >= 560; this.U = this.low ? Math.min(330, this.H * 0.92) : Math.min(this.W, Math.max(330, this.H * 0.56), 480); this.cx = this.W * (this.low ? 0.5 + 0.235 * this.moon : 0.5); this.half = Math.min(this.cx, this.W - this.cx); this.front = this.low ? 0.8 : 0.742; this.step = this.low ? 0.178 : STEP;
     this.el.width = Math.round(this.W * this.dpr); this.el.height = Math.round(this.H * this.dpr);
   };
   set(v: Partial<View>) { this.tw = this.tw.filter(t => { const hit = t.k in v; if (hit) t.done(); return !hit; }); Object.assign(this.v, v); this.stale = true; }

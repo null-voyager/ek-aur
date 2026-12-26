@@ -97,3 +97,8 @@ Every one of these was seen in the running app first, then fixed, and kept away 
 - [x] A very long answer ended in the middle of a word
 - [x] An English quote in an Urdu app had its marks on the wrong side
 - [x] Seventeen text sizes. Now there are seven, and a test keeps it that way
+- [x] Wrong foods, body parts and tips in many languages, a few of them unsafe to follow. Every line was read again by hand
+- [x] Thirteen languages showed English day letters and dates like 28/12, because browsers don't know them
+- [x] The moon fell through the heading, and Jugnu sat on the name of a stop
+- [x] Ninety trees looked like twenty-three
+- [x] With the phone on its side, names ran into each other and the last stop hid under the button
