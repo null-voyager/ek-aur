@@ -77,7 +77,7 @@
 - [x] Walk-throughs of every flow, layout check for every screen, language and size
 - [x] The whole app in Safari's engine (WebKit) as well as in Chrome: upright, on its side, right to left, and speaking into the microphone
 - [x] A strict check on every screen in every language: no cut words, no words on top of each other, no button out of reach
-- [ ] README, design language, preview, review doc
+- [x] README, design language, preview, review doc
 
 ## Task 7: found while testing
 
@@ -104,3 +104,7 @@ Every one of these was seen in the running app first, then fixed, and kept away 
 - [x] The moon fell through the heading, and Jugnu sat on the name of a stop
 - [x] Ninety trees looked like twenty-three
 - [x] With the phone on its side, names ran into each other and the last stop hid under the button
+- [x] With a loud voice, the ring of the microphone ran over the words under it. The quiet test microphone never showed that, a real voice did
+- [x] On a small phone in Tamil and Malayalam, "Show me day 24" had its heading on top of the trail. Now the trail always begins below the words
+- [x] In a low window, like a laptop with everything set larger, the first stop slipped under the Start button
+- [x] 30 messages had never been on a checked screen, like "Tap again to finish" or "I couldn't hear that". Now each one was seen in every language

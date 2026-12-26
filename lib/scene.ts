@@ -1,6 +1,6 @@
 /** Draws the woods. One picture stays behind every screen, and the view moves through it. No React in here. */
-import type { Tree } from "./grove";
-import { stand } from "./trees";
+import type { Tree } from "./grove.ts";
+import { stand } from "./trees.ts";
 
 type View = {
   p: number;      // where you are on the trail, counted in stops
@@ -51,8 +51,8 @@ export class Scene {
   private home = 0; // where on the trail your forest begins
   private c: CanvasRenderingContext2D; private tw: Tween[] = []; private raf = 0; private dpr = 1; private calm = false;
   private drawn = 0; private last = 0; private stale = true; private slow = 0; private sharp = 2;
-  constructor(private el: HTMLCanvasElement) {
-    this.c = el.getContext("2d")!; this.calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
+  private el: HTMLCanvasElement; constructor(el: HTMLCanvasElement) {
+    this.el = el; this.c = el.getContext("2d")!; this.calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
     this.size(); this.raf = requestAnimationFrame(this.tick);
   }
   end() { cancelAnimationFrame(this.raf); }
@@ -91,8 +91,10 @@ export class Scene {
   }
   /** The lift that brings the far end of the trail just below this height, so words above it stay easy to read. */
   under(y: number) { return this.low ? 0 : Math.max(-0.2, Math.min(0.12, (y + 16) / this.H - 0.327)); }
-  /** The lift that keeps the stop in front of you above this height. */
-  above(y: number) { return this.low ? 0 : Math.max(-0.12, Math.min(0, (y - 72 * (this.U / 390)) / this.H - this.front)); }
+  /** The lift that keeps the stop in front of you above this height, with a gap between them. */
+  above(y: number, gap = 26) { return this.low ? 0 : Math.max(-0.12, Math.min(0, (y - (46 + gap) * (this.U / 390)) / this.H - this.front)); }
+  /** The zoom that keeps the last stop in sight below the words above the trail. It is 1 when there is room, and n is how many stops are still ahead. */
+  clear(words: number, n: number, lift = 0) { if (this.low || n < 1) return 1; const dz = Math.min(5, n), eye = this.Y(0); return Math.max(0.74, Math.min(1, (eye + lift * this.H - words - 8) / (eye - this.Y(dz) + 46 * this.s(dz) * (this.U / 390)))); }
   /** A height for the moon under whatever ends at top, and over the far hills. Where there is no room for it, it stays out of sight. */
   moonUnder(top: number, lift = 0) { if (this.low) return 0.1; const k = this.U / 390, r = 27 * k, high = top + r + 8, y = Math.min(Math.max(0.2 * this.H, high), this.Y(5.45) + lift * this.H - 26 * k - r); return y < high - 4 ? -0.15 : y / this.H; }
   /** Where today's nth stop is on the screen. */

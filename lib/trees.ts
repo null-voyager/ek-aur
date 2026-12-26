@@ -1,5 +1,5 @@
 /** Trees. Each one is drawn once and kept as a small picture, so a whole forest costs very little. The light always comes from their right. */
-import type { Tree } from "./grove";
+import type { Tree } from "./grove.ts";
 type Tone = Tree["tone"] | "fresh" | "night" | "mist" | "ridge";
 type Paint = { dark: string; mid: string; light: string; rim: string; wood: string; shade: string };
 const PAINT: Record<Exclude<Tone, "mist" | "ridge">, Paint> = {

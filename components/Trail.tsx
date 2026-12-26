@@ -17,7 +17,7 @@ export const reshape = (o: State, f: (d: Day) => Day): State => { if (!o.day) re
 export function Stops({ day, at, onPick }: { day: Day; at: number; onPick?: (i: number) => void }) {
   const { scene, t } = useApp(), box = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const place = () => { const els = box.current?.children ?? [], near = Math.max(0, 1 - (scene.v.zoom - 1) * 2.4) * (1 - scene.v.wood); // close up they are gone, or their names would run through the words above
+    const place = () => { const els = box.current?.children ?? [], near = Math.max(0, Math.min(1, 1 - (scene.v.zoom - 1) * 2.4)) * (1 - scene.v.wood); // close up they are gone, or their names would run through the words above
       for (let i = 0; i < els.length; i++) { const el = els[i] as HTMLElement, p = scene.stop(i), a = p.fade * near; el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`; el.style.setProperty("--s", p.s.toFixed(3)); el.style.opacity = a.toFixed(2); el.style.visibility = a < 0.03 ? "hidden" : "visible"; } };
     place(); return scene.watch(place);
   }, [scene]);
@@ -32,19 +32,21 @@ export function Stops({ day, at, onPick }: { day: Day; at: number; onPick?: (i: 
 export function Trail() {
   const { s, up, t, L, today, scene, fly, go, talk, talking, sample, wide } = useApp();
   const here = whereAmI(s, today), day = here === "trail" && s.day?.date === today ? s.day : null, at = day ? Math.min(currentStop(day), day.stops.length - 1) : 0;
-  const [pick, setPick] = useState<number | null>(null), [tune, setTune] = useState(false), [grow, setGrow] = useState(false), [room, setRoom] = useState(0), mouth = useRef<HTMLSpanElement>(null), head = useRef<HTMLDivElement>(null), open = tune || pick !== null || grow;
-  const begun = !!day?.stops.some(x => x.did.length), over = !!day && currentStop(day) >= day.stops.length, camp = here === "rest" || here === "excused", done = here === "done", hint = here === "trail" && !begun && !s.met;
+  const [pick, setPick] = useState<number | null>(null), [tune, setTune] = useState(false), [grow, setGrow] = useState(false), [room, setRoom] = useState(0), [words, setWords] = useState(0), mouth = useRef<HTMLSpanElement>(null), head = useRef<HTMLDivElement>(null), open = tune || pick !== null || grow;
+  const ahead = day ? day.stops.length - 1 - at : 0, begun = !!day?.stops.some(x => x.did.length), over = !!day && currentStop(day) >= day.stops.length, camp = here === "rest" || here === "excused", done = here === "done", hint = here === "trail" && !begun && !s.met;
   useEffect(() => {
     if (done) scene.turn(); // you stand in your forest, and the new tree is right in front of you
-    const away = open && !scene.low, lift = scene.low ? 0 : open ? -0.24 : hint ? room : done ? -0.03 : 0, bar = head.current;
-    void scene.to({ ...(done ? { ...scene.facing(0), wood: 1 } : { p: scene.start + at, pan: 0, wood: 0 }), zoom: 1, mid: 0, lift, sky: away || !bar ? -0.15 : scene.moonUnder(bar.offsetTop + bar.offsetHeight, lift), dim: 0, ...(scene.start ? {} : { flood: 0, planks: 0 }), camp: camp ? 1 : 0, grow: 1 }, open ? 700 : scene.start && scene.v.p < scene.start ? 2600 : 1200);
-  }, [scene, wide, at, done, camp, open, hint, room]);
-  // the first stop makes room for what Jugnu says beside the microphone
-  useEffect(() => { const m = mouth.current, tip = m?.querySelector<HTMLElement>(".bubble"); if (!hint || !tip) return; const see = new ResizeObserver(() => setRoom(scene.above(m!.getBoundingClientRect().top - 12 - tip.offsetHeight))); see.observe(tip); see.observe(document.body); return () => see.disconnect(); }, [scene, hint]);
+    const away = open && !scene.low, lift = scene.low ? 0 : open ? -0.24 : here === "trail" ? room : done ? -0.03 : 0, bar = head.current, zoom = open ? 1 : scene.clear(words, ahead, lift);
+    void scene.to({ ...(done ? { ...scene.facing(0), wood: 1 } : { p: scene.start + at, pan: 0, wood: 0 }), zoom, mid: 0, lift, sky: away || !bar ? -0.15 : scene.moonUnder(bar.offsetTop + bar.offsetHeight, lift), dim: 0, ...(scene.start ? {} : { flood: 0, planks: 0 }), camp: camp ? 1 : 0, grow: 1 }, open ? 700 : scene.start && scene.v.p < scene.start ? 2600 : 1200);
+  }, [scene, wide, at, ahead, here, done, camp, open, room, words]);
+  // the stop in front of you stays above the button, and above what Jugnu says beside it
+  useEffect(() => { const m = mouth.current!, tip = m.querySelector<HTMLElement>(".bubble"), see = new ResizeObserver(() => { const top = m.getBoundingClientRect().top; setRoom(tip ? scene.above(top - 12 - tip.offsetHeight) : scene.above(top, 14)); }); if (tip) see.observe(tip); see.observe(document.body); return () => see.disconnect(); }, [scene, hint]);
   // Jugnu waits beside the trail, just ahead of the stop you're on, where no name ever is. On rest days by the fire, and later beside your new tree.
   useEffect(() => fly.sit(() => { if (camp) return scene.fire(); const q = done ? scene.tree(0) : null; if (q) return { x: q.x - q.side * q.h * (q.half + 0.05), y: q.y - q.h * 0.5 }; const p = scene.stop(at), k = p.s; return { x: p.x + (at % 2 ? -150 : 150) * k, y: p.y - 48 * k }; }), [fly, scene, at, done, camp]);
   const rest = t.list(...(day?.resting ?? []).slice(0, 2).map((m, i) => (i ? t.muscle(m).toLocaleLowerCase(L.code) : t.muscle(m)))), next = t("next_trail", { day: t.day(nextPlanned(s.days, today)) });
   const title = done ? t("done_today") : camp ? t("rest_day") : day?.gentle ? t("gentle") : t("minutes", { n: day ? lengthOf(day) : 0 }), sub = rest && !day?.gentle ? t("resting", { muscles: rest }) : "";
+  // the trail begins below the words, however tall they are in your language
+  useEffect(() => { const el = head.current!.nextElementSibling as HTMLElement, see = new ResizeObserver(() => setWords(el.offsetTop + el.offsetHeight)); see.observe(el); see.observe(el.parentElement!.firstElementChild!); return () => see.disconnect(); }, [title]);
 
   return <>
     {day && <Stops day={day} at={at} onPick={i => { wake(); setPick(i); }} />}

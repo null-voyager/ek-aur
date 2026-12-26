@@ -56,6 +56,7 @@ Each of these can be turned around in a few minutes. Just say so.
 - There are five seconds to get into position. A tap on the rings starts at once.
 - In a plank the coach says ten, twenty, thirty, up to sixty.
 - The screen stays awake, and the choice of sound or silence is remembered.
+- When an iPhone is switched to silent, the coach should be silent too, and the count stays on the screen. Being louder than the switch would stop your own music in the gym. We couldn't try this on a real iPhone yet.
 
 **Jugnu**
 
