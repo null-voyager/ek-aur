@@ -18,3 +18,6 @@ test("the stop in front of you stays clear of the button under it, and a phone w
   }
   assert.equal(woods(360, 640).above(536, 14), 0); assert.equal(woods(390, 844).above(740, 14), 0);
 });
+test("the moon at the top is whole on every screen, and clear of the heading below it", () => {
+  for (const [W, H] of [[320, 568], [360, 800], [390, 844], [430, 932], [820, 1180], [1280, 800], [1920, 1080], [844, 390]]) { const s = woods(W, H), y = s.moonHigh() * H, r = s.moonSize; assert.ok(y - r >= 2 && y + r <= 62, `${W} x ${H}: from ${(y - r).toFixed(1)} to ${(y + r).toFixed(1)}`); }
+});

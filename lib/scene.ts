@@ -96,8 +96,12 @@ export class Scene {
   above(y: number, gap = 26) { return this.low ? 0 : Math.max(-0.12, Math.min(0, (y - (46 + gap) * (this.U / 390)) / this.H - this.front)); }
   /** The zoom that keeps the last stop in sight below the words above the trail. It is 1 when there is room, and n is how many stops are still ahead. */
   clear(words: number, n: number, lift = 0) { if (this.low || n < 1) return 1; const dz = Math.min(5, n), eye = this.Y(0); return Math.max(0.74, Math.min(1, (eye + lift * this.H - words - 8) / (eye - this.Y(dz) + 46 * this.s(dz) * (this.U / 390)))); }
+  /** The moon grows with the screen, up to its size on the largest phone. */
+  get moonSize() { return Math.min(29, 27 * this.U / 390); }
+  /** At the very top, and still whole. */
+  moonHigh() { return (this.moonSize + 3) / this.H; }
   /** A height for the moon under whatever ends at top, and over the far hills. Where there is no room for it, it stays out of sight. */
-  moonUnder(top: number, lift = 0) { if (this.low) return 0.1; const k = this.U / 390, r = 27 * k, high = top + r + 8, y = Math.min(Math.max(0.2 * this.H, high), this.Y(5.45) + lift * this.H - 26 * k - r); return y < high - 4 ? -0.15 : y / this.H; }
+  moonUnder(top: number, lift = 0) { if (this.low) return 0.1; const k = this.U / 390, r = this.moonSize, high = top + r + 8, y = Math.min(Math.max(0.2 * this.H, high), this.Y(5.45) + lift * this.H - 26 * k - r); return y < high - 4 ? -0.15 : y / this.H; }
   /** Where today's nth stop is on the screen. */
   stop(i: number) { return this.place(this.start + i); }
   /** The bridge is one straight line between the two ends of the trail, before the camera is applied. */
@@ -158,7 +162,7 @@ export class Scene {
     // stars
     c.fillStyle = "#d3c6aa"; for (let i = 0; i < 46; i++) { const x = rnd(i) * W, y = rnd(i + 90) * H * 0.3 + up * 0.25; c.globalAlpha = 0.1 + 0.24 * rnd(i + 7) * (0.6 + 0.4 * Math.sin(t * 0.8 + i)); c.beginPath(); c.arc(x, y, 0.7 + rnd(i + 3) * 0.7, 0, 7); c.fill(); } c.globalAlpha = 1;
     // moon
-    const mx = cx + U * (this.low ? 0.46 : 0.315) * this.moon, my = H * v.sky, mr = 27 * k, halo = c.createRadialGradient(mx, my, mr * 0.8, mx, my, mr * 5); halo.addColorStop(0, "rgba(230,220,195,.17)"); halo.addColorStop(1, "rgba(230,220,195,0)"); c.fillStyle = halo; c.fillRect(mx - mr * 5, my - mr * 5, mr * 10, mr * 10);
+    const mx = cx + U * (this.low ? 0.46 : 0.315) * this.moon, my = H * v.sky, mr = this.moonSize, halo = c.createRadialGradient(mx, my, mr * 0.8, mx, my, mr * 5); halo.addColorStop(0, "rgba(230,220,195,.17)"); halo.addColorStop(1, "rgba(230,220,195,0)"); c.fillStyle = halo; c.fillRect(mx - mr * 5, my - mr * 5, mr * 10, mr * 10);
     c.fillStyle = "#ddd2b6"; c.beginPath(); c.arc(mx, my, mr, 0, 7); c.fill(); c.fillStyle = "rgba(120,120,100,.16)"; for (const [a, b, r] of [[-0.3, -0.25, 0.2], [0.32, 0.12, 0.27], [-0.12, 0.42, 0.15]]) { c.beginPath(); c.arc(mx + a * mr, my + b * mr, r * mr, 0, 7); c.fill(); }
 
     // the camera: zoom towards the stop in front of you
