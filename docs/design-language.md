@@ -55,10 +55,11 @@ Things you can touch come closer to the light in four steps: sheet `#2f383d`, ca
 
 - **Figtree** for Latin letters and all numbers. Friendly, clear from far away.
 - **Anek** for Indian scripts. It's one family drawn for ten scripts, so Tamil and Hindi look like the same app.
-- **Noto** for Urdu, Kashmiri, Santali and Manipuri.
+- **Noto** for Urdu, Kashmiri, Santali and Manipuri. Urdu's letters hang from their line, so inside a button they drop by a fifth of a letter (`--drop`) to stand in the middle.
 - We bring our own letters for all 23 languages, so the app looks the same on every phone. Each file holds one script and loads only when it's needed. The list of languages has tiny files with only the letters of the names.
 - Seven sizes: 15, 17, 19, 21, 24, 30, 40, and one huge number per screen.
 - Sentence case everywhere. No capitals for labels. Quotes and apostrophes are curly, in every language.
+- A line of short facts breaks between two facts, never inside one.
 - Days, months and commas are written the way each language writes them. We bring these words ourselves, because browsers know only half of our languages.
 - A number stays with its unit. "45 minutes" never breaks after the 45.
 - Words we didn't write ourselves, yours or the model's, always wrap. Tamil and Malayalam have very long ones: an answer with such a word gets the smaller letters, so the word stays in one piece.
@@ -79,6 +80,7 @@ Things you can touch come closer to the light in four steps: sheet `#2f383d`, ca
 - **What can't be taken back asks for a second tap,** on the same spot, in berry: erasing everything, starting again from 0, stopping early.
 - **Everything else can be undone** or done again, so it never asks.
 - Everything you can say can also be tapped.
+- The choice you made is always in view when a list opens, even the last of 23 languages. The edge of a list fades only while there is more behind it.
 - Back closes one thing at a time: the sheet, then the page, then the app.
 
 ## Motion

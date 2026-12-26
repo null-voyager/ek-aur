@@ -1,5 +1,5 @@
 "use client";
-import { useCallback, useEffect, useMemo, useRef, useState } from "react";
+import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from "react";
 import { PREVIEW } from "@/lib/ask";
 import { dayDiff, dayKey, addDays } from "@/lib/dates";
 import { Firefly } from "@/lib/firefly";
@@ -68,7 +68,8 @@ export default function App() {
     return () => { on = false; clearTimeout(id); removeEventListener("online", again); };
   }, [wanted, tries]);
   useEffect(() => { const id = setTimeout(() => void keepOnPhone(L), 3000); return () => clearTimeout(id); }, [L]);
-  useEffect(() => { document.documentElement.lang = webCode(L.code); document.documentElement.dir = L.rtl ? "rtl" : "ltr"; if (gear) { gear.scene.moon = L.rtl ? -1 : 1; gear.scene.size(); } }, [L, gear]); // the words start on the other side, so the moon moves over
+  // before anything is drawn, so no frame ever shows Urdu from left to right
+  useLayoutEffect(() => { document.documentElement.lang = webCode(L.code); document.documentElement.dir = L.rtl ? "rtl" : "ltr"; if (gear) { gear.scene.moon = L.rtl ? -1 : 1; gear.scene.size(); } }, [L, gear]); // the words start on the other side, so the moon moves over
 
   const t = useMemo(() => makeT(words.dict, words.code), [words]), up = useCallback((f: (s: State) => State) => setS(o => (o ? openDay(f(openDay(o, today)), today) : o)), [setS, today]);
   const go = useCallback((to: Screen) => { setTalking(false); setView(to); if (!BUSY.has(to)) setClock(dayKey()); }, []), say = useCallback((key: string, rate?: number) => play(line(L, key), rate), [L]);

@@ -165,8 +165,10 @@ export function Facts({ list }: { list: Fact[] }) {
 }
 
 export function LangList({ value, onPick }: { value: string; onPick: (code: string) => void }) {
-  const list = useRef<HTMLDivElement>(null);
-  // your language is in view when the list opens, even if it is the last one
-  useEffect(() => { const el = list.current, me = el?.querySelector<HTMLElement>("[aria-pressed=true]"); if (el && me && me.offsetTop + me.offsetHeight > el.clientHeight) el.scrollTop = me.offsetTop - el.clientHeight / 2; }, []);
-  return <div className="langs" ref={list}>{LANGS.map(l => <button key={l.code} lang={webCode(l.code)} className="langb" aria-pressed={value === l.code} onClick={() => onPick(l.code)}><b dir={l.rtl ? "rtl" : "ltr"}>{curl(l.name)}</b>{l.name !== l.en && <small lang="en" dir="ltr">{l.en}</small>}</button>)}</div>;
+  const list = useRef<HTMLDivElement>(null), { wide } = useApp();
+  // an edge fades only while there is more behind it, and never over a whole row
+  const edges = () => { const el = list.current!, most = Math.min(44, el.clientHeight * .15), set = (k: string, left: number) => el.style.setProperty(k, `${Math.max(0, Math.min(most, left))}px`); set("--above", el.scrollTop); set("--below", el.scrollHeight - el.clientHeight - el.scrollTop); };
+  // your language is in view, even if it is the last one: when the list opens, when its words arrive a moment later, and when you turn the phone
+  useEffect(() => { const el = list.current!, me = el.querySelector<HTMLElement>("[aria-pressed=true]"); if (!me) return edges(); const top = me.offsetTop - el.scrollTop; if (top < 0 || top + me.offsetHeight > el.clientHeight - 30) el.scrollTop = me.offsetTop - Math.max(3, (el.clientHeight - me.offsetHeight) / 2); edges(); }, [value, wide]);
+  return <div className="langs" ref={list} onScroll={edges}>{LANGS.map(l => <button key={l.code} lang={webCode(l.code)} className="langb" aria-pressed={value === l.code} onClick={() => onPick(l.code)}><b dir={l.rtl ? "rtl" : "ltr"}>{curl(l.name)}</b>{l.name !== l.en && <small lang="en" dir="ltr">{l.en}</small>}</button>)}</div>;
 }

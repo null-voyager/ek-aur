@@ -113,3 +113,7 @@ Every one of these was seen in the running app first, then fixed, and kept away 
 - [x] A very long word ran off the screen, in Jugnu's answers, in the court and in what he remembers, where the way to delete it went with it
 - [x] Tamil's "You crossed the river" was wider than an iPhone. Now the widest word of every heading is measured against every phone
 - [x] In the court, a heading of two lines lay on the light trail and was hard to read. Now every single letter is measured against what is behind it
+- [x] On a phone set to Urdu, Nepali, Odia or ten other languages the app opened in the right language, but its button was out of sight further down the list
+- [x] For one frame, Urdu was drawn from left to right
+- [x] Urdu and Kashmiri words sat 7 px too high in every button. Now the real ink of every button is measured in 23 languages
+- [x] Kashmiri "Done" said "I went"
