@@ -22,7 +22,7 @@ export const LANGS: Language[] = [
   { code: "sd-IN", name: "सिन्धी", en: "Sindhi", jugnu: "टांडाणो", more: "हिकु ॿियो!" },
   { code: "ks-IN", name: "کٲشُر", en: "Kashmiri", jugnu: "جُگنوٗ", more: "بیٛاکھ اکھ!", rtl: true },
   { code: "brx-IN", name: "बर'", en: "Bodo", jugnu: "जुगनु", more: "आरो मोनसे!" },
-  { code: "sat-IN", name: "ᱥᱟᱱᱛᱟᱲᱤ", en: "Santali", jugnu: "ᱡᱩᱜᱽᱱᱩ", more: "ᱟᱨᱦᱚᱸ ᱢᱤᱫᱴᱟᱝ!" },
+  { code: "sat-IN", name: "ᱥᱟᱱᱛᱟᱲᱤ", en: "Santali", jugnu: "ᱡᱩᱜᱽᱱᱩ", more: "ᱟᱨ ᱢᱤᱫᱴᱟᱹᱝ!" },
   { code: "mni-IN", name: "ꯃꯤꯇꯩꯂꯣꯟ", en: "Manipuri", jugnu: "ꯖꯨꯒꯅꯨ", more: "ꯑꯃꯨꯛ ꯑꯃꯥ!" },
 ];
 const BY = new Map(LANGS.map(l => [l.code, l]));

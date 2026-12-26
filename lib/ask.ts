@@ -34,9 +34,9 @@ export async function talk(said: Said, o: { day: Day; at: number; facts: string[
 /** A case. When the server can't be reached, our own rules judge what was typed or tapped. A recording they can't hear. */
 export async function hearing(said: Said, o: { lang: string; streak: number; early: boolean; cases: Case[]; when: string[] }, t: T, local = false): Promise<Heard | Fail> {
   const old = oldExcuses(o.cases).slice(0, 4), live = local ? null : await post<Heard>("/api/court", said, { lang: o.lang, streak: o.streak, early: o.early, old: old.map((c, i) => ({ text: c.text, when: o.when[i] })) }); if (live && !("error" in live && said.text)) return live;
-  await wait(1200); const x = (said.text ?? "").toLowerCase(), ill = said.text === t("ex_fever") || /fever|ill|sick|hospital|pain|hurt|bukhar|बुखार|दर्द|अस्पताल/.test(x), n = { n: o.streak };
+  await wait(1200); const x = (said.text ?? "").toLowerCase(), is = (...k: Parameters<T>[0][]) => k.some(k => said.text === t(k)), ill = is("ex_fever", "ex_fever_now") || /fever|ill|sick|hospital|pain|hurt|bukhar|बुखार|दर्द|अस्पताल/.test(x), n = { n: o.streak };
   const line = (who: "other" | "jugnu" | "judge", k: Parameters<T>[0]) => ({ who, text: t(k, n), voice: k === "co_jugnu" && o.streak !== 23 ? undefined : k }); // that recording says 23
-  const rain = !said.text || said.text === t("ex_rain") || /rain|barish|baarish|बारिश/.test(x), sure = !ill && rain; // anything else it can't judge, so you win
+  const rain = !said.text || is("ex_rain", "ex_rain_now") || /rain|barish|baarish|बारिश/.test(x), sure = !ill && rain; // anything else it can't judge, so you win
   if (!sure) return { heard: said.text!, verdict: "dismissed", health: ill, match: null, lines: [line("other", ill ? "co_other_ill" : "co_other_new"), line("jugnu", "co_jugnu_ill"), line("judge", "co_judge_ill")] };
-  return { heard: said.text ?? t("ex_rain"), verdict: "deal", health: false, match: old.length ? 0 : null, lines: [line("other", old.length ? "co_other" : "co_other_new"), line("jugnu", "co_jugnu"), line("judge", o.early ? "co_judge_early" : "co_judge")] };
+  return { heard: said.text ?? t(o.early ? "ex_rain_now" : "ex_rain"), verdict: "deal", health: false, match: old.length ? 0 : null, lines: [line("other", old.length ? "co_other" : "co_other_new"), line("jugnu", "co_jugnu"), line("judge", o.early ? "co_judge_early" : "co_judge")] };
 }

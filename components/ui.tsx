@@ -168,5 +168,5 @@ export function LangList({ value, onPick }: { value: string; onPick: (code: stri
   const list = useRef<HTMLDivElement>(null);
   // your language is in view when the list opens, even if it is the last one
   useEffect(() => { const el = list.current, me = el?.querySelector<HTMLElement>("[aria-pressed=true]"); if (el && me && me.offsetTop + me.offsetHeight > el.clientHeight) el.scrollTop = me.offsetTop - el.clientHeight / 2; }, []);
-  return <div className="langs" ref={list}>{LANGS.map(l => <button key={l.code} lang={webCode(l.code)} dir={l.rtl ? "rtl" : "ltr"} className="langb" aria-pressed={value === l.code} onClick={() => onPick(l.code)}><b>{l.name}</b>{l.name !== l.en && <small lang="en" dir="ltr">{l.en}</small>}</button>)}</div>;
+  return <div className="langs" ref={list}>{LANGS.map(l => <button key={l.code} lang={webCode(l.code)} className="langb" aria-pressed={value === l.code} onClick={() => onPick(l.code)}><b dir={l.rtl ? "rtl" : "ltr"}>{curl(l.name)}</b>{l.name !== l.en && <small lang="en" dir="ltr">{l.en}</small>}</button>)}</div>;
 }

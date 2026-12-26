@@ -32,7 +32,7 @@ export function Court() {
 
   const tell = async (said: Said & { url?: string }) => {
     wake(); setNote(null); setStep("think"); setMine(said.url); fly.mood = "think";
-    const a = await hearing(said, { lang: L.code, streak, early, cases: s.cases, when: old.map(c => t.date(c.on)) }, t, local); if (!alive.current) return; fly.mood = "rest";
+    const a = await hearing(said, { lang: L.code, streak, early, cases: s.cases, when: old.map(c => t.date(c.on).replace("\u00a0", " ")) }, t, local); if (!alive.current) return; fly.mood = "rest";
     if ("error" in a) { setNote(a.error); if (a.error !== "unheard") setLocal(true); setStep("call"); return; } // our own rules can hear a typed case when the server can't
     setH(a); setShown(0); setStep("scene"); await pauseFor(900);
     for (let i = 0; i < a.lines.length; i++) {
@@ -77,7 +77,7 @@ export function Court() {
       {step === "call" && <>
         <div><h1>{t(early ? "early" : "summons")}</h1><p className="sub" style={{ marginTop: 6 }}>{early ? t("early_sub") : t("unbroken", { n: streak })}</p></div>
         {note && <p className="cue" role="alert">{t(note)}</p>}
-        <div className="chips">{(["ex_rain", "ex_fever"] as const).map(k => <button className="chip" key={k} onClick={() => void tell({ text: t(k) })}>{t(k)}</button>)}</div>
+        <div className="chips">{((early ? ["ex_rain_now", "ex_fever_now"] : ["ex_rain", "ex_fever"]) as Key[]).map(k => <button className="chip" key={k} onClick={() => void tell({ text: t(k) })}>{t(k)}</button>)}</div>
         <Speak key={local ? "typed" : "mic"} onSaid={x => void tell(x)} busy={false} berry hint={t("tell_court")} typing={local} />
       </>}
       {step === "think" && <div className="mid" style={{ minHeight: 260 }}><Seat size={1.6} /><p className="reply sub" style={{ marginTop: 40 }}>{t("thinking")}</p></div>}
@@ -87,7 +87,7 @@ export function Court() {
       </div>}
       {step === "verdict" && h && judge && <>
         <div className="scroll"><div className="line judge"><small>{who.judge}</small><p>{curl(judge.text)}</p></div>
-          {h.verdict === "dismissed" ? <p className="cue">{t("still", { n: streak })}{h.health && <><br /><small className="sub">{t("see_doctor")}</small></>}</p> : <p className="cue">{t(early ? "deal_short" : "deal_squats")}</p>}</div>
+          {h.verdict === "dismissed" ? <p className="cue">{t("still", { n: streak })}{h.health && <small className="sub">{t("see_doctor")}</small>}</p> : <p className="cue">{t(early ? "deal_short" : "deal_squats")}</p>}</div>
         {h.verdict === "dismissed" ? <div className="row"><button className="btn" onClick={() => void leave("dismissed")}>{t("thanks")}</button></div>
           : <div><div className="row"><button className="btn" onClick={takeDeal}>{t("take_deal")}</button></div>
             <div className="ctr">{early ? <button className="link" onClick={() => go("trail")}>{t("go_after_all")}</button> : <Twice label={t("no_deal")} sure={t("no_deal_sure")} onDo={() => void leave("lost")} />}</div></div>}

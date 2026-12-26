@@ -10,8 +10,8 @@ export function ownScript(two: string, s: string): boolean {
 }
 /** One look for numbers in every language: 0 to 9. */
 export const digits = (s: string) => s.replace(/\p{Nd}/gu, c => { let z = c.codePointAt(0)!; while (/\p{Nd}/u.test(String.fromCodePoint(z - 1)) && c.codePointAt(0)! - z < 9) z--; return String(c.codePointAt(0)! - z); });
-/** Some phones don't know the months in every language and write "M12 8". Then it is just 8/12. */
-export const plainDate = (written: string, d: Date, code: string, year = false) => (/[A-Za-z]/.test(written) && !code.startsWith("en") ? `${d.getDate()}/${d.getMonth() + 1}${year ? `/${d.getFullYear()}` : ""}` : written);
+/** Some phones don't know the months in every language and write "M12 8". Then it is just 8/12. The day and its month stay on one line. */
+export const plainDate = (written: string, d: Date, code: string, year = false) => (/[A-Za-z]/.test(written) && !code.startsWith("en") ? `${d.getDate()}/${d.getMonth() + 1}${year ? `/${d.getFullYear()}` : ""}` : written.replace(/(\d) /, "$1\u00a0"));
 /** Text that is too long ends after its last whole sentence, or else after a whole word. */
 export function cut(s: string, n: number): string {
   if (s.length <= n) return s; const end = Math.max(0, ...[...s.matchAll(/[.!?।॥۔؟᱾꯫]["”’]?(?=\s)/g)].map(m => m.index + m[0].length).filter(i => i <= n)); if (end > n / 3) return s.slice(0, end);

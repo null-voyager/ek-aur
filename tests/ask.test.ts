@@ -17,6 +17,12 @@ test("an excuse our own rules don't understand is believed, in any language", as
 test("the rain excuse still gets the old recording and the deal", async () => {
   for (const a of await Promise.all([ask("ex_rain"), ask("it was RAINING again"), ask()])) { assert.equal(a.verdict, "deal"); assert.equal(a.match, 0); assert.deepEqual(a.lines.map(l => l.text), ["co_other", "co_jugnu", "co_judge"]); }
 });
+test("the tapped reasons are understood in every language, for today and for a missed day", async () => {
+  const tamil: Record<string, string> = { ex_rain: "மழை பெய்தது", ex_rain_now: "மழை பெய்கிறது", ex_fever: "எனக்குக் காய்ச்சல் இருந்தது", ex_fever_now: "எனக்குக் காய்ச்சல்" };
+  const tap = async (k: string) => (await hearing({ text: tamil[k] }, { lang: "ta-IN", streak: 23, early: k.endsWith("now"), cases, when: ["8 December"] }, ((k: string) => tamil[k] ?? k) as never, true)) as Heard;
+  for (const k of ["ex_rain", "ex_rain_now"]) assert.equal((await tap(k)).verdict, "deal", k);
+  for (const k of ["ex_fever", "ex_fever_now"]) { const a = await tap(k); assert.equal(a.verdict, "dismissed", k); assert.equal(a.health, true, `${k} is private`); }
+});
 test("an illness is dismissed and marked as private", async () => {
   const a = await ask("I had a fever"); assert.equal(a.verdict, "dismissed"); assert.equal(a.health, true); assert.equal(a.match, null);
 });

@@ -79,7 +79,7 @@ function StopSheet({ i, onClose }: { i: number; onClose: () => void }) {
     <div><h2>{t.move(stop.move)}</h2><p className="sub">{facts}{more && <><br /><span className="goldw">{more}</span></>}</p></div>
     <p className="cue">{t.cue(stop.move)}</p>
     {stop.kg !== undefined && <Weight i={i} />}
-    {before && !stop.warm && <p className="sub fine">{t("last_time", { x: `\u2066${setsText(before.did)}${m.unit === "secs" ? " s" : ""}\u2069${before.kg === undefined ? "" : `, ${t("kg", { n: before.kg })}`}` })}</p>}
+    {before && !stop.warm && <p className="sub">{t("last_time", { x: `\u2066${setsText(before.did)}${m.unit === "secs" ? " s" : ""}\u2069${before.kg === undefined ? "" : `, ${t("kg", { n: before.kg })}`}` })}</p>}
     <div className="row">{!stop.did.length && <button className="btn quiet" onClick={() => up(o => reshape(o, d => swapStop(d, i, o.log, today)))}><Icon n="swap" size={22} />{t("swap")}</button>}<button className="btn" onClick={close}>{t("done_change")}</button></div>
   </>}</Sheet>;
 }
