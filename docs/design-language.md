@@ -68,6 +68,7 @@ Things you can touch come closer to the light in four steps: sheet `#2f383d`, ca
 - What you tap during a workout is 52px or more on most phones, and nothing is ever smaller than 44px. In a gym your hands are sweaty.
 - 24px from the edge of the screen. If it feels too empty, it's right.
 - The trail begins below the words, however tall they are in your language. When they need more room, the view moves back a little, and the names stay easy to read. The stop in front of you always stays clear of the button.
+- During a set the words come first. A long tip gets all its lines, and the rings take the room that is left. They move there smoothly.
 - Every screen works from 320 × 568 up. With the phone on its side, words and buttons take one half and the picture the other. While you type, only what you need stays.
 - Urdu and Kashmiri run from right to left, and so does the picture: the moon, the words and the buttons change sides.
 
@@ -85,7 +86,7 @@ Things you can touch come closer to the light in four steps: sheet `#2f383d`, ca
 - The ring around the microphone follows your voice, and even a shout stays clear of the words around it.
 - Jugnu leads. It flies to whatever is next, and it draws each ring by flying around it. When a sheet is open, that's where it sits.
 - Walking to the next stop takes 1.7s, a sheet 0.5s. A ring takes as long as the rep, 2.6s. Everything eases out.
-- With reduced motion on, things are simply there.
+- With reduced motion on, things are simply there. The next stop stands still for a moment before its rings appear.
 
 ## Voice
 

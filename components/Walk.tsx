@@ -17,7 +17,7 @@ const REST = { gym: 75, home: 30 };     // seconds
 /** One stop after another: get ready, count, rest, walk on. */
 export function Walk() {
   const { s, up, t, L, today, scene, fly, go, say, talk, talking, wide } = useApp(), day = s.day;
-  const canvas = useRef<HTMLCanvasElement>(null), title = useRef<HTMLDivElement>(null), rings = useRef<Rings | null>(null), alive = useRef(true), held = useRef(false), early = useRef(false), silent = useRef(talking);
+  const canvas = useRef<HTMLCanvasElement>(null), box = useRef<HTMLButtonElement>(null), title = useRef<HTMLDivElement>(null), rings = useRef<Rings | null>(null), alive = useRef(true), held = useRef(false), early = useRef(false), silent = useRef(talking);
   const [i, setI] = useState(() => (day ? Math.min(currentStop(day), day.stops.length - 1) : 0)), [phase, setPhase] = useState<Phase>("ready");
   const [n, setN] = useState(0), [left, setLeft] = useState(0), [paused, setPaused] = useState(false), [gold, setGold] = useState(false);
   const stop = day?.stops[i], m = stop && getMove(stop.move), secs = m?.unit === "secs", target = stop?.target ?? 1, more = !!stop?.oneMore;
@@ -29,21 +29,24 @@ export function Walk() {
 
   useEffect(() => { if (!day || !stop) go("trail"); }, [day, stop, go]);
   useEffect(() => {
-    alive.current = true; const r = new Rings(canvas.current!); rings.current = r; addEventListener("resize", r.fit);
-    return () => { alive.current = false; r.end(); removeEventListener("resize", r.fit); hush(); };
-  }, []);
+    alive.current = true; const r = new Rings(canvas.current!); rings.current = r; const b = box.current!; let was = { y: 0, d: 0, win: "" };
+    // When the words below need more or less room, the ring moves and grows there smoothly.
+    const o = new ResizeObserver(() => { const now = { y: b.offsetTop + b.offsetHeight / 2, d: b.offsetHeight, win: `${innerWidth} ${innerHeight}` }; r.fit(); if (!scene.calm && now.d && was.win === now.win && Math.abs(was.y - now.y) + Math.abs(was.d - now.d) > 1) b.animate([{ transform: `translateY(${was.y - now.y}px) scale(${was.d / now.d})` }, { transform: "none" }], { duration: 600, easing: "cubic-bezier(.16, 1, .3, 1)" }); was = now; });
+    o.observe(b.parentElement!); o.observe(b);
+    return () => { alive.current = false; r.end(); o.disconnect(); hush(); };
+  }, [scene]);
   useEffect(() => { warm([...Array.from({ length: 12 }, (_, k) => `n${k + 1}`), "n20", "n30", "v_go", "v_one_more", "v_rest"].map(k => line(L, k)).filter(x => x !== undefined)); }, [L]); // so no number comes late
 
   // Move close to the stop, until its rings fill a calm clearing.
-  useEffect(() => { if (phase === "walk") return; const b = canvas.current!.getBoundingClientRect(); void scene.to({ p: scene.start + i, zoom: 3.1, mid: 1, pan: 0, wood: 0, lift: (b.top + b.height / 2) / scene.H - scene.front, dim: 1, camp: 0, grow: 1 }, 1100); }, [scene, i, phase, wide]);
+  useEffect(() => { if (phase === "walk") return; const b = box.current!; void scene.to({ p: scene.start + i, zoom: 3.1, mid: 1, pan: 0, wood: 0, lift: (b.offsetTop + b.offsetHeight / 2) / scene.H - scene.front, dim: 1, camp: 0, grow: 1 }, 1100); }, [scene, i, phase, wide]);
   useEffect(() => { const r = rings.current; if (!r) return; r.total = secs ? Math.max(1, Math.round(target / 5)) : target; r.gold = more; if (phase === "ready" || phase === "walk") { r.done = 0; r.rest = 0; } }, [phase, secs, target, more]);
 
   const endSet = (did: number) => { setGold(false); setPaused(false); held.current = false; if (did < 1) return setPhase("ready"); up(o => reshape(o, d => ({ ...d, stops: d.stops.map((x, k) => (k === i ? { ...x, did: [...x.did, did] } : x)) }))); setLeft(REST[day?.place ?? "gym"]); setPhase("rest"); };
   const walkOn = async () => {
-    setPhase("walk"); await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame); const words = title.current, sky = words ? scene.moonUnder(words.offsetTop + words.offsetHeight) : 0.2; // the new title is there now, and the moon stays under it
+    setPhase("walk"); await new Promise(requestAnimationFrame); await new Promise(requestAnimationFrame); const words = title.current, foot = words ? words.offsetTop + words.offsetHeight : 0, sky = words ? scene.moonUnder(foot) : 0.2; // the new title is there now, and the moon stays under it
     if (sky < 0 || scene.v.sky < 0) scene.set({ sky: sky < 0 ? sky : 0.42 }); // nobody sees it in the clearing. From behind the hills it rises, and never crosses the words
-    await scene.to({ zoom: 1, mid: 0, lift: 0, sky, dim: 0 }, 850); if (!alive.current) return;
-    await scene.to({ p: scene.start + i + 1 }, 1700); if (!alive.current) return; setI(i + 1); setPhase("ready");
+    await scene.to({ zoom: scene.clear(foot, (day?.stops.length ?? 1) - 1 - i), mid: 0, lift: 0, sky, dim: 0 }, 850); if (!alive.current) return;
+    await scene.to({ p: scene.start + i + 1 }, 1700); if (scene.calm) await new Promise(r => setTimeout(r, 1400)); if (!alive.current) return; setI(i + 1); setPhase("ready");
   };
   const leave = () => { if (last) go("finish"); else void walkOn(); };
   const onward = () => { if (setsLeft > 0) { setPhase("ready"); coach(setsLeft === 1 ? "v_last" : "v_set"); } else leave(); };
@@ -91,9 +94,9 @@ export function Walk() {
     <div className={`col set on-${phase}`} inert={talking}>
       <div className="top"><button className="bare" aria-label={t("close")} onClick={() => go("trail")}><Icon n="close" /></button><button className="bare" aria-label={t(s.quiet ? "sound_on" : "sound_off")} onClick={() => { wake(); up(o => ({ ...o, quiet: !o.quiet })); }}><Icon n={s.quiet ? "quiet" : "sound"} /></button></div>
       <div className="name" ref={title}>{phase === "walk" ? <h1 key="next">{nextName}</h1> : <><h1>{t.move(stop.move)}</h1><p className="sub">{resting ? t("rest") : info || "\u00a0"}</p></>}</div>
-      <button className="ringbox" onClick={tapRings} disabled={phase !== "count"} aria-label={n < 0 ? t("go") : paused ? t("keep_going") : t("tap_pause")}>
+      <div className="clearing"><button className="ringbox" ref={box} onClick={tapRings} disabled={phase !== "count"} aria-label={n < 0 ? t("go") : paused ? t("keep_going") : t("tap_pause")}>
         <canvas ref={canvas} aria-hidden="true" /><span key={phase === "count" ? n : phase} className={`big ${phase === "count" && n ? "tick" : ""} ${phase === "count" && n < 0 ? "soon" : ""}`} role="timer">{number}{(secs && phase !== "rest" && !(phase === "count" && n < 0)) || resting ? <i>s</i> : null}</span>
-      </button>
+      </button></div>
       <div className="under">
         {phase === "ready" && <>{stop.kg !== undefined && <Weight i={i} />}<p className="cue">{t.cue(stop.move)}</p></>}
         {phase === "count" && (gold ? <p className="onemore" lang={webCode(L.code)}>{L.more}</p> : <p className="sub">{paused ? t("paused") : n < 0 ? t(!i && !stop.did.length && L.voice && !s.quiet ? "hands_free" : "get_set") : n < 4 ? t("tap_pause") : ""}</p>)}

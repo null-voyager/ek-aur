@@ -15,3 +15,7 @@ test("gold belongs to one more and to Jugnu", () => {
 });
 test("berry belongs to the court, and to what can't be taken back", () => assert.deepEqual(having(/var\(--berry\)/).map(x => x.who).filter(x => !/berry|\.tape|\.bars|\.sure/.test(x)), []));
 test("everything you tap is at least 44 high", () => assert.deepEqual(rules.filter(x => /button|btn|link|chip|item|streak|today/.test(x.who) && !/::|svg/.test(x.who)).flatMap(x => [...x.what.matchAll(/(?:^|[ ;])(?:min-)?height: *([\d.]+)px/g)].map(m => Number(m[1])).filter(n => n > 0 && n < 44).map(n => `${x.who} ${n}`)), []));
+test("on a short screen the ring gives way, never the words below it", () => {
+  const of = (who: string) => rules.filter(x => x.who.split(",").some(w => w.trim() === who)).map(x => x.what).join(";");
+  assert.match(of(".under"), /flex: none/); assert.match(of(".clearing"), /flex: 1 1 0/); assert.match(of(".ringbox"), /height: min\(100%,/); assert.match(of(".big"), /cqh/);
+});

@@ -108,3 +108,5 @@ Every one of these was seen in the running app first, then fixed, and kept away 
 - [x] On a small phone in Tamil and Malayalam, "Show me day 24" had its heading on top of the trail. Now the trail always begins below the words
 - [x] In a low window, like a laptop with everything set larger, the first stop slipped under the Start button
 - [x] 30 messages had never been on a checked screen, like "Tap again to finish" or "I couldn't hear that". Now each one was seen in every language
+- [x] On small phones a long exercise tip ran under the Go button. Checked with all 41 exercises in all 23 languages
+- [x] "45 minutes" could break after the 45

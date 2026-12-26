@@ -49,7 +49,8 @@ export class Scene {
   moon = 1;    // which side of the sky it is on
   start = 0;   // where today's first stop is. After a river it lies on the far bank
   private home = 0; // where on the trail your forest begins
-  private c: CanvasRenderingContext2D; private tw: Tween[] = []; private raf = 0; private dpr = 1; private calm = false;
+  private c: CanvasRenderingContext2D; private tw: Tween[] = []; private raf = 0; private dpr = 1;
+  calm = false; // this phone asks for less motion
   private drawn = 0; private last = 0; private stale = true; private slow = 0; private sharp = 2;
   private el: HTMLCanvasElement; constructor(el: HTMLCanvasElement) {
     this.el = el; this.c = el.getContext("2d")!; this.calm = matchMedia("(prefers-reduced-motion: reduce)").matches;
