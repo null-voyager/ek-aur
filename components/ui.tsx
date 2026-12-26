@@ -116,7 +116,7 @@ export function Sheet({ label, onClose, children, className = "" }: { label: str
 export function Page({ title, back, children }: { title: string; back: Screen; children: ReactNode }) {
   const { t, go, scene, fly } = useApp(), top = useRef<HTMLHeadingElement>(null);
   useEffect(() => { void scene.to({ dim: 1, camp: 0 }, 420); }, [scene]);
-  useEffect(() => fly.sit(() => { const r = top.current?.getBoundingClientRect(), edge = Math.min(scene.W, 480) / 2 - 46; return { x: scene.cx + (document.dir === "rtl" ? -edge : edge), y: Math.max(40, r ? r.top + r.height / 2 : 60) }; }), [fly, scene]);
+  useEffect(() => fly.sit(() => { const r = top.current?.getBoundingClientRect(), edge = Math.min(scene.W, 480) / 2 - 46; return { x: scene.cx + (document.dir === "rtl" ? -edge : edge), y: r ? r.top + r.height / 2 : 60 }; }), [fly, scene]);
   return <div className="col page">
     <div className="top"><button className="bare" aria-label={t("back")} onClick={() => go(back)}><Icon n="back" /></button></div>
     <h1 ref={top}>{title}</h1>{children}

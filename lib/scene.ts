@@ -23,6 +23,7 @@ const RIVER = [0.42, 1.62] as const; // the river lies between these two points 
 const SHRINK = 0.8, STEP = 0.1185;   // each stop further away is smaller, and closer to the next
 const FRONT = 0.1;                   // how far in front of you the tree is that you look at
 const HALF = { pine: 0.22, round: 0.34 }; // half the width of a tree, as a share of its height
+const HILLS = 4.7;                   // from here on your trees stand on the hills at the horizon
 const CAMP = 0.29;                   // how far beside the trail the tent stands
 const FLAT = 0.52;                   // you look down on the ground at an angle, so a path running sideways looks about half as wide
 
@@ -158,13 +159,15 @@ export class Scene {
     // the camera: zoom towards the stop in front of you
     const side = this.side(e.x), dpr = this.dpr * z; c.setTransform(dpr, 0, 0, dpr, this.dpr * (e.x - e.x * z + side), this.dpr * (e.y - e.y * z + up));
     const L = Math.min(-20, e.x - (e.x + side) / z - 20), R = Math.max(W + 20, e.x + (W - e.x - side) / z + 20);
-    // two far ridges with small trees
-    const ridge = (y: number, a: number, f: number, ph: number, col: string, n: number, foot: number) => {
+    // two far ridges with small trees. Your own trees stand there too while they are too far away to see one by one, so a big forest looks big, and in front of your first tree the hills are nearly bare
+    const beyond = v.wood > 0 ? Math.max(0, Math.floor((HILLS + v.p - this.home - FRONT) / this.gap)) : this.mine.length, most = Math.min(this.mine.length, beyond + 160);
+    const ridge = (row: 0 | 1, y: number, a: number, f: number, ph: number, col: string, n: number, foot: number) => {
       const top = (x: number) => y + Math.sin((x - cx) / (118 * f) + ph) * a + Math.sin((x - cx) / (47 * f) + ph * 2.1) * a * 0.35;
       for (let i = 0; i < n; i++) { const x = cx + ((i + rnd(i + ph * 9)) / n - 0.5) * (W + 160), away = Math.abs(x - cx) / U; if (away > 0.16) stand(c, dpr, "pine", i % 4, "ridge", x, top(x) + 6 * k, (26 + 30 * rnd(i + ph)) * k); }
+      for (let j = beyond; j < most; j++) { const m = this.mine[j]; if (Math.floor(m.far) !== row) continue; const x = cx + ((m.far % 1) - 0.5) * (W + 160); if (Math.abs(x - cx) / U > 0.1) stand(c, dpr, m.kind, m.look, "ridge", x, top(x) + 6 * k, (18 + 20 * m.off + 18 * m.tall) * k, 0, Math.max(0, Math.min(1, (this.away(j) - HILLS) * 1.4)) * v.wood * (row ? 1 : 0.7)); }
       c.fillStyle = col; c.beginPath(); c.moveTo(L, foot); for (let x = L; x <= R + 14; x += 14) c.lineTo(x, top(x)); c.lineTo(R + 14, foot); c.fill();
     };
-    ridge(far - (26 + 7 * Math.sin(v.p * 0.2)) * k, 13 * k, 1.5, 0.6 + v.p * 0.03, "#313b40", Math.ceil(W / 34), far + 14 * k); ridge(far - 2 * k, 10 * k, 1, 2.1 + v.p * 0.05, "#343f44", Math.ceil(W / 30), low(4.05));
+    ridge(0, far - (26 + 7 * Math.sin(v.p * 0.2)) * k, 13 * k, 1.5, 0.6 + v.p * 0.03, "#313b40", Math.ceil(W / 34), far + 14 * k); ridge(1, far - 2 * k, 10 * k, 1, 2.1 + v.p * 0.05, "#343f44", Math.ceil(W / 30), low(4.05));
 
     // the ground, in soft folds that come towards you as you walk
     const fold = 0.92, last = Math.floor((v.p - 2.9) / fold); for (let i = Math.ceil((v.p + 5.6) / fold); i >= last; i--) {

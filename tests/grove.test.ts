@@ -1,5 +1,6 @@
 import test from "node:test"; import assert from "node:assert/strict";
 import { Stroll, ringPath, ringsOf, setsText, treeOf, treesOf, goldOf } from "../lib/grove.ts";
+import { addDays } from "../lib/dates.ts";
 import { MOVES } from "../lib/moves.ts";
 import type { Log } from "../lib/plan.ts";
 
@@ -18,6 +19,10 @@ test("the newest tree comes first, and no tree ever changes when a new one grows
 });
 test("trees stand on both sides and don't all look the same", () => {
   const t = treesOf(Array.from({ length: 28 }, (_, i) => day(`2026-02-${String(i + 1).padStart(2, "0")}`, "gym", s("squat", [10])))); assert.equal(t.filter(x => x.side > 0).length, 14); assert.ok(new Set(t.map(x => x.look)).size > 2); assert.ok(new Set(t.map(x => x.off.toFixed(1))).size > 5); assert.ok(t.every(x => x.off >= 0 && x.off <= 1));
+});
+test("trees too far away to see one by one are spread over both hills at the horizon", () => {
+  const all = treesOf(Array.from({ length: 200 }, (_, i) => day(addDays("2026-01-01", i), "gym", s("leg_press", [10])))), hills = [0, 1].map(h => all.filter(t => Math.floor(t.far) === h).map(t => t.far % 1));
+  for (const h of hills) { assert.ok(h.length > 70, `${h.length} on one hill`); for (let part = 0; part < 5; part++) assert.ok(h.filter(x => x >= part / 5 && x < (part + 1) / 5).length > 6, `part ${part} of a hill is nearly empty`); }
 });
 test("whoever trains in turns at the gym and at home still gets both kinds of trees on both sides", () => {
   for (const every of [2, 3, 4]) { const t = treesOf(Array.from({ length: 56 }, (_, i) => day(new Date(Date.UTC(2026, 0, 1 + i)).toISOString().slice(0, 10), i % every ? "gym" : "home", s("squat", [10])))); for (const kind of ["pine", "round"]) for (const side of [1, -1]) assert.ok(t.filter(x => x.kind === kind && x.side === side).length >= 3, `${every} ${kind} ${side}`); for (let i = 2; i < t.length; i++) assert.ok(!(t[i].side === t[i - 1].side && t[i].side === t[i - 2].side), "never three in a row on one side"); }

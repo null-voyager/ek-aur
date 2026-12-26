@@ -17,7 +17,7 @@ export const reshape = (o: State, f: (d: Day) => Day): State => { if (!o.day) re
 export function Stops({ day, at, onPick }: { day: Day; at: number; onPick?: (i: number) => void }) {
   const { scene, t } = useApp(), box = useRef<HTMLDivElement>(null);
   useEffect(() => {
-    const place = () => { const els = box.current?.children ?? [], near = Math.max(0, 1 - (scene.v.zoom - 1) * 0.9) * (1 - scene.v.wood);
+    const place = () => { const els = box.current?.children ?? [], near = Math.max(0, 1 - (scene.v.zoom - 1) * 2.4) * (1 - scene.v.wood); // close up they are gone, or their names would run through the words above
       for (let i = 0; i < els.length; i++) { const el = els[i] as HTMLElement, p = scene.stop(i), a = p.fade * near; el.style.transform = `translate(${p.x.toFixed(1)}px,${p.y.toFixed(1)}px)`; el.style.setProperty("--s", p.s.toFixed(3)); el.style.opacity = a.toFixed(2); el.style.visibility = a < 0.03 ? "hidden" : "visible"; } };
     place(); return scene.watch(place);
   }, [scene]);
@@ -41,8 +41,8 @@ export function Trail() {
   }, [scene, at, done, camp, open, hint, room]);
   // the first stop makes room for what Jugnu says beside the microphone
   useEffect(() => { const m = mouth.current, tip = m?.querySelector<HTMLElement>(".bubble"); if (!hint || !tip) return; const see = new ResizeObserver(() => setRoom(scene.above(m!.getBoundingClientRect().top - 12 - tip.offsetHeight))); see.observe(tip); see.observe(document.body); return () => see.disconnect(); }, [scene, hint]);
-  // Jugnu waits above the stop you're on, by the fire on rest days, or beside your new tree.
-  useEffect(() => fly.sit(() => { if (camp) return scene.fire(); const q = done ? scene.tree(0) : null; if (q) return { x: q.x - q.side * q.h * (q.half + 0.05), y: q.y - q.h * 0.5 }; const p = scene.stop(at), k = p.s; return { x: p.x + (at % 2 ? -58 : 58) * k, y: p.y - 62 * k }; }), [fly, scene, at, done, camp]);
+  // Jugnu waits beside the trail, just ahead of the stop you're on, where no name ever is. On rest days by the fire, and later beside your new tree.
+  useEffect(() => fly.sit(() => { if (camp) return scene.fire(); const q = done ? scene.tree(0) : null; if (q) return { x: q.x - q.side * q.h * (q.half + 0.05), y: q.y - q.h * 0.5 }; const p = scene.stop(at), k = p.s; return { x: p.x + (at % 2 ? -150 : 150) * k, y: p.y - 48 * k }; }), [fly, scene, at, done, camp]);
   const rest = (day?.resting ?? []).slice(0, 2).map((m, i) => (i ? t.muscle(m).toLocaleLowerCase(L.code) : t.muscle(m))).join(", "), next = t("next_trail", { day: t.day(nextPlanned(s.days, today)) });
   const title = done ? t("done_today") : camp ? t("rest_day") : day?.gentle ? t("gentle") : t("minutes", { n: day ? lengthOf(day) : 0 }), sub = rest && !day?.gentle ? t("resting", { muscles: rest }) : "";
 

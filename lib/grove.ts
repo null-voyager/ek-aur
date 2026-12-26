@@ -1,8 +1,8 @@
 import { getMove } from "./moves.ts";
 import type { Log } from "./plan.ts";
 
-/** One of your trees. side: left or right of the trail. off: 0 stands close to it, 1 far away. */
-export type Tree = { kind: "pine" | "round"; look: number; tall: number; tone: "leaf" | "teal" | "olive"; side: 1 | -1; off: number };
+/** One of your trees. side: left or right of the trail. off: 0 stands close to it, 1 far away. far: its place on the two hills at the horizon while it is too far away to see on its own, 0 to 1 on the first and 1 to 2 on the second. */
+export type Tree = { kind: "pine" | "round"; look: number; tall: number; tone: "leaf" | "teal" | "olive"; side: 1 | -1; off: number; far: number };
 export const LOOKS = 4;
 /** Numbers between 0 and 1 that only depend on the day, so a tree looks the same for ever. */
 const dice = (day: string) => { let h = 7; for (const x of day) h = (h * 31 + x.charCodeAt(0)) % 99991; return (n: number) => { const x = Math.sin(h * 12.9898 + n * 78.233) * 43758.5453; return x - Math.floor(x); }; };
@@ -11,7 +11,7 @@ const dice = (day: string) => { let h = 7; for (const x of day) h = (h * 31 + x.
  *  Two workouts in a row stand on two sides of the trail, but which one goes left changes, so gym and home trees mix. */
 export function treeOf(l: Log, n: number): Tree {
   const r = dice(l.day), sets = l.stops.reduce((a, s) => a + (getMove(s.move)?.warm ? 0 : s.did.length), 0), kind = l.place === "gym" ? "pine" : "round", t = r(3);
-  return { kind, look: Math.floor(r(1) * LOOKS), tall: Math.min(1, sets / 18) * 0.85 + r(2) * 0.15, tone: t < 0.5 ? "leaf" : t < 0.78 && kind === "pine" ? "teal" : "olive", side: (n % 2 === 0) === (dice(`pair ${n >> 1}`)(5) < 0.5) ? 1 : -1, off: r(4) };
+  return { kind, look: Math.floor(r(1) * LOOKS), tall: Math.min(1, sets / 18) * 0.85 + r(2) * 0.15, tone: t < 0.5 ? "leaf" : t < 0.78 && kind === "pine" ? "teal" : "olive", side: (n % 2 === 0) === (dice(`pair ${n >> 1}`)(5) < 0.5) ? 1 : -1, off: r(4), far: (n % 2) + r(6) };
 }
 /** The newest tree first, because it stands closest to you. */
 export const treesOf = (log: Log[]): Tree[] => log.map(treeOf).reverse();

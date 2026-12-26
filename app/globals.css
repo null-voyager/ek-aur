@@ -155,6 +155,7 @@ svg { display: block; flex: none; }
 .typed input::placeholder { color: var(--mist); }
 .facts { display: flex; flex-wrap: wrap; gap: 8px; justify-content: center; align-items: center; text-align: center; color: var(--mist); font-size: 15px; }
 .fact { display: flex; align-items: center; gap: 4px; min-height: 44px; padding-inline: 16px 2px; border-radius: 22px; background: var(--soft); color: var(--bark); }
+.fact.told { padding: 9px 16px; } .one { white-space: nowrap; }
 .fact button { width: 44px; height: 44px; display: grid; place-items: center; color: var(--mist); }
 
 /* Adalat */
@@ -218,7 +219,7 @@ svg { display: block; flex: none; }
   .col { padding-top: max(12px, env(safe-area-inset-top)); padding-bottom: 6px; }
   .talk > .facts { display: none; } h1, .name h1 { font-size: 24px; } .btn { min-height: 54px; } .round { width: 54px; height: 54px; } .link { min-height: 44px; }
   .under { min-height: 96px; gap: 8px; padding-bottom: 8px; } .under .cue { font-size: 17px; } .stepper button { width: 46px; height: 46px; } .onemore { font-size: 30px; }
-  .court { padding-top: 20px; } .inner { gap: 12px; max-height: calc(80dvh - 36px); } .mic { width: 74px; height: 74px; } .lamp { height: 70px; } .reply { font-size: 21px; } .tracks { gap: 10px; } .track { padding: 13px 16px; }
+  .court { padding-top: 20px; } .inner { gap: 12px; max-height: calc(80dvh - 36px); } .mic { width: 74px; height: 74px; } .lamp { height: 60px; } .talk { gap: 12px; } .mid { gap: 10px; } .reply { font-size: 21px; } .tracks { gap: 10px; } .track { padding: 13px 16px; }
 }
 @media (max-height: 640px) { .food + .food { display: none; } .logo { font-size: 30px; } } /* the new tree needs the room */
 /* The keyboard is open, or the phone lies on its side: Jugnu moves up beside the cross, and while you type only what you need stays. */
