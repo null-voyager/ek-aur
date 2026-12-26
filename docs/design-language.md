@@ -61,6 +61,7 @@ Things you can touch come closer to the light in four steps: sheet `#2f383d`, ca
 - Sentence case everywhere. No capitals for labels. Quotes and apostrophes are curly, in every language.
 - Days, months and commas are written the way each language writes them. We bring these words ourselves, because browsers know only half of our languages.
 - A number stays with its unit. "45 minutes" never breaks after the 45.
+- Words we didn't write ourselves, yours or the model's, always wrap. Tamil and Malayalam have very long ones: an answer with such a word gets the smaller letters, so the word stays in one piece.
 
 ## Shape and space
 

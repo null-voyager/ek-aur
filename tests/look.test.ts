@@ -19,3 +19,8 @@ test("on a short screen the ring gives way, never the words below it", () => {
   const of = (who: string) => rules.filter(x => x.who.split(",").some(w => w.trim() === who)).map(x => x.what).join(";");
   assert.match(of(".under"), /flex: none/); assert.match(of(".clearing"), /flex: 1 1 0/); assert.match(of(".ringbox"), /height: min\(100%,/); assert.match(of(".big"), /cqh/);
 });
+test("words we didn't write ourselves always wrap, however long they are", () => {
+  const free = having(/overflow-wrap: anywhere/).flatMap(x => x.who.split(",").map(w => w.trim())); // what you say, what Jugnu and the court answer, what he remembers
+  assert.deepEqual([".heard", ".reply", ".line", ".fact"].filter(w => !free.includes(w)), []);
+  assert.match(rules.find(x => x.who === ".fact button")!.what, /flex: none/); // and the way to delete it stays in view
+});

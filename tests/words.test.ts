@@ -1,5 +1,5 @@
 import test from "node:test"; import assert from "node:assert/strict"; import { readFileSync, readdirSync } from "node:fs";
-import { FOODS } from "../lib/foods.ts"; import { LANGS } from "../lib/langs.ts"; import { MOVES } from "../lib/moves.ts"; import { curl, dateOf, dayLetters, digits, holes, listed, ownScript, together } from "../lib/scripts.ts";
+import { FOODS } from "../lib/foods.ts"; import { LANGS } from "../lib/langs.ts"; import { MOVES } from "../lib/moves.ts"; import { curl, dateOf, dayLetters, digits, holes, listed, longWord, ownScript, together } from "../lib/scripts.ts";
 
 const dir = new URL("../lib/i18n/", import.meta.url), read = (two: string): Record<string, string> => JSON.parse(readFileSync(new URL(`${two}.json`, dir), "utf8")), en = read("en");
 const all = { ...en, ...Object.fromEntries(MOVES.flatMap(m => [[`m_${m.id}`, m.name], [`c_${m.id}`, m.cue]])), ...Object.fromEntries(FOODS.map(f => [`f_${f.id}`, f.name])) };
@@ -70,4 +70,8 @@ test("a letter or a sentence mark belongs to one file, so nobody downloads two s
 test("quotes and apostrophes look like print, in every language", () => {
   assert.equal(curl("that's 23 workouts, isn't it"), "that’s 23 workouts, isn’t it"); assert.equal(curl("ਰਾਹ 'ਤੇ ਵਾਪਸ"), "ਰਾਹ ’ਤੇ ਵਾਪਸ"); assert.equal(curl("बरखा भ' रहल"), "बरखा भ’ रहल");
   assert.equal(curl(`Say 'I'm tired' or "one more"`), "Say ‘I’m tired’ or “one more”"); assert.equal(curl("already ‘fine’ and “good”"), "already ‘fine’ and “good”");
+});
+test("an answer with one very long word gets smaller letters, so the word stays in one piece", () => {
+  assert.equal(longWord("Your shoulders can rest today."), false); assert.equal(longWord("आज कंधों को आराम देते हैं।"), false);
+  assert.equal(longWord("வறுத்த கொண்டைக்கடலையுடன் தயிர்"), true); assert.equal(longWord("വ്യായാമത്തിനുശേഷമുള്ള ഭക്ഷണം"), true);
 });

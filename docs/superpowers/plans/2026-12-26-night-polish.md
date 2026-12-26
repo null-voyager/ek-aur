@@ -110,3 +110,4 @@ Every one of these was seen in the running app first, then fixed, and kept away 
 - [x] 30 messages had never been on a checked screen, like "Tap again to finish" or "I couldn't hear that". Now each one was seen in every language
 - [x] On small phones a long exercise tip ran under the Go button. Checked with all 41 exercises in all 23 languages
 - [x] "45 minutes" could break after the 45
+- [x] A very long word ran off the screen, in Jugnu's answers, in the court and in what he remembers, where the way to delete it went with it
