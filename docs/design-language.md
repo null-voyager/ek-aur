@@ -49,7 +49,7 @@ Built on the Everforest palette. Evening colours: low contrast for the scene, hi
 Things you can touch come closer to the light in four steps: sheet `#2f383d`, card `#3b464b`, chip `#414c51`, quiet button `#4a565a`.
 
 - **Gold is rare on purpose.** If two things on a screen are gold, one of them is wrong.
-- **Every word stands out from what is behind it,** at least 4.5 to 1. That includes words over the woods, in every language.
+- **Every word stands out from what is behind it,** at least 4.5 to 1. That includes words over the woods, in every language. Behind a heading over the woods lies dusk, exactly as tall as the words, and the far end of the trail fades out in it.
 
 ## Type
 

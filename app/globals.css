@@ -30,7 +30,8 @@ svg { display: block; flex: none; }
 .col { position: absolute; inset: 0; margin: 0 auto; width: 100%; max-width: 480px; display: flex; flex-direction: column;
   padding: max(20px, env(safe-area-inset-top)) var(--edge) max(12px, env(safe-area-inset-bottom)); pointer-events: none; animation: appear .7s var(--out) both; }
 .col > * { pointer-events: auto; }
-.shade::before { content: ""; position: absolute; inset: 0 -50vw auto; height: 230px; background: linear-gradient(rgba(42, 50, 55, .94), rgba(42, 50, 55, .84) 62%, transparent); pointer-events: none; } .shade > * { position: relative; }
+.shade > * { position: relative; } .news, .shade > .ctr { position: relative; isolation: isolate; }
+.news::before, .shade > .ctr::before { content: ""; position: absolute; z-index: -1; inset: -80px -50vw -56px; background: linear-gradient(rgba(42, 50, 55, .94), rgba(42, 50, 55, .86) calc(100% - 64px), transparent); pointer-events: none; } /* dusk behind the words, as tall as they are: the far end of the trail fades out there */
 .gap { flex: 1; pointer-events: none !important; }
 @keyframes appear { from { opacity: 0; } }
 .seat { display: block; width: 0; height: 0; } .perch { position: absolute; top: -20px; inset-inline-end: 38px; }
@@ -180,7 +181,7 @@ svg { display: block; flex: none; }
 .bars { display: flex; align-items: center; gap: 2.5px; height: 26px; margin-bottom: 2px; direction: ltr; } .bars i { flex: 1; max-width: 4px; border-radius: 3px; background: var(--berry); opacity: .4; transition: opacity .1s; } .bars i.on { opacity: 1; }
 
 /* Welcome */
-.logo { font-weight: 800; font-size: 40px; letter-spacing: -.02em; line-height: 1.1; } .logo.long { font-size: 30px; }
+.logo { font-weight: 800; font-size: 40px; letter-spacing: -.02em; line-height: 1.1; } .logo.long { font-size: 30px; } .logo + .sub { margin-top: 6px; } /* clear of deep letters, as in Tamil */
 .pick { background: rgba(47, 56, 61, .94); margin: 0 calc(-1 * var(--edge)) calc(-1 * max(12px, env(safe-area-inset-bottom))); padding: 26px var(--edge) max(14px, env(safe-area-inset-bottom)); border-radius: 34px 34px 0 0; display: flex; flex-direction: column; gap: 16px; min-height: 0; animation: grow .6s var(--out) both; box-shadow: 0 -20px 60px rgba(20, 26, 28, .35); }
 .langs { position: relative; display: grid; grid-template-columns: 1fr 1fr; align-content: start; gap: 10px; overflow: auto; min-height: 0; margin: 0 calc(-1 * var(--edge)); padding: 3px var(--edge) 26px; scrollbar-width: none; mask-image: linear-gradient(#000 calc(100% - 44px), transparent); }
 .langb { min-height: 62px; padding: 8px 18px; border-radius: 22px; background: var(--card); display: flex; flex-direction: column; justify-content: center; align-items: flex-start; text-align: start; line-height: 1.25; transition: background .2s, color .2s; }
@@ -225,7 +226,7 @@ svg { display: block; flex: none; }
   .under { min-height: 96px; gap: 8px; padding-bottom: 8px; } .under .cue { font-size: 17px; } .stepper button { width: 46px; height: 46px; } .onemore { font-size: 30px; }
   .court { padding-top: 20px; } .inner { gap: 12px; max-height: calc(80dvh - 36px); } .mic { width: 74px; height: 74px; } .lamp { height: 60px; } .talk { gap: 12px; } .mid { gap: 10px; } .reply { font-size: 21px; } .tracks { gap: 10px; } .track { padding: 13px 16px; }
 }
-@media (max-height: 640px) { .food + .food { display: none; } .logo { font-size: 30px; } } /* the new tree needs the room */
+@media (max-height: 640px) { .food + .food { display: none; } .logo { font-size: 30px; } /* the new tree needs the room */ .court:has([role=alert]) h1 + .sub { display: none; } /* and so does a message in the court */ }
 /* The keyboard is open, or the phone lies on its side: Jugnu moves up beside the cross, and while you type only what you need stays. */
 @media (max-height: 560px) {
   .talk { min-height: 95%; gap: 8px; padding-top: 58px; } .lamp { position: absolute; inset: 14px 0 auto; height: 48px; } .typed + .sub:empty { display: none; }

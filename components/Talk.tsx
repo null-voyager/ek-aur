@@ -43,7 +43,7 @@ export function Talk({ onClose, onCourt }: { onClose: () => void; onCourt: () =>
       {!busy && !reply && <div className="chips">{(s.day ? ["ex_shoulder", "ex_food", "ex_time"] as const : ["ex_food"] as const).map(k => <button className="chip" key={k} onClick={() => void ask({ text: t(k) })}>{t(k)}</button>)}</div>}
     </div>
     <Speak onSaid={x => void ask(x)} busy={busy} hint={t("tap_talk")} />
-    {s.facts.length > 0 && !reply && <div className="facts"><span>{t("remembers")}</span><Facts list={s.facts.slice(-3)} /></div>}
-    {!L.voice && !reply && <p className="sub ctr writes">{t("screen_only")}</p>}
+    {s.facts.length > 0 && !busy && !reply && <div className="facts"><span>{t("remembers")}</span><Facts list={s.facts.slice(-3)} /></div>}
+    {!L.voice && !busy && !reply && <p className="sub ctr writes">{t("screen_only")}</p>}
   </Sheet>;
 }

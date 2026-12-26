@@ -111,3 +111,5 @@ Every one of these was seen in the running app first, then fixed, and kept away 
 - [x] On small phones a long exercise tip ran under the Go button. Checked with all 41 exercises in all 23 languages
 - [x] "45 minutes" could break after the 45
 - [x] A very long word ran off the screen, in Jugnu's answers, in the court and in what he remembers, where the way to delete it went with it
+- [x] Tamil's "You crossed the river" was wider than an iPhone. Now the widest word of every heading is measured against every phone
+- [x] In the court, a heading of two lines lay on the light trail and was hard to read. Now every single letter is measured against what is behind it
