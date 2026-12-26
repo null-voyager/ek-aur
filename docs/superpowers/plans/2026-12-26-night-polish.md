@@ -117,3 +117,5 @@ Every one of these was seen in the running app first, then fixed, and kept away 
 - [x] For one frame, Urdu was drawn from left to right
 - [x] Urdu and Kashmiri words sat 7 px too high in every button. Now the real ink of every button is measured in 23 languages
 - [x] Kashmiri "Done" said "I went"
+- [x] The moon above the first pages was cut off on large screens. It is whole on every screen now, and stops growing before it reaches the words
+- [x] One line of code, and one of Next's own, could not be read by iPhones before iOS 16.4, which stops the whole app. It is now built for iOS 16.0 and Chrome 108, a test guards our part, and all of it was walked through with 97 newer features taken away

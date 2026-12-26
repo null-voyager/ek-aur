@@ -6,7 +6,7 @@ import fs from "node:fs";
 const out = ".preview";
 fs.rmSync(out, { recursive: true, force: true });
 await build({
-  entryPoints: { app: "scripts/preview.tsx" }, outdir: out, bundle: true, splitting: true, format: "esm", minify: true, jsx: "automatic", target: ["es2022", "safari16"],
+  entryPoints: { app: "scripts/preview.tsx" }, outdir: out, bundle: true, splitting: true, format: "esm", minify: true, jsx: "automatic", target: ["es2022", "safari16", "chrome108"],
   define: { "process.env.NODE_ENV": '"production"', "process.env.NEXT_PUBLIC_PREVIEW": '"1"' }, loader: { ".woff2": "file" }, assetNames: "fonts/[name]", chunkNames: "words/[name]", legalComments: "none", logLevel: "warning",
 });
 fs.cpSync("public/voice", `${out}/voice`, { recursive: true });

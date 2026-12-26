@@ -12,6 +12,7 @@
     "voices": "node --experimental-strip-types --no-warnings scripts/voices.mjs",
     "preview": "node scripts/preview.mjs"
   },
+  "browserslist": ["chrome 108", "edge 108", "firefox 111", "safari 16.0", "ios_saf 16.0"],
   "dependencies": {
     "next": "16.5.3",
     "react": "19.3.1",

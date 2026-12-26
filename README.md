@@ -96,7 +96,7 @@ Your workouts, your excuses, their recordings and what Jugnu remembers stay in y
 
 - Jugnu counts at a steady pace and you follow. It doesn't watch you.
 - If you clear your browser, the streak is gone.
-- We tested it in phone-sized browser windows, not on real phones yet.
+- We tested it in phone-sized windows of Chrome and of Safari's engine, not on real phones yet. It is built for iOS 16.0, Chrome 108 and anything newer.
 - It isn't medical advice. If something hurts, stop and see a doctor.
 
 ## Thanks

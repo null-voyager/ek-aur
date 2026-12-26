@@ -19,7 +19,7 @@ export function dateOf(t: (key: string, v?: Record<string, string | number>) => 
 export const comma = (code: string) => (SCRIPT[code.split("-")[0]] === "Arabic" ? "، " : ", ");
 export const listed = (code: string, ...x: (string | false | undefined)[]) => x.filter(Boolean).join(comma(code));
 /** The facts of such a line, each with its comma. The screen breaks between them, never inside one. */
-export const pieces = (s: string) => s.split(/(?<=[,،]) /);
+export const pieces = (s: string) => s.replace(/([,،]) /g, "$1\n").split("\n");
 /** "45 minutes" never breaks after the 45. */
 export const together = (s: string) => (/^\{n\} \S+$/.test(s) ? s.replace(" ", "\u00a0") : s);
 /** One very long word, as there are many in Tamil or Malayalam. Its text gets smaller letters, so that it stays in one piece. */

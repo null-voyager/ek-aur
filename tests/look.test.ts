@@ -24,3 +24,7 @@ test("words we didn't write ourselves always wrap, however long they are", () =>
   assert.deepEqual([".heard", ".reply", ".line", ".fact"].filter(w => !free.includes(w)), []);
   assert.match(rules.find(x => x.who === ".fact button")!.what, /flex: none/); // and the way to delete it stays in view
 });
+test("an iPhone from before iOS 16.4 can read every line of code: one it can't read stops the whole app", () => {
+  const code = ["lib", "components", "app"].flatMap(d => fs.readdirSync(d).filter(f => /\.tsx?$/.test(f)).map(f => `${d}/${f}`)).concat("public/sw.js"); assert.ok(code.length > 30);
+  assert.deepEqual(code.filter(f => /\(\?<[=!]/.test(fs.readFileSync(f, "utf8"))), []); // patterns that look behind
+});
