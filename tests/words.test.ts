@@ -1,5 +1,5 @@
 import test from "node:test"; import assert from "node:assert/strict"; import { readFileSync, readdirSync } from "node:fs";
-import { FOODS } from "../lib/foods.ts"; import { LANGS } from "../lib/langs.ts"; import { MOVES } from "../lib/moves.ts"; import { curl, digits, holes, ownScript, plainDate } from "../lib/scripts.ts";
+import { FOODS } from "../lib/foods.ts"; import { LANGS } from "../lib/langs.ts"; import { MOVES } from "../lib/moves.ts"; import { curl, dateOf, dayLetters, digits, holes, listed, ownScript } from "../lib/scripts.ts";
 
 const dir = new URL("../lib/i18n/", import.meta.url), read = (two: string): Record<string, string> => JSON.parse(readFileSync(new URL(`${two}.json`, dir), "utf8")), en = read("en");
 const all = { ...en, ...Object.fromEntries(MOVES.flatMap(m => [[`m_${m.id}`, m.name], [`c_${m.id}`, m.cue]])), ...Object.fromEntries(FOODS.map(f => [`f_${f.id}`, f.name])) };
@@ -35,13 +35,20 @@ test("one more is always said in the same words: on the trail, in gold and out l
 });
 test("the seven days have seven different names", () => { for (const l of ["en", ...others]) { const d = read(l), w = [0, 1, 2, 3, 4, 5, 6].map(i => d[`wd${i}`]); assert.equal(new Set(w).size, 7, `${l}: ${w}`); } });
 
-test("a date falls back to numbers when the phone doesn't know the month's name", () => {
-  const d = new Date(2026, 11, 8);
-  assert.equal(plainDate("M12 8", d, "pa-IN"), "8/12");
-  assert.equal(plainDate("8 December", d, "sat-IN"), "8/12");
-  assert.equal(plainDate("8 ਦਸੰਬਰ", d, "pa-IN"), "8\u00a0ਦਸੰਬਰ", "the day and its month never end up on two lines");
-  assert.equal(plainDate("8 December 2026", d, "en-IN", true), "8\u00a0December 2026");
-  assert.equal(plainDate("2026 M12 8", d, "sat-IN", true), "8/12/2026", "and it keeps the year of an old workout");
+test("the days are short in your own letters, not in English ones", () => {
+  const week = (l: string) => dayLetters([1, 2, 3, 4, 5, 6, 0].map(i => read(l)[`wd${i}`])).join(" ");
+  assert.equal(week("en"), "M T W T F S S"); assert.equal(week("hi"), "सो मं बु गु शु श र"); assert.equal(week("pa"), "ਸੋ ਮੰ ਬੁੱ ਵੀ ਸ਼ੁੱ ਸ਼ ਐ"); assert.equal(week("ur"), "پ م ب ج ج ہ ا"); assert.equal(week("ml"), "തി ചൊ ബു വ്യാ വെ ശ ഞാ"); assert.equal(week("ks").split(" ").length, 7);
+  for (const l of others) { const w = week(l).split(" "); assert.ok(w.every(x => ownScript(l, x) && [...x].length < 6), `${l}: ${w}`); assert.ok(w.every(x => w.filter(y => y === x).length < 3), `${l} has three days that look the same: ${w}`); }
+});
+test("a list uses the comma of its language, and leaves out what isn't there", () => {
+  assert.equal(listed("ur-IN", "پیر", "28 دسمبر"), "پیر، 28 دسمبر"); assert.equal(listed("hi-IN", "सोमवार", "28 दिसंबर"), "सोमवार, 28 दिसंबर"); assert.equal(listed("en-IN", "3 sets", false, undefined, "", "9 times"), "3 sets, 9 times");
+  for (const l of LANGS) { const own = Object.values(read(l.code.split("-")[0])).join(" ").match(/[,،]/)?.[0]; assert.equal(listed(l.code, "a", "b"), `a${own} b`, l.en); }
+});
+test("a date is written the same way on every phone, with the month's own name", () => {
+  const on = (l: string, k: string, today?: string) => dateOf((key, v) => read(l)[key].replace(/\{(\w+)\}/g, (_, x) => String(v?.[x])), k, today).replaceAll("\u00a0", " ");
+  assert.equal(on("en", "2026-12-08"), "8 December"); assert.equal(on("en", "2025-05-08", "2026-12-26"), "8 May 2025"); assert.equal(on("en", "2026-05-08", "2026-12-26"), "8 May");
+  assert.equal(on("pa", "2026-12-28"), "28 ਦਸੰਬਰ"); assert.equal(on("ml", "2026-12-28"), "ഡിസംബർ 28"); assert.equal(on("sat", "2025-01-02", "2026-01-01"), "2 ᱡᱟᱱᱩᱣᱟᱨᱤ 2025");
+  for (const l of ["en", ...others]) assert.equal(new Set(Array.from({ length: 12 }, (_, i) => on(l, `2026-${String(i + 1).padStart(2, "0")}-05`))).size, 12, l);
 });
 
 test("every script gets our own letters: files of one font family must name the same weights, or the browser uses only some of them", () => {

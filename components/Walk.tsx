@@ -85,7 +85,7 @@ export function Walk() {
   const skip = () => { up(o => reshape(o, d => moveOn(d, i))); leave(); };
   const tapRings = () => { if (phase !== "count") return; if (n < 0) { early.current = true; return; } held.current = !held.current; setPaused(held.current); if (held.current) hush(); };
   const resting = phase === "rest" && !restless, number = phase === "count" ? Math.abs(n) : resting ? left : phase === "rest" ? stop.did.at(-1) ?? 0 : target;
-  const info = [stop.sets > 1 && t("set_of", { a: Math.min(stop.sets, stop.did.length + (phase === "rest" ? 0 : 1)), b: stop.sets }), stop.kg !== undefined && phase !== "ready" && t("kg", { n: stop.kg })].filter(Boolean).join(", "), nextName = t("walking", { move: nextStop ? t.move(nextStop.move) : "" });
+  const info = t.list(stop.sets > 1 && t("set_of", { a: Math.min(stop.sets, stop.did.length + (phase === "rest" ? 0 : 1)), b: stop.sets }), stop.kg !== undefined && phase !== "ready" && t("kg", { n: stop.kg })), nextName = t("walking", { move: nextStop ? t.move(nextStop.move) : "" });
   return <>
     <Stops day={day} at={i} />
     <div className={`col set on-${phase}`} inert={talking}>

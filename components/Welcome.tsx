@@ -15,7 +15,7 @@ export function Welcome({ onSample }: { onSample: () => void }) {
   const start = () => { wake(); up(o => ({ ...o, lang: L.code, began: today, day: newTrail(o, today) })); go("trail"); };
   return <div className="col" key={step}>
     <div className="top">{step ? <button className="bare" aria-label={t("back")} onClick={() => setStep(step - 1)}><Icon n="back" /></button> : <span />}</div>
-    <div ref={words}>{step === 0 && <p className="logo" lang="en">Ek Aur</p>}<h1 style={step === 0 ? { fontSize: 21, fontWeight: 600, marginTop: 6, color: "var(--bark)" } : undefined}>{t(step === 0 ? "hello" : step === 1 ? "where" : "which_days")}</h1>{step === 2 && <p className="sub" style={{ marginTop: 8 }}>{t("days_sub")}</p>}</div>
+    <div ref={words} className="ask">{step === 0 && <p className="logo" lang="en">Ek Aur</p>}<h1 style={step === 0 ? { fontSize: 21, fontWeight: 600, marginTop: 6, color: "var(--bark)" } : undefined}>{t(step === 0 ? "hello" : step === 1 ? "where" : "which_days")}</h1>{step === 2 && <p className="sub" style={{ marginTop: 8 }}>{t("days_sub")}</p>}</div>
     <div className="gap" style={{ minHeight: step === 0 ? "11vh" : 0 }} />
     <div className="pick" style={step === 0 ? { maxHeight: "70%" } : undefined}>
       {step === 0 && <LangList value={L.code} onPick={lang => up(o => ({ ...o, lang }))} />}

@@ -10,8 +10,19 @@ export function ownScript(two: string, s: string): boolean {
 }
 /** One look for numbers in every language: 0 to 9. */
 export const digits = (s: string) => s.replace(/\p{Nd}/gu, c => { let z = c.codePointAt(0)!; while (/\p{Nd}/u.test(String.fromCodePoint(z - 1)) && c.codePointAt(0)! - z < 9) z--; return String(c.codePointAt(0)! - z); });
-/** Some phones don't know the months in every language and write "M12 8". Then it is just 8/12. The day and its month stay on one line. */
-export const plainDate = (written: string, d: Date, code: string, year = false) => (/[A-Za-z]/.test(written) && !code.startsWith("en") ? `${d.getDate()}/${d.getMonth() + 1}${year ? `/${d.getFullYear()}` : ""}` : written.replace(/(\d) /, "$1\u00a0"));
+/** The day and its month, on one line. Give it today as well, and a date from another year says which one. With our own names: browsers don't know the months in half of our languages. */
+export function dateOf(t: (key: string, v?: Record<string, string | number>) => string, k: string, today = k): string {
+  const [y, m, d] = k.split("-").map(Number), day = t("on_day", { d, m: t(`mo${m}`) }).replace(" ", "\u00a0");
+  return k.slice(0, 4) === today.slice(0, 4) ? day : t("on_year", { day, y });
+}
+/** The comma of this language, and short facts side by side. What isn't there is left out. */
+export const comma = (code: string) => (SCRIPT[code.split("-")[0]] === "Arabic" ? "، " : ", ");
+export const listed = (code: string, ...x: (string | false | undefined)[]) => x.filter(Boolean).join(comma(code));
+/** The days as in a calendar: the first letter with everything that hangs on it. Browsers only know this for a few languages. Where three days would look the same, two letters. */
+export function dayLetters(names: string[]): string[] {
+  const start = (n: number) => names.map(w => (w.match(/(?:\P{M}\p{M}*[\u094D\u09CD\u0A4D\u0ACD\u0B4D\u0C4D\u0CCD\u0D4D])*\P{M}[\p{M}\p{Lm}]*/gu) ?? [w]).slice(0, n).join("")), one = start(1);
+  return one.some(a => one.filter(b => b === a).length > 2) ? start(2) : one;
+}
 /** Text that is too long ends after its last whole sentence, or else after a whole word. */
 export function cut(s: string, n: number): string {
   if (s.length <= n) return s; const end = Math.max(0, ...[...s.matchAll(/[.!?।॥۔؟᱾꯫]["”’]?(?=\s)/g)].map(m => m.index + m[0].length).filter(i => i <= n)); if (end > n / 3) return s.slice(0, end);

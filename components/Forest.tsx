@@ -46,7 +46,7 @@ export function Forest() {
   // Jugnu waits beside the tree you look at, on the side of the trail.
   useEffect(() => fly.sit(() => { const q = scene.tree(Math.max(0, Math.min(n - 1, Math.round(walk.at)))); return q ? { x: q.x - q.side * q.h * (q.half + 0.05), y: q.y - q.h * 0.5 } : { x: scene.cx + scene.U * 0.1, y: scene.H * 0.56 }; }), [fly, scene, walk, n]);
 
-  const l = s.log[n - 1 - at], when = (l: Log) => `${t.day(l.day)}, ${t.date(l.day, today)}`, where = (l: Log) => `${t(l.place)}, ${t("minutes", { n: l.minutes })}`;
+  const l = s.log[n - 1 - at], when = (l: Log) => t.list(t.day(l.day), t.date(l.day, today)), where = (l: Log) => t.list(t(l.place), t("minutes", { n: l.minutes }));
   return <>
     {n > 0 && <div ref={way} className="ways" role="slider" tabIndex={0} aria-orientation="vertical" aria-label={t("forest")} aria-valuemin={1} aria-valuemax={n} aria-valuenow={at + 1} aria-valuetext={l ? `${when(l)}. ${where(l)}` : ""} onKeyDown={key}
       onPointerDown={e => { if (e.button > 0 || touch.current) return; e.currentTarget.setPointerCapture(e.pointerId); touch.current = { x: e.clientX, y: e.clientY, from: e.clientY, t: e.timeStamp, far: false }; }}

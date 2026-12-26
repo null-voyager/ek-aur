@@ -43,7 +43,8 @@ svg { display: block; flex: none; }
 .btn.berry { background: var(--berry); }
 .round { flex: none; width: 58px; height: 58px; border-radius: 50%; background: var(--quiet); color: var(--paper); display: grid; place-items: center; box-shadow: 0 10px 30px rgba(20, 26, 28, .35); transition: transform .25s var(--out), background .25s; }
 .round:active { transform: scale(.94); }
-.row { display: flex; gap: 12px; align-items: center; }
+.row { display: flex; gap: 12px; align-items: center; } [dir=rtl] .ask { margin-top: 12px; } /* tall letters stay clear of the moon */
+.row > .btn { align-self: stretch; } /* two buttons side by side are always equally tall */
 .link { min-height: 48px; padding: 4px 16px; align-self: center; color: var(--mist); font-weight: 600; }
 .link:active { color: var(--paper); }
 .bare { width: 52px; height: 52px; display: grid; place-items: center; color: var(--bark); border-radius: 50%; }
@@ -106,7 +107,7 @@ svg { display: block; flex: none; }
 .chips { display: flex; flex-wrap: wrap; gap: 10px; }
 .chip { min-height: 48px; padding: 6px 18px; border-radius: 26px; background: var(--chip); font-weight: 600; line-height: calc(var(--lh) - .15); text-align: start; transition: background .2s, color .2s; }
 .chip[aria-pressed=true] { background: var(--leaf); color: var(--dusk); }
-.stepper { display: flex; align-items: center; gap: 6px; direction: ltr; }
+.stepper { display: flex; align-items: center; gap: 6px; direction: ltr; } [dir=rtl] .stepper { justify-content: flex-end; } /* still starts where the words start */
 .stepper button { width: 52px; height: 52px; border-radius: 50%; background: var(--chip); display: grid; place-items: center; }
 .stepper button:active { background: #525f64; }
 .stepper output { min-width: 96px; text-align: center; font-size: 24px; line-height: 1.1; font-variant-numeric: tabular-nums; }
@@ -189,7 +190,7 @@ svg { display: block; flex: none; }
 .track b { display: block; font-size: 19px; line-height: calc(var(--lh) - .1); } .track small { color: var(--mist); display: block; text-wrap: balance; }
 .mark { width: 52px; height: 52px; flex: none; border-radius: 50%; display: grid; place-items: center; background: rgba(45, 53, 59, .5); color: var(--bark); } .track[aria-pressed=true] .mark { background: rgba(45, 53, 59, .16); color: var(--dusk); }
 .days { display: flex; justify-content: space-between; gap: 6px; }
-.dayb { flex: 1; max-width: 52px; min-width: 0; aspect-ratio: 1 / 1.12; border-radius: 24px; background: var(--card); font-weight: 700; font-size: 19px; transition: background .2s, color .2s; } .dayb[aria-pressed=true] { background: var(--leaf); color: var(--dusk); }
+.dayb { flex: 1; max-width: 52px; min-width: 0; aspect-ratio: 1 / 1.12; border-radius: 24px; background: var(--card); font-weight: 700; font-size: 19px; transition: background .2s, color .2s; } .dayb[aria-pressed=true] { background: var(--leaf); color: var(--dusk); } .dayb:is(:lang(ml), :lang(ta), :lang(ks), :lang(kn), :lang(te)) { font-size: 15px; } /* their first letters are wide */
 
 /* Forest */
 .ways { position: absolute; inset: 0; touch-action: none; cursor: grab; } .ways:active { cursor: grabbing; } .ways:focus-visible { outline: none; } .ways:focus-visible ~ .col .card { outline: 3px solid var(--paper); outline-offset: 3px; }
@@ -197,7 +198,7 @@ svg { display: block; flex: none; }
 .tell { max-width: 66%; } .tell .sub { margin-top: 4px; }
 .card { display: flex; align-items: center; gap: 13px; width: 100%; min-height: 82px; padding: 12px 14px 12px 14px; border-radius: 28px; background: rgba(54, 65, 70, .95); text-align: start; box-shadow: 0 10px 30px rgba(20, 26, 28, .35); transition: transform .25s var(--out); } .card:active { transform: scale(.98); }
 .card > span { flex: 1; min-width: 0; } .card b { display: block; text-wrap: balance; font-size: 19px; line-height: calc(var(--lh) - .12); } .card small { display: block; color: var(--mist); text-wrap: balance; } .card > svg:last-child { color: var(--mist); }
-.hint { display: grid; place-items: center; text-align: center; text-wrap: balance; transition: opacity .6s; } .gone { opacity: 0; }
+.hint { display: grid; place-items: center; text-align: center; text-wrap: balance; transition: opacity .6s; } [dir=rtl] .hint { padding-top: 10px; } .gone { opacity: 0; }
 .inside { display: flex; align-items: center; gap: 18px; padding-inline-end: 34px; } .inside h2 { padding: 0; font-size: 21px; }
 .slice path { transform-box: view-box; } .big-slice path { animation: ring .7s var(--out) both; } @keyframes ring { from { opacity: 0; transform: scale(.7); } }
 .sprigs { display: grid; grid-template-columns: repeat(3, 1fr); gap: 10px; } .sprig { position: relative; display: flex; flex-direction: column; align-items: center; gap: 4px; padding: 14px 6px 10px; border-radius: 22px; background: var(--card); font-weight: 600; font-size: 17px; text-align: center; }
@@ -214,7 +215,7 @@ svg { display: block; flex: none; }
 .glow { width: 150px; height: 150px; margin-bottom: -20px; border-radius: 50%; background: radial-gradient(circle, #fff6dc 0 4%, rgba(235, 205, 140, .72) 8%, rgba(219, 188, 127, .2) 32%, transparent 68%); animation: breathe 3s ease-in-out infinite alternate; } @keyframes breathe { to { transform: scale(1.14); } }
 
 @media (max-width: 380px) { .today, .streak { font-size: 15px; } }
-@media (max-width: 350px) { :root { --edge: 18px; } .dayb { font-size: 15px; } .today { gap: 8px; padding-inline-end: 6px; } .streak, [dir=rtl] .streak { gap: 6px; padding-inline: 10px 12px; } }
+@media (max-width: 350px) { :root { --edge: 18px; } .dayb { font-size: 15px; } .today { gap: 8px; padding-inline-end: 6px; } .streak, [dir=rtl] .streak { gap: 6px; padding-inline: 10px 12px; } .card { gap: 9px; min-height: 0; padding: 12px 10px; border-radius: 24px; } .card .slice { width: 38px; height: 38px; } .card b { font-size: 17px; } .card small { font-size: 15px; } }
 @media (max-height: 700px) {
   .col { padding-top: max(12px, env(safe-area-inset-top)); padding-bottom: 6px; }
   .talk > .facts { display: none; } h1, .name h1 { font-size: 24px; } .btn { min-height: 54px; } .round { width: 54px; height: 54px; } .link { min-height: 44px; }

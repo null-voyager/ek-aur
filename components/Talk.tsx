@@ -37,7 +37,7 @@ export function Talk({ onClose, onCourt }: { onClose: () => void; onCourt: () =>
     <div className="mid" aria-live="polite">
       {heard && <p className="heard"><Quote>{heard}</Quote></p>}
       {busy ? <p className="reply sub">{t("thinking")}</p> : <p className={`reply ${(reply?.say.length ?? 0) > 90 ? "long" : ""}`} key={reply?.say ?? note}>{note ? t(note) : reply ? curl(reply.say) : t("hello")}</p>}
-      {!busy && !!reply?.food.length && <div className="chips">{reply.food.map(id => <span className="fact told" key={id}><span>{t.food(id)}, <span className="one">{t("protein", { n: getFood(id)!.protein })}</span></span></span>)}</div>}
+      {!busy && !!reply?.food.length && <div className="chips">{reply.food.map(id => <span className="fact told" key={id}><span>{t.food(id)}{t.comma}<span className="one">{t("protein", { n: getFood(id)!.protein })}</span></span></span>)}</div>}
       {!busy && before && <div className="changed"><span><Icon n="check" size={20} />{t("changed")}</span><button onClick={() => { up(o => ({ ...o, day: before.day })); setBefore(null); }}><Icon n="undo" size={20} />{t("undo")}</button></div>}
       {!busy && learnt.length > 0 && <div className="facts"><span>{t("remembers")}</span><Facts list={learnt} /></div>}
       {!busy && !reply && <div className="chips">{(s.day ? ["ex_shoulder", "ex_food", "ex_time"] as const : ["ex_food"] as const).map(k => <button className="chip" key={k} onClick={() => void ask({ text: t(k) })}>{t(k)}</button>)}</div>}

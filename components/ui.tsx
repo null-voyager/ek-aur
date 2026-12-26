@@ -7,7 +7,7 @@ import type { Place } from "@/lib/moves";
 import { webCode, type Key, type T } from "@/lib/i18n";
 import { onBack } from "@/lib/back";
 import { LANGS, type Language } from "@/lib/langs";
-import { curl } from "@/lib/scripts";
+import { curl, dayLetters } from "@/lib/scripts";
 import type { Scene } from "@/lib/scene";
 import type { Firefly } from "@/lib/firefly";
 
@@ -150,9 +150,9 @@ export function TrackPicker({ value, onPick }: { value: Place; onPick: (p: Place
 }
 
 export function DayPicker({ value, onChange }: { value: number[]; onChange: (d: number[]) => void }) {
-  const { t, L } = useApp(), short = (d: number) => { const name = t(`wd${d}` as Key); try { return new Date(2026, 1, 1 + d).toLocaleDateString(L.code, { weekday: "narrow" }) || name; } catch { return name; } };
+  const { t } = useApp(), short = dayLetters([0, 1, 2, 3, 4, 5, 6].map(d => t(`wd${d}` as Key)));
   return <div className="days" role="group" aria-label={t("train_days")}>{[1, 2, 3, 4, 5, 6, 0].map(d => <button key={d} className="dayb" aria-pressed={value.includes(d)} aria-label={t(`wd${d}` as Key)}
-    onClick={() => { const next = value.includes(d) ? value.filter(x => x !== d) : [...value, d].sort(); if (next.length) onChange(next); }}>{short(d)}</button>)}</div>;
+    onClick={() => { const next = value.includes(d) ? value.filter(x => x !== d) : [...value, d].sort(); if (next.length) onChange(next); }}>{short[d]}</button>)}</div>;
 }
 
 /** What someone said, whichever way their language runs. */

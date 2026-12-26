@@ -1,9 +1,9 @@
 import en from "./i18n/en.json";
-import { weekday, toDate } from "./dates";
+import { weekday } from "./dates";
 import { getFood } from "./foods";
 import { getMove, type Muscle } from "./moves";
 import { LANGS } from "./langs";
-import { curl, plainDate } from "./scripts";
+import { comma, curl, dateOf, listed } from "./scripts";
 
 export type Key = keyof typeof en;
 export type Dict = Partial<Record<string, string>>;
@@ -30,8 +30,8 @@ export function makeT(dict: Dict, code: string) {
     food: (id: string) => curl(dict[`f_${id}`] || getFood(id)?.name || id),
     day: (k: string) => t(`wd${weekday(k)}` as Key),
     muscle: (m: Muscle) => t(`mu_${m}` as Key),
-    /** The day and the month. Give it today as well, and a date from another year says which one. */
-    date: (k: string, today = k) => { const d = toDate(k), tag = `${webCode(code)}-u-nu-latn`, year = k.slice(0, 4) !== today.slice(0, 4); return plainDate(Intl.DateTimeFormat.supportedLocalesOf(tag).length ? d.toLocaleDateString(tag, { day: "numeric", month: "long", ...(year ? { year: "numeric" } : {}) }) : "M", d, code, year); },
+    comma: comma(code), list: (...x: (string | false | undefined)[]) => listed(code, ...x),
+    date: (k: string, today = k) => dateOf((key, v) => t(key as Key, v), k, today),
   });
 }
 export type T = ReturnType<typeof makeT>;

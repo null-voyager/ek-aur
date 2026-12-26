@@ -23,7 +23,7 @@ export function Stops({ day, at, onPick }: { day: Day; at: number; onPick?: (i: 
   }, [scene]);
   return <div className="stops" ref={box}>{day.stops.map((s, i) => {
     const did = s.did.length >= s.sets, secs = getMove(s.move)?.unit === "secs", name = t.move(s.move);
-    return <button key={i} disabled={!onPick || i < at || did} className={`stop ${i % 2 ? "right" : ""} ${did ? "did" : i === at ? "now" : ""} ${s.oneMore && !did ? "gold" : ""}`} style={{ opacity: 0 }} onClick={() => onPick?.(i)} aria-label={`${name}, ${amount(s, t)}${s.oneMore ? `, ${t("one_more")}` : ""}${did ? `, ${t("done")}` : ""}`}>
+    return <button key={i} disabled={!onPick || i < at || did} className={`stop ${i % 2 ? "right" : ""} ${did ? "did" : i === at ? "now" : ""} ${s.oneMore && !did ? "gold" : ""}`} style={{ opacity: 0 }} onClick={() => onPick?.(i)} aria-label={t.list(name, amount(s, t), s.oneMore && t("one_more"), did && t("done"))}>
       <span className="disc">{did ? <Icon n="check" size={44} /> : <span>{s.target}{secs && <i>s</i>}</span>}</span>
       <span className="tag">{name}{s.oneMore && !did ? <em>{t("one_more")}</em> : s.warm && !did && !day.gentle && <small>{t("warm_up")}</small>}</span>
     </button>; })}</div>;
@@ -43,7 +43,7 @@ export function Trail() {
   useEffect(() => { const m = mouth.current, tip = m?.querySelector<HTMLElement>(".bubble"); if (!hint || !tip) return; const see = new ResizeObserver(() => setRoom(scene.above(m!.getBoundingClientRect().top - 12 - tip.offsetHeight))); see.observe(tip); see.observe(document.body); return () => see.disconnect(); }, [scene, hint]);
   // Jugnu waits beside the trail, just ahead of the stop you're on, where no name ever is. On rest days by the fire, and later beside your new tree.
   useEffect(() => fly.sit(() => { if (camp) return scene.fire(); const q = done ? scene.tree(0) : null; if (q) return { x: q.x - q.side * q.h * (q.half + 0.05), y: q.y - q.h * 0.5 }; const p = scene.stop(at), k = p.s; return { x: p.x + (at % 2 ? -150 : 150) * k, y: p.y - 48 * k }; }), [fly, scene, at, done, camp]);
-  const rest = (day?.resting ?? []).slice(0, 2).map((m, i) => (i ? t.muscle(m).toLocaleLowerCase(L.code) : t.muscle(m))).join(", "), next = t("next_trail", { day: t.day(nextPlanned(s.days, today)) });
+  const rest = t.list(...(day?.resting ?? []).slice(0, 2).map((m, i) => (i ? t.muscle(m).toLocaleLowerCase(L.code) : t.muscle(m)))), next = t("next_trail", { day: t.day(nextPlanned(s.days, today)) });
   const title = done ? t("done_today") : camp ? t("rest_day") : day?.gentle ? t("gentle") : t("minutes", { n: day ? lengthOf(day) : 0 }), sub = rest && !day?.gentle ? t("resting", { muscles: rest }) : "";
 
   return <>
@@ -74,12 +74,12 @@ export function Trail() {
 
 function StopSheet({ i, onClose }: { i: number; onClose: () => void }) {
   const { s, up, t, today } = useApp(), day = s.day!, stop = day.stops[i], m = getMove(stop.move)!, before = s.log.flatMap(l => l.stops.filter(x => x.move === stop.move && x.did.length)).at(-1);
-  const facts = [stop.sets > 1 && t("sets", { n: stop.sets }), amount(stop, t)].filter(Boolean).join(", "), more = stop.oneMore && t(stop.up ? "step_up" : stop.last ? "one_more_than" : "one_more");
+  const facts = t.list(stop.sets > 1 && t("sets", { n: stop.sets }), amount(stop, t)), more = stop.oneMore && t(stop.up ? "step_up" : stop.last ? "one_more_than" : "one_more");
   return <Sheet label={t.move(stop.move)} onClose={onClose}>{close => <>
     <div><h2>{t.move(stop.move)}</h2><p className="sub">{facts}{more && <><br /><span className="goldw">{more}</span></>}</p></div>
     <p className="cue">{t.cue(stop.move)}</p>
     {stop.kg !== undefined && <Weight i={i} />}
-    {before && !stop.warm && <p className="sub">{t("last_time", { x: `\u2066${setsText(before.did)}${m.unit === "secs" ? " s" : ""}\u2069${before.kg === undefined ? "" : `, ${t("kg", { n: before.kg })}`}` })}</p>}
+    {before && !stop.warm && <p className="sub">{t("last_time", { x: t.list(`\u2066${setsText(before.did)}${m.unit === "secs" ? " s" : ""}\u2069`, before.kg !== undefined && t("kg", { n: before.kg })) })}</p>}
     <div className="row">{!stop.did.length && <button className="btn quiet" onClick={() => up(o => reshape(o, d => swapStop(d, i, o.log, today)))}><Icon n="swap" size={22} />{t("swap")}</button>}<button className="btn" onClick={close}>{t("done_change")}</button></div>
   </>}</Sheet>;
 }
@@ -111,7 +111,7 @@ function Sprig({ full }: { full: number }) {
 function Growing({ onClose }: { onClose: () => void }) {
   const { s, t, today } = useApp(), ready = freshness(s.log, today);
   return <Sheet label={t("leaves")} onClose={onClose}><div><h2>{t("leaves")}</h2><p className="sub">{t("leaves_sub")}</p></div>
-    <ul className="sprigs">{MUSCLES.map(m => <li className="sprig" key={m}><Sprig full={ready[m]} />{t(`mu_${m}` as Key)}<span className="hush">, {Math.round(ready[m] / 20)}/5</span></li>)}</ul></Sheet>;
+    <ul className="sprigs">{MUSCLES.map(m => <li className="sprig" key={m}><Sprig full={ready[m]} />{t(`mu_${m}` as Key)}<span className="hush">{t.comma}{Math.round(ready[m] / 20)}/5</span></li>)}</ul></Sheet>;
 }
 
 /** The trail is finished: the workout is written down, and a tree grows. */
