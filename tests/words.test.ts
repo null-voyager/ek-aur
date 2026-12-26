@@ -1,5 +1,5 @@
 import test from "node:test"; import assert from "node:assert/strict"; import { readFileSync, readdirSync } from "node:fs";
-import { FOODS } from "../lib/foods.ts"; import { LANGS } from "../lib/langs.ts"; import { MOVES } from "../lib/moves.ts"; import { curl, dateOf, dayLetters, digits, holes, listed, longWord, ownScript, together } from "../lib/scripts.ts";
+import { FOODS } from "../lib/foods.ts"; import { LANGS } from "../lib/langs.ts"; import { MOVES } from "../lib/moves.ts"; import { curl, dateOf, dayLetters, digits, holes, listed, longWord, pieces, ownScript, together } from "../lib/scripts.ts";
 
 const dir = new URL("../lib/i18n/", import.meta.url), read = (two: string): Record<string, string> => JSON.parse(readFileSync(new URL(`${two}.json`, dir), "utf8")), en = read("en");
 const all = { ...en, ...Object.fromEntries(MOVES.flatMap(m => [[`m_${m.id}`, m.name], [`c_${m.id}`, m.cue]])), ...Object.fromEntries(FOODS.map(f => [`f_${f.id}`, f.name])) };
@@ -74,4 +74,7 @@ test("quotes and apostrophes look like print, in every language", () => {
 test("an answer with one very long word gets smaller letters, so the word stays in one piece", () => {
   assert.equal(longWord("Your shoulders can rest today."), false); assert.equal(longWord("आज कंधों को आराम देते हैं।"), false);
   assert.equal(longWord("வறுத்த கொண்டைக்கடலையுடன் தயிர்"), true); assert.equal(longWord("വ്യായാമത്തിനുശേഷമുള്ള ഭക്ഷണം"), true);
+});
+test("a line of short facts breaks after a comma, never inside a fact", () => {
+  assert.deepEqual(pieces("बिना किसी उपकरण के, लगभग 15 मिनट"), ["बिना किसी उपकरण के,", "लगभग 15 मिनट"]); assert.deepEqual(pieces("کوئی سامان نہیں، تقریباً 15 منٹ"), ["کوئی سامان نہیں،", "تقریباً 15 منٹ"]); assert.deepEqual(pieces("No comma here"), ["No comma here"]);
 });

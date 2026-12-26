@@ -1,5 +1,5 @@
 "use client";
-import { createContext, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
+import { Fragment, createContext, useContext, useEffect, useRef, useState, type ReactNode, type RefObject } from "react";
 import { createPortal } from "react-dom";
 import type { State } from "@/lib/state";
 import type { Fact } from "@/lib/talk";
@@ -7,7 +7,7 @@ import type { Place } from "@/lib/moves";
 import { webCode, type Key, type T } from "@/lib/i18n";
 import { onBack } from "@/lib/back";
 import { LANGS, type Language } from "@/lib/langs";
-import { curl, dayLetters } from "@/lib/scripts";
+import { curl, dayLetters, pieces } from "@/lib/scripts";
 import type { Scene } from "@/lib/scene";
 import type { Firefly } from "@/lib/firefly";
 
@@ -146,7 +146,7 @@ export function Chips<V extends string | number>({ label, of, on, onPick }: { la
 export function TrackPicker({ value, onPick }: { value: Place; onPick: (p: Place) => void }) {
   const { t } = useApp();
   return <div className="tracks">{(["gym", "home"] as const).map(p => <button key={p} className="track" aria-pressed={value === p} onClick={() => onPick(p)}>
-    <span className="mark"><Icon n={p} size={28} /></span><span><b>{t(p)}</b><small>{t(`${p}_sub` as Key)}</small></span></button>)}</div>;
+    <span className="mark"><Icon n={p} size={28} /></span><span><b>{t(p)}</b><small>{pieces(t(`${p}_sub` as Key)).map((x, i) => <Fragment key={x}>{i > 0 && " "}<span className="whole">{x}</span></Fragment>)}</small></span></button>)}</div>;
 }
 
 export function DayPicker({ value, onChange }: { value: number[]; onChange: (d: number[]) => void }) {
