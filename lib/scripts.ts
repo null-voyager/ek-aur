@@ -18,6 +18,8 @@ export function dateOf(t: (key: string, v?: Record<string, string | number>) => 
 /** The comma of this language, and short facts side by side. What isn't there is left out. */
 export const comma = (code: string) => (SCRIPT[code.split("-")[0]] === "Arabic" ? "، " : ", ");
 export const listed = (code: string, ...x: (string | false | undefined)[]) => x.filter(Boolean).join(comma(code));
+/** "45 minutes" never breaks after the 45. */
+export const together = (s: string) => (/^\{n\} \S+$/.test(s) ? s.replace(" ", "\u00a0") : s);
 /** The days as in a calendar: the first letter with everything that hangs on it. Browsers only know this for a few languages. Where three days would look the same, two letters. */
 export function dayLetters(names: string[]): string[] {
   const start = (n: number) => names.map(w => (w.match(/(?:\P{M}\p{M}*[\u094D\u09CD\u0A4D\u0ACD\u0B4D\u0C4D\u0CCD\u0D4D])*\P{M}[\p{M}\p{Lm}]*/gu) ?? [w]).slice(0, n).join("")), one = start(1);

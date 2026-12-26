@@ -1,5 +1,5 @@
 import test from "node:test"; import assert from "node:assert/strict"; import { readFileSync, readdirSync } from "node:fs";
-import { FOODS } from "../lib/foods.ts"; import { LANGS } from "../lib/langs.ts"; import { MOVES } from "../lib/moves.ts"; import { curl, dateOf, dayLetters, digits, holes, listed, ownScript } from "../lib/scripts.ts";
+import { FOODS } from "../lib/foods.ts"; import { LANGS } from "../lib/langs.ts"; import { MOVES } from "../lib/moves.ts"; import { curl, dateOf, dayLetters, digits, holes, listed, ownScript, together } from "../lib/scripts.ts";
 
 const dir = new URL("../lib/i18n/", import.meta.url), read = (two: string): Record<string, string> => JSON.parse(readFileSync(new URL(`${two}.json`, dir), "utf8")), en = read("en");
 const all = { ...en, ...Object.fromEntries(MOVES.flatMap(m => [[`m_${m.id}`, m.name], [`c_${m.id}`, m.cue]])), ...Object.fromEntries(FOODS.map(f => [`f_${f.id}`, f.name])) };
@@ -60,6 +60,10 @@ const faces = (family: string) => [...readFileSync(new URL("../app/fonts.css", i
 test("the list of languages needs only its own tiny letters, not every script", () => {
   for (const l of LANGS) for (const ch of l.name) { const c = ch.codePointAt(0)!; if (c > 0x7f) assert.equal(faces("Names").filter(f => f.has(c)).length, 1, `${l.en}: ${ch}`); }
   const small = [...new Set(faces("Names").map(f => f.file))].reduce((n, f) => n + readFileSync(new URL(f.replace("./", "../app/"), import.meta.url)).length, 0); assert.ok(small > 0 && small < 80_000, `${small} bytes`);
+});
+test("a number stays with its unit, and a sentence can still break anywhere", () => {
+  for (const l of LANGS) for (const k of ["minutes", "kg", "sets"]) { const w = read(l.code.split("-")[0])[k]; assert.match(together(w), /^\{n\}\u00a0\S+$/, `${l.en}: ${k}`); }
+  for (const s of ["Next: {move}", "Set {a} of {b}", "{n} in a row", "I only have 20 minutes", "One for every workout"]) assert.equal(together(s), s);
 });
 test("a letter or a sentence mark belongs to one file, so nobody downloads two scripts", () => { for (const c of [0x964, 0x965, ..."हिবাதతગಕമਪଓᱥꯃ"].map(x => (typeof x === "string" ? x.codePointAt(0)! : x))) assert.equal(faces("Anek").filter(f => f.has(c)).length, 1, `U+${c.toString(16)}`); });
 
