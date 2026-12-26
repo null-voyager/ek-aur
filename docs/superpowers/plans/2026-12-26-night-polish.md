@@ -75,6 +75,8 @@
 
 - [x] New words in 22 languages, one batch
 - [x] Walk-throughs of every flow, layout check for every screen, language and size
+- [x] The whole app in Safari's engine (WebKit) as well as in Chrome: upright, on its side, right to left, and speaking into the microphone
+- [x] A strict check on every screen in every language: no cut words, no words on top of each other, no button out of reach
 - [ ] README, design language, preview, review doc
 
 ## Task 7: found while testing

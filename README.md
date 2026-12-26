@@ -6,7 +6,7 @@
 
 Built for the Sarvam Year-End Hackathon, Hit the Gym track.
 
-![Five screens: today's trail, talking to Jugnu, a set drawn as tree rings, the hearing in Adalat, and the bridge](docs/images/screens.webp)
+![Six screens: today's trail, talking to Jugnu, a set drawn as tree rings, the hearing in Adalat, the bridge over the river, and the forest of past workouts](docs/images/screens.webp)
 
 ## Why
 
@@ -50,12 +50,14 @@ Pain, illness and exhaustion always win, and the app never stores them.
 
 ## Languages
 
-All 22 official Indian languages and English.
+All 22 official Indian languages and English, each in its own script, with its own days and months. Urdu and Kashmiri run from right to left, and so does the whole picture.
+
+![The same app in Tamil, Bengali, Santali, Urdu, Telugu and Manipuri](docs/images/languages.webp)
 
 - **Jugnu speaks and listens:** Hindi, English, Bengali, Tamil, Telugu, Marathi, Gujarati, Kannada, Malayalam, Punjabi, Odia
 - **Jugnu listens and answers in writing:** Assamese, Urdu, Nepali, Maithili, Konkani, Dogri, Sanskrit, Sindhi, Kashmiri, Bodo, Santali, Manipuri
 
-The words on the screens were translated with Sarvam 105B and corrected by us, but native speakers haven't checked them yet. If something reads wrong in your language, please open an issue. The words are in `lib/i18n`.
+The words on the screens were translated with Sarvam 105B, then read and corrected by us line by line. Native speakers haven't checked them yet. If something reads wrong in your language, please open an issue. The words are in `lib/i18n`.
 
 ## Run it
 
